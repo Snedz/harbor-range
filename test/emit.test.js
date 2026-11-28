@@ -250,6 +250,53 @@ for resume in (
   assert.equal(python.status, 0, python.stderr);
 });
 
+test('Python emitter rejects built-in type subclasses before advancing its chain', () => {
+  const pythonDriver = `
+import sys
+from enum import IntEnum
+from contract.emit.harbor_record import Recorder
+
+class Amount(IntEnum):
+    ONE = 1
+
+class Reason(str):
+    pass
+
+recorder = Recorder("vendor-gate", "1", now=lambda: 1700000000123)
+action = {
+    "kind": "payout",
+    "amountMinor": Amount.ONE,
+    "currency": "USD",
+    "target": "payments.vendor.net",
+}
+try:
+    recorder.record(action, "allow", "approved")
+except ValueError:
+    pass
+else:
+    raise AssertionError("IntEnum amount was accepted")
+assert recorder.count == 0
+assert recorder.head is None
+
+action["amountMinor"] = 1200
+try:
+    recorder.record(action, "allow", Reason("approved"))
+except ValueError:
+    pass
+else:
+    raise AssertionError("str-subclass reason was accepted")
+assert recorder.count == 0
+assert recorder.head is None
+sys.stdout.write(recorder.record(action, "allow", "approved"))
+`;
+  const python = spawnSync('python3', ['-c', pythonDriver], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+  assert.equal(python.status, 0, python.stderr);
+  assert.equal(verifyRecords(python.stdout).ok, true);
+});
+
 test('JS recorder rejects invalid decisions, empty reasons, unsafe amounts, and floats', () => {
   const recorder = createRecorder({ gate, now: () => fixedNow });
   assert.throws(

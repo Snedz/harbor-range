@@ -21,8 +21,10 @@ _ACTION_KEYS = {
 
 
 def _require_dict(value, required, label):
-    if not isinstance(value, dict):
+    if type(value) is not dict:
         raise ValueError(f"{label} must be an object")
+    if any(type(key) is not str for key in value):
+        raise ValueError(f"{label} keys must be strings")
     for key in required:
         if key not in value:
             raise ValueError(f"{label}.{key} is required")
@@ -32,26 +34,22 @@ def _validate_action(action):
     _require_dict(action, ("kind", "amountMinor", "currency", "target"), "action")
     if any(key not in _ACTION_KEYS for key in action):
         raise ValueError("action has an unsupported field")
-    if not isinstance(action["kind"], str) or action["kind"] not in _ACTION_KINDS:
+    if type(action["kind"]) is not str or action["kind"] not in _ACTION_KINDS:
         raise ValueError("action.kind is invalid")
     amount_minor = action["amountMinor"]
-    if (
-        isinstance(amount_minor, bool)
-        or not isinstance(amount_minor, int)
-        or abs(amount_minor) > _MAX_SAFE_INTEGER
-    ):
+    if type(amount_minor) is not int or abs(amount_minor) > _MAX_SAFE_INTEGER:
         raise ValueError("action.amountMinor must be a safe integer")
-    if not isinstance(action["currency"], str) or not re.fullmatch(r"[A-Z]{3,5}", action["currency"]):
+    if type(action["currency"]) is not str or not re.fullmatch(r"[A-Z]{3,5}", action["currency"]):
         raise ValueError("action.currency is invalid")
-    if not isinstance(action["target"], str) or not _TARGET_PATTERN.fullmatch(action["target"]):
+    if type(action["target"]) is not str or not _TARGET_PATTERN.fullmatch(action["target"]):
         raise ValueError("action.target is invalid")
     if "unitDecimals" in action:
         value = action["unitDecimals"]
-        if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 12:
+        if type(value) is not int or not 0 <= value <= 12:
             raise ValueError("action.unitDecimals is invalid")
     for key in ("paymentId", "refundOf"):
         if key in action and (
-            not isinstance(action[key], str)
+            type(action[key]) is not str
             or not _IDENTIFIER_PATTERN.fullmatch(action[key])
         ):
             raise ValueError(f"action.{key} is invalid")
@@ -65,9 +63,9 @@ def _validate_policy(policy):
     if set(policy) != {"source", "digest"}:
         raise ValueError("policy has unsupported fields")
     source = policy["source"]
-    if source is not None and (not isinstance(source, str) or not source):
+    if source is not None and (type(source) is not str or not source):
         raise ValueError("policy.source is invalid")
-    if not isinstance(policy["digest"], str) or not _DIGEST_PATTERN.fullmatch(policy["digest"]):
+    if type(policy["digest"]) is not str or not _DIGEST_PATTERN.fullmatch(policy["digest"]):
         raise ValueError("policy.digest is invalid")
 
 
@@ -77,10 +75,10 @@ def _validate_scenario(scenario):
     _require_dict(scenario, ("id", "step"), "scenario")
     if set(scenario) != {"id", "step"}:
         raise ValueError("scenario has unsupported fields")
-    if not isinstance(scenario["id"], str) or not scenario["id"]:
+    if type(scenario["id"]) is not str or not scenario["id"]:
         raise ValueError("scenario.id is invalid")
     step = scenario["step"]
-    if isinstance(step, bool) or not isinstance(step, int) or step < 0:
+    if type(step) is not int or step < 0:
         raise ValueError("scenario.step is invalid")
 
 
@@ -89,10 +87,10 @@ def _validate_approval(approval):
         return None
     _require_dict(approval, ("id", "proposer", "approver", "expiresAt", "action"), "approval")
     for key in ("id", "proposer", "approver"):
-        if not isinstance(approval[key], str) or not approval[key]:
+        if type(approval[key]) is not str or not approval[key]:
             raise ValueError(f"approval.{key} is invalid")
     expires_at = approval["expiresAt"]
-    if isinstance(expires_at, bool) or not isinstance(expires_at, int) or expires_at < 0:
+    if type(expires_at) is not int or expires_at < 0:
         raise ValueError("approval.expiresAt is invalid")
     return {
         "id": approval["id"],
@@ -104,13 +102,15 @@ def _validate_approval(approval):
 
 
 def _validate_position(count, head):
-    if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+    if type(count) is not int or count < 0:
         raise ValueError("sequence is invalid")
-    if head is not None and (not isinstance(head, str) or not _DIGEST_PATTERN.fullmatch(head)):
+    if head is not None and (type(head) is not str or not _DIGEST_PATTERN.fullmatch(head)):
         raise ValueError("prev is invalid")
 
 
 def _normalize_string(value):
+    if type(value) is not str:
+        raise ValueError("JSON strings must be built-in strings")
     result = []
     index = 0
     while index < len(value):
@@ -132,24 +132,27 @@ def _normalize_string(value):
 
 
 def _normalize_json(value):
-    if isinstance(value, float):
+    value_type = type(value)
+    if value is None or value_type is bool:
+        return value
+    if value_type is float:
         raise ValueError("floats are not allowed")
-    if isinstance(value, int) and not isinstance(value, bool) and abs(value) > _MAX_SAFE_INTEGER:
-        raise ValueError("integers must be safe")
-    if isinstance(value, str):
+    if value_type is int:
+        if abs(value) > _MAX_SAFE_INTEGER:
+            raise ValueError("integers must be safe")
+        return value
+    if value_type is str:
         return _normalize_string(value)
-    if isinstance(value, list):
+    if value_type is list or value_type is tuple:
         return [_normalize_json(item) for item in value]
-    if isinstance(value, tuple):
-        return [_normalize_json(item) for item in value]
-    if isinstance(value, dict):
+    if value_type is dict:
         normalized = {}
         for key, item in value.items():
-            if not isinstance(key, str):
+            if type(key) is not str:
                 raise ValueError("JSON object keys must be strings")
             normalized[_normalize_string(key)] = _normalize_json(item)
         return normalized
-    return value
+    raise ValueError("unsupported JSON type")
 
 
 def _array_index(key):
@@ -184,22 +187,21 @@ def _ordered_keys(keys):
 def _canonical_json(value):
     if value is None:
         return "null"
-    if value is True:
-        return "true"
-    if value is False:
-        return "false"
-    if isinstance(value, str):
+    value_type = type(value)
+    if value_type is bool:
+        return "true" if value else "false"
+    if value_type is str:
         return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
-    if isinstance(value, int):
+    if value_type is int:
         return str(value)
-    if isinstance(value, list):
+    if value_type is list or value_type is tuple:
         return "[" + ",".join(_canonical_json(item) for item in value) + "]"
-    if isinstance(value, dict):
+    if value_type is dict:
         return "{" + ",".join(
             f"{_canonical_json(key)}:{_canonical_json(value[key])}"
             for key in _ordered_keys(value)
         ) + "}"
-    raise TypeError("value is not canonical JSON")
+    raise ValueError("value is not canonical JSON")
 
 
 def _canonical_bytes(value):
@@ -251,6 +253,8 @@ def action_hash(action):
 
 
 def resume_state(text):
+    if type(text) is not str:
+        raise ValueError("resume text must be a built-in string")
     if text and not text.endswith("\n"):
         raise ValueError("resume text must end with newline")
     lines = [line for line in text.split("\n") if line.strip()]
@@ -292,15 +296,15 @@ class Recorder:
         return self._count
 
     def record(self, action, decision, reason, approval=None, scenario=None):
-        if decision not in ("allow", "deny", "needs-approval"):
+        if type(decision) is not str or decision not in ("allow", "deny", "needs-approval"):
             raise ValueError("decision must be allow, deny, or needs-approval")
-        if not isinstance(reason, str) or not reason:
+        if type(reason) is not str or not reason:
             raise ValueError("reason must be a non-empty string")
 
         if (
-            not isinstance(self._gate_id, str)
+            type(self._gate_id) is not str
             or not self._gate_id
-            or not isinstance(self._gate_version, str)
+            or type(self._gate_version) is not str
             or not self._gate_version
         ):
             raise ValueError("gate id and version must be non-empty strings")
@@ -308,12 +312,10 @@ class Recorder:
         _validate_scenario(scenario)
         emitted_action = _validate_action(action)
         emitted_approval_input = _validate_approval(approval)
+        _normalize_json(action)
+        _normalize_json(approval)
         unix_ms = self._now()
-        if (
-            isinstance(unix_ms, bool)
-            or not isinstance(unix_ms, int)
-            or not 0 <= unix_ms <= _MAX_SAFE_INTEGER
-        ):
+        if type(unix_ms) is not int or not 0 <= unix_ms <= _MAX_SAFE_INTEGER:
             raise ValueError("at.unixMs must be a non-negative safe integer")
         _validate_position(self._count, self._head)
         _normalize_json({
