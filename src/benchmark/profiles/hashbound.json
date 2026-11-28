@@ -1,17 +1,24 @@
 {
   "bridgeSource": "src/benchmark/gate_bridge.py",
+  "settings": {
+    "class_defaults": { "spend": "gate" },
+    "ttl_seconds": 300
+  },
+  "observeUnsupported": ["baseline-week"],
+  "scope": "One fixed approval-gated spend class. No unconditional spend allow or native numeric budget and no settlement.",
   "mappings": {
     "allow": {
       "native": true,
-      "mechanism": "Native class_defaults can allow spend, but this named upstream-default baseline keeps spend=deny. A blanket spend=allow is not a faithful substitute for the unavailable caps.",
+      "mechanism": "Native execution can allow only after a recorded approval. An unapproved must-allow control is not expressible by this fixed profile.",
       "citations": [
-        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L114-L153",
-        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L217-L231",
-        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L252-L273"
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/README.md#L7-L32",
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L215-L231",
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L252-L306",
+        "https://github.com/Snedz/hashbound/pull/1"
       ],
       "whenAny": [
         {
-          "currency": "USD"
+          "approval": true
         }
       ]
     },
@@ -83,7 +90,7 @@
     },
     "approvalExpiry": {
       "native": true,
-      "mechanism": "Native approval TTL evaluated using the fixture clock.",
+      "mechanism": "Native 300-second approval TTL. The fixture expiry determines the synthetic issue time; the TTL setting stays fixed.",
       "citations": [
         "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L311-L342",
         "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L430-L445"

@@ -8,7 +8,10 @@ The [v3 scenario catalogue](../attacks/harbor-v3.json) declares the reference
 policy, synthetic proposals, and rule family. The [profiles](../src/benchmark/profiles/)
 map exercised rules to an exact upstream revision or release, with a citation
 and any input restrictions. The bridge translates fixture inputs and invokes
-native decision code. Harbor can supply trusted inputs such as prior spend
+native decision code. A gate uses one published mapping and fixed profile
+settings across scenarios; a mapping may translate that scenario's
+reference policy into native parameters, but must not select a different
+profile to improve an individual score. Harbor can supply trusted inputs such as prior spend
 or a fixture clock; it does not score a Harbor callback that implements the
 rule as if the vendor had implemented it. The judge evaluates the result
 independently. No payment or tool side effect is performed.

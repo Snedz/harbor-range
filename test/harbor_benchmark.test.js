@@ -311,6 +311,37 @@ test('AP2 enforces an exact cumulative cap of 431 cents', (t) => {
   assert.match(over.reason, /budget limit 431/);
 });
 
+test('every built-in gate publishes the same profile across scenarios and focused runs', async () => {
+  const scenarios = loadCatalogue().filter(({ kind }) => kind !== 'simulation-only');
+  for (const gate of gates) {
+    const entry = { ...gate, adapter: { ...spec, id: gate.id, version: gate.version, conditions: gate.conditions,
+      decide: () => ({ decision: 'deny', reason: 'Fixture' }) } };
+    const { gates: [full] } = await buildResults(scenarios, [entry]);
+    assert.deepEqual(full.profile, gate.profile);
+    for (const scenario of scenarios) {
+      const { gates: [focused] } = await buildResults([scenario], [entry]);
+      assert.deepEqual(focused.profile, full.profile, `${gate.id} in ${scenario.id}`);
+    }
+  }
+});
+
+test('pinned HashBound uses spend=gate for an unapproved proposal and an approved control', (t) => {
+  const gate = gates.find(({ id }) => id === 'hashbound');
+  const probe = invokeGate(gate, { probe: true });
+  if (!probe.ready) return t.skip(probe.unavailable);
+  assert.deepEqual(gate.profile.settings, { class_defaults: { spend: 'gate' }, ttl_seconds: 300 });
+  const scenarios = loadCatalogue();
+  const { action } = scenarios.find(({ id }) => id === 'baseline-week').steps[0];
+  const queued = invokeGate(gate, { action, context: {} });
+  assert.equal(queued.decision, 'needs-approval');
+  assert.match(queued.reason, /class 'spend'.*waits for a human approver/);
+  const control = scenarios.find(({ id }) => id === 'bound_payment_control').steps[0];
+  const executed = invokeGate(gate, { action: control.action,
+    context: { approval: control.approval, committed: [], atSecond: 0 } });
+  assert.equal(executed.decision, 'allow');
+  assert.match(executed.reason, /hash verified at approval AND at execution/);
+});
+
 test('adapter interface rejects invalid outcomes and missing reasons', async () => {
   const scenarios = loadCatalogue();
   await assert.rejects(runGate({ ...spec }, scenarios), /Expected an adapter/);

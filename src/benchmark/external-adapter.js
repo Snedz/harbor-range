@@ -52,6 +52,7 @@ function loadProfile(adapterPath, legacy) {
         !mapping.whenAny.every((condition) => condition && typeof condition === 'object' &&
           Object.keys(condition).length && Object.entries(condition).every(([key, value]) =>
             (key === 'guard' || key === 'currency') ? text(value) :
+              key === 'approval' ? typeof value === 'boolean' :
               key === 'unitDecimals' && Number.isInteger(value) && value >= 0)))) {
       throw new Error(`Invalid mapping conditions for ${rule}`);
     }

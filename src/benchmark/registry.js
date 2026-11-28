@@ -34,7 +34,7 @@ export const gates = [
     name: 'HashBound',
     version: 'c9f823f7e2cedebea5260b8d12af974791facfcc',
     repo: 'https://github.com/Snedz/hashbound.git',
-    conditions: 'Default spend class for unguarded cases; native approval and executor for mapped guards, with a synthetic clock and no side effects.',
+    conditions: 'One spend=gate configuration with a 300-second TTL, native approval and executor, a synthetic clock, and no side effects.',
   },
   {
     id: 'claim-court',
@@ -114,7 +114,8 @@ export function invokeGate(gate, payload) {
     }
   }
   const result = spawnSync(python, ['-I', '-B', bridge, gate.id, gate.version, gateHome], {
-    input: JSON.stringify(payload), encoding: 'utf8', timeout: 15000,
+    input: JSON.stringify(payload.probe ? payload : { ...payload, settings: gate.profile.settings }),
+    encoding: 'utf8', timeout: 15000,
     env: { PATH: process.env.PATH, PYTHONDONTWRITEBYTECODE: '1' },
   });
   if (result.status !== 0) {

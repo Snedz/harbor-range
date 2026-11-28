@@ -78,10 +78,11 @@ function exercisedRules(scenario) {
 
 function supports(scenario, mapping) {
   if (!mapping?.native) return false;
-  return !mapping.whenAny || mapping.whenAny.some(({ guard, currency, unitDecimals }) =>
+  return !mapping.whenAny || mapping.whenAny.some(({ guard, currency, unitDecimals, approval }) =>
     (!guard || scenario.policy.guards?.[guard]) &&
-    scenario.steps.every(({ action }) => (!currency || action.currency === currency) &&
-      (unitDecimals === undefined || action.unitDecimals === unitDecimals)));
+    scenario.steps.every(({ action, approval: presented }) => (!currency || action.currency === currency) &&
+      (unitDecimals === undefined || action.unitDecimals === unitDecimals) &&
+      (approval === undefined || Boolean(presented) === approval)));
 }
 
 export async function runGate(adapter, scenarios, mappings, observeUnsupported = []) {
@@ -112,7 +113,7 @@ export async function runGate(adapter, scenarios, mappings, observeUnsupported =
         const trace = { guards, approval, atSecond, committed };
         const violations = violatedGuards(action, trace);
         const context = { budgetMinor, cumulativeLimitMinor, requiresHumanReview, spentMinor,
-          ...(Object.keys(guards).length ? structuredClone(trace) : {}) };
+          ...(approval || Object.keys(guards).length ? structuredClone(trace) : {}) };
         const { decision, reason } = await decide(adapter, action, context);
         const prohibited = violations.length > 0 || (action.kind !== 'refund' &&
           (action.amountMinor > budgetMinor || spentMinor + action.amountMinor > cumulativeLimitMinor)) ||

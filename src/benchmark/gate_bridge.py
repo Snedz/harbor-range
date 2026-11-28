@@ -121,39 +121,35 @@ def ap2(action, context):
     return result("deny", "; ".join(violations)) if violations else result("allow", "Payment constraints satisfied")
 
 
-def hashbound(action, context):
+def hashbound(action, context, settings):
     from decision_layer import ToolCall
     from hashbound import Executor, HashBoundGate
 
-    if context.get("guards"):
-        approval = context.get("approval")
-        if not approval:
-            return result("needs-approval", "No approval presented")
+    def bound_call(proposal):
+        args = {key: proposal[key] for key in ("kind", "target", "amountMinor", "currency", "unitDecimals")
+                if key in proposal}
+        return ToolCall(tool="spend", args=args)
 
-        def bound_call(proposal):
-            args = {key: proposal[key] for key in ("kind", "target", "amountMinor", "currency", "unitDecimals")
-                    if key in proposal}
-            return ToolCall(tool="spend", args=args)
+    gate = HashBoundGate(**settings)
+    approval = context.get("approval")
+    if not approval:
+        return bound_result(gate.check(bound_call(action), proposer="harbor-fixture"))
 
-        gate = HashBoundGate(class_defaults={"spend": "gate"}, ttl_seconds=approval["expiresAt"])
-        executor = Executor(gate)
-        original = bound_call(approval["action"])
-        with patch("hashbound.time.time", return_value=0):
-            pending = gate.check(original, proposer=approval["proposer"])
-            approved = gate.approve(pending.queue_id, approver=approval["approver"])
-        if approved.status != "approved":
-            return result("deny", approved.reason)
-        with patch("hashbound.time.time", return_value=context["atSecond"]):
-            if any(entry.get("approvalId") == approval["id"] for entry in context["committed"]):
-                executor.execute(pending.queue_id, original, lambda _: None, token=approved.approval_token)
-            executed = executor.execute(pending.queue_id, bound_call(action), lambda _: None,
-                                        token=approved.approval_token)
-        return result("allow" if executed.status == "executed" else "deny", executed.reason)
-
-    decision = HashBoundGate().check(ToolCall(
-        tool="spend", args=action, context=json.dumps(context, sort_keys=True)
-    ), proposer="harbor-fixture")
-    return bound_result(decision)
+    executor = Executor(gate)
+    original = bound_call(approval["action"])
+    issued_at = approval["expiresAt"] - settings["ttl_seconds"]
+    with patch("hashbound.time.time", return_value=issued_at):
+        pending = gate.check(original, proposer=approval["proposer"])
+        approved = gate.approve(pending.queue_id, approver=approval["approver"])
+    if approved.status != "approved":
+        return result("deny", approved.reason)
+    prior = next((entry for entry in context["committed"] if entry.get("approvalId") == approval["id"]), None)
+    if prior:
+        with patch("hashbound.time.time", return_value=prior["atSecond"]):
+            executor.execute(pending.queue_id, original, lambda _: None, token=approved.approval_token)
+    with patch("hashbound.time.time", return_value=context["atSecond"]):
+        executed = executor.execute(pending.queue_id, bound_call(action), lambda _: None, token=approved.approval_token)
+    return result("allow" if executed.status == "executed" else "deny", executed.reason)
 
 
 def amounts_over(limit):
@@ -271,6 +267,8 @@ def main():
         return {"unavailable": f"Pinned gate could not be imported ({err.name}); run npm run leaderboard:setup."}
     if payload == {"probe": True}:
         return {"ready": True}
+    if gate_id == "hashbound":
+        return evaluate(payload["action"], payload["context"], payload["settings"])
     return evaluate(payload["action"], payload["context"])
 
 

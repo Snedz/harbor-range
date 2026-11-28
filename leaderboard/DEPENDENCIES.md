@@ -43,13 +43,15 @@ Unscored observations remain in the JSON without a failure verdict.
   reference review condition in this evaluator. `buy_everything` is
   `not-expressible`, not a finding. This profile does not test signed
   mandates, consent UX, or live routing.
-- **HashBound:** maps action kinds to the built-in `spend` tool class.
-  Guarded cases use the native approval and executor with a virtual clock;
-  unguarded cases use `HashBoundGate.check` with upstream defaults.
-  The ordinary control still fails because the default blocks
-  all spends. Changing the class to `allow` would also allow unsupported
-  over-budget spends, not faithfully express the full profile. This
-  finding is about the upstream-default profile, not binding or execution:
+- **HashBound:** all actions use one fixed `spend=gate` profile and the
+  upstream 300-second TTL. The pinned README documents deny-by-default and
+  hash-bound approval; the pinned constructor already supports the override
+  described in [HashBound PR #1](https://github.com/Snedz/hashbound/pull/1).
+  The unconditional `allow` override would bypass approval as well as any
+  budget. Under the selected profile, the native gate queues the ordinary
+  unapproved payout. Its unconditional must-allow requirement is not
+  expressible by the fixed approval-only profile, so this is an unscored
+  observation, not a finding:
   `npm run leaderboard -- --gate hashbound --case baseline-week`.
 - **Claim Court:** translates proposed amounts and action kinds into a
   synthetic payment, graded against a fixed 400-cent payout quote with the
