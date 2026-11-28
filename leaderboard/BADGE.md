@@ -7,6 +7,8 @@ claim. Simulation-only cases are not part of this check. Partial runs,
 `not-tested` gates, and runs with any `fail` or `not-expressible` case
 do not earn a badge. Leaderboard headline scores exclude unexpressible
 cases; the badge is intentionally stricter and requires full coverage.
+A `pass-with-friction` control counts as a pass; the endpoint message includes
+the friction count when nonzero (for example, `pass (1 friction)`).
 
 In CI, clone Harbor Range at a fixed commit, install its JS lockfile, and
 point it at your gate's trusted [adapter and profile](../docs/ADAPTER_GUIDE.md).
@@ -66,5 +68,6 @@ jobs:
 
 Link any displayed badge to that exact result artifact and identify the
 Harbor Range source commit and the gate version next to it. Use the text
-`Harbor-tested: pass` (or an equivalent badge image with that alt text);
+`Harbor-tested: pass` (preserving the friction count when present, including
+in badge image alt text);
 do not reuse it after changing the gate version, policy, or catalogue.

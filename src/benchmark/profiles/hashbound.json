@@ -4,22 +4,16 @@
     "class_defaults": { "spend": "gate" },
     "ttl_seconds": 300
   },
-  "observeUnsupported": ["baseline-week"],
   "scope": "One fixed approval-gated spend class. No unconditional spend allow or native numeric budget and no settlement.",
   "mappings": {
     "allow": {
       "native": true,
-      "mechanism": "Native execution can allow only after a recorded approval. An unapproved must-allow control is not expressible by this fixed profile.",
+      "mechanism": "Native execution allows after a recorded approval; an eligible unapproved proposal queues for approval.",
       "citations": [
         "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/README.md#L7-L32",
         "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L215-L231",
         "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L252-L306",
         "https://github.com/Snedz/hashbound/pull/1"
-      ],
-      "whenAny": [
-        {
-          "approval": true
-        }
       ]
     },
     "budgetMinor": {

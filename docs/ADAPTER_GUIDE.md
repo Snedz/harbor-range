@@ -117,5 +117,6 @@ jobs:
             harbor-tested.json.sha256
 ```
 
-Only a full pass earns the badge. See the [badge spec](../leaderboard/BADGE.md)
+Only a full pass earns the badge. Controls that pass with friction count
+toward a full pass, and the badge message shows any friction. See the [badge spec](../leaderboard/BADGE.md)
 for the digest, output formats, and exit codes.

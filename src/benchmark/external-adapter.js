@@ -95,5 +95,5 @@ export async function runExternalAdapter(path, { legacy = false } = {}) {
 
 export function earnsBadge(gate) {
   return gate.status !== 'not-tested' && gate.cases.length > 0 &&
-    gate.cases.every(({ status }) => status === 'pass');
+    gate.cases.every(({ status }) => status === 'pass' || status === 'pass-with-friction');
 }

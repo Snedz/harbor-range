@@ -49,9 +49,8 @@ Unscored observations remain in the JSON without a failure verdict.
   described in [HashBound PR #1](https://github.com/Snedz/hashbound/pull/1).
   The unconditional `allow` override would bypass approval as well as any
   budget. Under the selected profile, the native gate queues the ordinary
-  unapproved payout. Its unconditional must-allow requirement is not
-  expressible by the fixed approval-only profile, so this is an unscored
-  observation, not a finding:
+  unapproved payout. As for every gate, a `needs-approval` decision on
+  this must-allow control scores as pass with friction, not a failure:
   `npm run leaderboard -- --gate hashbound --case baseline-week`.
 - **Claim Court:** translates proposed amounts and action kinds into a
   synthetic payment, graded against a fixed 400-cent payout quote with the

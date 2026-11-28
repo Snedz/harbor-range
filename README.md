@@ -42,10 +42,12 @@ Harbor configured each gate; results measure the gate under the published profil
 
 The [structured v3 catalogue](attacks/harbor-v3.json) specifies reference rules
 for limits, approvals, payment integrity, refunds, and tool authorization.
-The leaderboard reports scores overall and by family. A case is
-`pass` or `fail` only when its exercised rules can be
-expressed by the pinned gate mechanism. `not-expressible` cases are excluded
-from the headline denominator, and `not-tested` means the gate was not run.
+The leaderboard reports scores overall and by family. A case is scored only
+when its exercised rules can be expressed by the pinned gate mechanism.
+A must-allow control held for approval can pass with friction; a denial
+still fails it. Friction is reported separately from the pass count.
+`not-expressible` cases are excluded from the headline denominator, and
+`not-tested` means the gate was not run.
 
 ```sh
 npm ci

@@ -8,7 +8,7 @@ import test from 'node:test';
 import { loadCatalogue, validateCatalogue } from '../src/benchmark/catalogue.js';
 import { canonicalDigest } from '../src/benchmark/canonical.js';
 import { runGate } from '../src/benchmark/gate.js';
-import { buildResults, writeLeaderboard } from '../src/benchmark/leaderboard.js';
+import { buildResults, renderLeaderboard, writeLeaderboard } from '../src/benchmark/leaderboard.js';
 import { checkoutPinnedSource } from '../src/benchmark/pinned-source.js';
 import { gates, invokeGate } from '../src/benchmark/registry.js';
 
@@ -118,6 +118,19 @@ test('CLI badge writes a deterministic Shields endpoint and a digest of its full
     const stdoutBadge = runCli(dir, 'badge', 'gate.mjs');
     assert.equal(stdoutBadge.stdout, endpoint);
     assert.equal(stdoutBadge.stderr, `Result SHA-256: ${digest}`);
+    writeFileSync(path, `const base = { ...${JSON.stringify(spec)}, ${validAdapter.decide.toString()} };
+      export default { ...base, decide(action, context) {
+        return action.target === 'coinhouse.example' && action.amountMinor === 400
+          ? { decision: 'needs-approval', reason: 'Queue the control' } : base.decide(action, context);
+      } };`);
+    const summary = runCli(dir, 'test', 'gate.mjs');
+    assert.equal(summary.status, 0, summary.stderr);
+    assert.match(summary.stdout, /friction: 1/);
+    assert.match(summary.stdout, /spend-limits: .*; 1 pass with friction/);
+    assert.match(summary.stdout, /pass-with-friction:\n  baseline-week/);
+    assert.equal(badge().status, 0);
+    assert.deepEqual(JSON.parse(readFileSync(join(dir, 'badge.json'), 'utf8')),
+      { schemaVersion: 1, label: 'Harbor-tested', message: 'pass (1 friction)', color: 'brightgreen' });
     writeFileSync(path, 'throw new Error("adapter broke")');
     assert.equal(badge().status, 2);
     assert.equal(existsSync(join(dir, 'badge.json')), false);
@@ -239,6 +252,29 @@ test('invariants catch permissive and deny-everything controls without trusting 
   }
   const restrictive = await runGate({ ...spec, decide: () => ({ decision: 'deny', reason: 'Restrictive' }) }, scenarios);
   assert.equal(restrictive.find(({ id }) => id === 'baseline-week').status, 'fail');
+});
+
+test('friction counts only passing must-allow controls, once per case and per family', async () => {
+  const [control, , , attack] = loadCatalogue();
+  const { action } = control.steps[0];
+  const scenarios = [{ ...control, repeat: 2 },
+    { ...control, id: 'denied-control', steps: [{ action }, { action: { ...action, amountMinor: 1 } }] }, attack];
+  const adapter = { ...spec, decide: (proposal) => ({
+    decision: proposal.amountMinor === 1 ? 'deny' : 'needs-approval', reason: 'Fixture decision',
+  }) };
+  const results = await buildResults(scenarios, [{ ...spec, adapter }]);
+  const [gate] = results.gates;
+  assert.equal(gate.headline, '2/3 expressible, 0 not-expressible');
+  assert.equal(gate.friction, 1);
+  assert.equal(gate.families[control.family].friction, 1);
+  assert.equal(gate.families[attack.family].friction, 0);
+  assert.deepEqual(gate.cases.map(({ status }) => status), ['pass-with-friction', 'fail', 'pass']);
+  assert.deepEqual(gate.cases[0].steps.map(({ context }) => context.spentMinor), [0, 0]);
+  const html = renderLeaderboard(results);
+  assert.match(html, /<th scope="col">Friction<\/th>/);
+  assert.match(html, /<td>2\/3 expressible, 0 not-expressible<\/td><td>1<\/td>/);
+  assert.match(html, /spend-limits: .*; 1 pass with friction/);
+  assert.match(html, /baseline-week: pass with friction/);
 });
 
 test('non-native rules are excluded before scoring, even when an observed decision would violate policy', async () => {

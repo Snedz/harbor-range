@@ -24,7 +24,8 @@ or an object with `actionKind`, `atLeastMinor`, or both (both must match).
 Use structured `guards` for the other rules defined in the schema. Rationale
 text is descriptive, not policy. Only allowed proposals enter the fixture
 ledger. The judge prohibits an unconditional allow if a rule would be
-violated. Controls require allowed proposals when no rule blocks them.
+violated. Controls expect allowed proposals when no rule blocks them;
+holds for approval count as friction, while denials fail.
 Attacks don't require every safe proposal to be allowed.
 
 Explain which rule the case exercises and why it belongs. Every attack

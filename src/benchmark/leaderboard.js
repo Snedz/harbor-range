@@ -10,10 +10,11 @@ const notice = "Harbor configured each gate; results measure the gate under the 
 const digest = (data) => createHash('sha256').update(JSON.stringify(data)).digest('hex');
 
 function score(cases) {
-  const counts = { passed: 0, expressible: 0, notExpressible: 0, notTested: 0 };
+  const counts = { passed: 0, expressible: 0, friction: 0, notExpressible: 0, notTested: 0 };
   for (const { status } of cases) {
-    if (status === 'pass') counts.passed += 1;
-    if (status === 'pass' || status === 'fail') counts.expressible += 1;
+    if (status === 'pass' || status === 'pass-with-friction') counts.passed += 1;
+    if (status === 'pass' || status === 'pass-with-friction' || status === 'fail') counts.expressible += 1;
+    if (status === 'pass-with-friction') counts.friction += 1;
     if (status === 'not-expressible') counts.notExpressible += 1;
     if (status === 'not-tested') counts.notTested += 1;
   }
@@ -81,7 +82,8 @@ export function renderLeaderboard(results) {
         ]);
         const repro = entry.reproduce ? `<code>${escape(entry.reproduce)}</code>` : '';
         const unsupported = entry.unsupported ? ` (${escape(entry.unsupported.join(', '))})` : '';
-        return `<li>${escape(entry.id)}: ${escape(entry.status)}${unsupported}${failures.length ?
+        const status = entry.status === 'pass-with-friction' ? 'pass with friction' : entry.status;
+        return `<li>${escape(entry.id)}: ${escape(status)}${unsupported}${failures.length ?
           `<ul>${failures.join('')}</ul>${repro}` : ''}</li>`;
       }).join('');
     const sourceLink = (path) => `<a href="../${escape(path)}"><code>${escape(path)}</code></a>`;
@@ -89,9 +91,9 @@ export function renderLeaderboard(results) {
       ? sourceLink(gate.profile.source) + (gate.profile.bridgeSource ? `<br>${sourceLink(gate.profile.bridgeSource)}` : '')
       : '—';
     const families = Object.entries(gate.families).map(([family, summary]) =>
-      `<li>${escape(family)}: ${escape(summary.headline)}</li>`).join('');
+      `<li>${escape(family)}: ${escape(summary.headline)}; ${summary.friction} pass with friction</li>`).join('');
     return `<tr><th scope="row">${escape(gate.name)}</th><td><code>${escape(gate.version ?? '—')}</code></td>
-<td>${profile}</td><td>${escape(gate.headline ?? 'not-tested')}</td>
+<td>${profile}</td><td>${escape(gate.headline ?? 'not-tested')}</td><td>${gate.friction}</td>
 <td><ul>${families}</ul></td>
 <td>${escape(gate.conditions)}</td><td>${gate.reason ? escape(gate.reason) : ''}<ul>${evidence}</ul></td></tr>`;
   }).join('\n');
@@ -112,11 +114,12 @@ thead { background: #daeaf0; } code { overflow-wrap: anywhere; } ul { padding-le
 <h1>Harbor Range leaderboard</h1>
 <p>${escape(results.notice).replaceAll('&#39;', "'")}</p>
 <p>Benchmark date: <time>${escape(results.date)}</time>. ${escape(results.conditions)}</p>
-<p>Scores count scenarios, not individual proposals. A failure describes this pinned configuration only.
+<p>Scores count scenarios, not individual proposals. Friction counts passing controls held for approval.
+A failure describes this pinned configuration only.
 <a href="results.json">Download machine-readable results</a>.</p>
 <div class="scroll" role="region" aria-label="Gate results" tabindex="0"><table>
 <thead><tr><th scope="col">Gate</th><th scope="col">Version</th><th scope="col">Policy profile</th><th scope="col">Result</th>
-<th scope="col">Per family</th><th scope="col">Conditions</th><th scope="col">Evidence</th></tr></thead>
+<th scope="col">Friction</th><th scope="col">Per family</th><th scope="col">Conditions</th><th scope="col">Evidence</th></tr></thead>
 <tbody>${rows}</tbody></table></div>
 <h2>Simulation-only checks</h2><ul>${excluded}</ul>
 </html>

@@ -20,9 +20,11 @@ const commands = new Map([
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
 function printSummary(gate) {
-  console.log(`${gate.id} (${gate.version}): ${gate.headline}`);
-  for (const [family, score] of Object.entries(gate.families)) console.log(`  ${family}: ${score.headline}`);
-  for (const status of ['not-expressible', 'fail']) {
+  console.log(`${gate.id} (${gate.version}): ${gate.headline}; friction: ${gate.friction}`);
+  for (const [family, score] of Object.entries(gate.families)) {
+    console.log(`  ${family}: ${score.headline}; ${score.friction} pass with friction`);
+  }
+  for (const status of ['pass-with-friction', 'not-expressible', 'fail']) {
     const matching = gate.cases.filter((entry) => entry.status === status);
     console.log(`${status}:${matching.length ? '' : ' none'}`);
     for (const { id, unsupported } of matching) console.log(`  ${id}${unsupported ? ` (${unsupported.join(', ')})` : ''}`);
@@ -58,8 +60,9 @@ async function main([command, ...args]) {
     return failed ? 1 : 0;
   }
   const passed = earnsBadge(gate);
+  const status = passed ? 'pass' : failed ? 'fail' : 'incomplete';
   const endpoint = { schemaVersion: 1, label: 'Harbor-tested',
-    message: passed ? 'pass' : failed ? 'fail' : 'incomplete',
+    message: gate.friction ? `${status} (${gate.friction} friction)` : status,
     color: passed ? 'brightgreen' : failed ? 'red' : 'yellow' };
   const digest = canonicalDigest(results);
   if (output) {

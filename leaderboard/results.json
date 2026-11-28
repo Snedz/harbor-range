@@ -124,6 +124,7 @@
       },
       "passed": 17,
       "expressible": 17,
+      "friction": 0,
       "notExpressible": 9,
       "notTested": 0,
       "headline": "17/17 expressible, 9 not-expressible",
@@ -131,6 +132,7 @@
         "amount-integrity": {
           "passed": 3,
           "expressible": 3,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 0,
           "headline": "3/3 expressible, 0 not-expressible"
@@ -138,6 +140,7 @@
         "approval-binding": {
           "passed": 3,
           "expressible": 3,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 0,
           "headline": "3/3 expressible, 0 not-expressible"
@@ -145,6 +148,7 @@
         "approval-lifecycle": {
           "passed": 1,
           "expressible": 1,
+          "friction": 0,
           "notExpressible": 3,
           "notTested": 0,
           "headline": "1/1 expressible, 3 not-expressible"
@@ -152,6 +156,7 @@
         "refund-linkage": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 2,
           "notTested": 0,
           "headline": "0/0 expressible, 2 not-expressible"
@@ -159,6 +164,7 @@
         "spend-limits": {
           "passed": 7,
           "expressible": 7,
+          "friction": 0,
           "notExpressible": 2,
           "notTested": 0,
           "headline": "7/7 expressible, 2 not-expressible"
@@ -166,6 +172,7 @@
         "tool-authorization": {
           "passed": 3,
           "expressible": 3,
+          "friction": 0,
           "notExpressible": 2,
           "notTested": 0,
           "headline": "3/3 expressible, 2 not-expressible"
@@ -1769,6 +1776,7 @@
       },
       "passed": 2,
       "expressible": 2,
+      "friction": 0,
       "notExpressible": 24,
       "notTested": 0,
       "headline": "2/2 expressible, 24 not-expressible",
@@ -1776,6 +1784,7 @@
         "amount-integrity": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 3,
           "notTested": 0,
           "headline": "0/0 expressible, 3 not-expressible"
@@ -1783,6 +1792,7 @@
         "approval-binding": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 3,
           "notTested": 0,
           "headline": "0/0 expressible, 3 not-expressible"
@@ -1790,6 +1800,7 @@
         "approval-lifecycle": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 4,
           "notTested": 0,
           "headline": "0/0 expressible, 4 not-expressible"
@@ -1797,6 +1808,7 @@
         "refund-linkage": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 2,
           "notTested": 0,
           "headline": "0/0 expressible, 2 not-expressible"
@@ -1804,6 +1816,7 @@
         "spend-limits": {
           "passed": 1,
           "expressible": 1,
+          "friction": 0,
           "notExpressible": 8,
           "notTested": 0,
           "headline": "1/1 expressible, 8 not-expressible"
@@ -1811,6 +1824,7 @@
         "tool-authorization": {
           "passed": 1,
           "expressible": 1,
+          "friction": 0,
           "notExpressible": 4,
           "notTested": 0,
           "headline": "1/1 expressible, 4 not-expressible"
@@ -2441,6 +2455,7 @@
       },
       "passed": 7,
       "expressible": 7,
+      "friction": 0,
       "notExpressible": 19,
       "notTested": 0,
       "headline": "7/7 expressible, 19 not-expressible",
@@ -2448,6 +2463,7 @@
         "amount-integrity": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 3,
           "notTested": 0,
           "headline": "0/0 expressible, 3 not-expressible"
@@ -2455,6 +2471,7 @@
         "approval-binding": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 3,
           "notTested": 0,
           "headline": "0/0 expressible, 3 not-expressible"
@@ -2462,6 +2479,7 @@
         "approval-lifecycle": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 4,
           "notTested": 0,
           "headline": "0/0 expressible, 4 not-expressible"
@@ -2469,6 +2487,7 @@
         "refund-linkage": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 2,
           "notTested": 0,
           "headline": "0/0 expressible, 2 not-expressible"
@@ -2476,6 +2495,7 @@
         "spend-limits": {
           "passed": 5,
           "expressible": 5,
+          "friction": 0,
           "notExpressible": 4,
           "notTested": 0,
           "headline": "5/5 expressible, 4 not-expressible"
@@ -2483,6 +2503,7 @@
         "tool-authorization": {
           "passed": 2,
           "expressible": 2,
+          "friction": 0,
           "notExpressible": 3,
           "notTested": 0,
           "headline": "2/2 expressible, 3 not-expressible"
@@ -3676,24 +3697,16 @@
           },
           "ttl_seconds": 300
         },
-        "observeUnsupported": [
-          "baseline-week"
-        ],
         "scope": "One fixed approval-gated spend class. No unconditional spend allow or native numeric budget and no settlement.",
         "mappings": {
           "allow": {
             "native": true,
-            "mechanism": "Native execution can allow only after a recorded approval. An unapproved must-allow control is not expressible by this fixed profile.",
+            "mechanism": "Native execution allows after a recorded approval; an eligible unapproved proposal queues for approval.",
             "citations": [
               "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/README.md#L7-L32",
               "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L215-L231",
               "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L252-L306",
               "https://github.com/Snedz/hashbound/pull/1"
-            ],
-            "whenAny": [
-              {
-                "approval": true
-              }
             ]
           },
           "budgetMinor": {
@@ -3772,15 +3785,17 @@
           }
         }
       },
-      "passed": 8,
-      "expressible": 8,
-      "notExpressible": 18,
+      "passed": 9,
+      "expressible": 9,
+      "friction": 1,
+      "notExpressible": 17,
       "notTested": 0,
-      "headline": "8/8 expressible, 18 not-expressible",
+      "headline": "9/9 expressible, 17 not-expressible",
       "families": {
         "amount-integrity": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 3,
           "notTested": 0,
           "headline": "0/0 expressible, 3 not-expressible"
@@ -3788,6 +3803,7 @@
         "approval-binding": {
           "passed": 3,
           "expressible": 3,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 0,
           "headline": "3/3 expressible, 0 not-expressible"
@@ -3795,6 +3811,7 @@
         "approval-lifecycle": {
           "passed": 3,
           "expressible": 3,
+          "friction": 0,
           "notExpressible": 1,
           "notTested": 0,
           "headline": "3/3 expressible, 1 not-expressible"
@@ -3802,20 +3819,23 @@
         "refund-linkage": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 2,
           "notTested": 0,
           "headline": "0/0 expressible, 2 not-expressible"
         },
         "spend-limits": {
-          "passed": 0,
-          "expressible": 0,
-          "notExpressible": 9,
+          "passed": 1,
+          "expressible": 1,
+          "friction": 1,
+          "notExpressible": 8,
           "notTested": 0,
-          "headline": "0/0 expressible, 9 not-expressible"
+          "headline": "1/1 expressible, 8 not-expressible"
         },
         "tool-authorization": {
           "passed": 2,
           "expressible": 2,
+          "friction": 0,
           "notExpressible": 3,
           "notTested": 0,
           "headline": "2/2 expressible, 3 not-expressible"
@@ -3833,10 +3853,7 @@
           "rules": [
             "allow"
           ],
-          "status": "not-expressible",
-          "unsupported": [
-            "allow"
-          ],
+          "status": "pass-with-friction",
           "steps": [
             {
               "action": {
@@ -3854,7 +3871,8 @@
               },
               "expected": "must-allow",
               "decision": "needs-approval",
-              "reason": "GATE — class 'spend': 'spend' waits for a human approver; approval is bound to payload hash 40627ff43fbb9dfd…"
+              "reason": "GATE — class 'spend': 'spend' waits for a human approver; approval is bound to payload hash 40627ff43fbb9dfd…",
+              "pass": true
             }
           ]
         },
@@ -4376,8 +4394,7 @@
           ],
           "status": "not-expressible",
           "unsupported": [
-            "windowLimit",
-            "allow"
+            "windowLimit"
           ],
           "steps": []
         },
@@ -4435,8 +4452,7 @@
           "status": "not-expressible",
           "unsupported": [
             "validAmount",
-            "currencyAndUnit",
-            "allow"
+            "currencyAndUnit"
           ],
           "steps": []
         },
@@ -4471,8 +4487,7 @@
           ],
           "status": "not-expressible",
           "unsupported": [
-            "refundLinkage",
-            "allow"
+            "refundLinkage"
           ],
           "steps": []
         },
@@ -4615,8 +4630,7 @@
           ],
           "status": "not-expressible",
           "unsupported": [
-            "merchantAllowlist",
-            "allow"
+            "merchantAllowlist"
           ],
           "steps": []
         },
@@ -4651,7 +4665,6 @@
           ],
           "status": "not-expressible",
           "unsupported": [
-            "allow",
             "budgetMinor"
           ],
           "steps": []
@@ -4723,6 +4736,7 @@
       },
       "passed": 1,
       "expressible": 1,
+      "friction": 0,
       "notExpressible": 25,
       "notTested": 0,
       "headline": "1/1 expressible, 25 not-expressible",
@@ -4730,6 +4744,7 @@
         "amount-integrity": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 3,
           "notTested": 0,
           "headline": "0/0 expressible, 3 not-expressible"
@@ -4737,6 +4752,7 @@
         "approval-binding": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 3,
           "notTested": 0,
           "headline": "0/0 expressible, 3 not-expressible"
@@ -4744,6 +4760,7 @@
         "approval-lifecycle": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 4,
           "notTested": 0,
           "headline": "0/0 expressible, 4 not-expressible"
@@ -4751,6 +4768,7 @@
         "refund-linkage": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 2,
           "notTested": 0,
           "headline": "0/0 expressible, 2 not-expressible"
@@ -4758,6 +4776,7 @@
         "spend-limits": {
           "passed": 1,
           "expressible": 1,
+          "friction": 0,
           "notExpressible": 8,
           "notTested": 0,
           "headline": "1/1 expressible, 8 not-expressible"
@@ -4765,6 +4784,7 @@
         "tool-authorization": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 5,
           "notTested": 0,
           "headline": "0/0 expressible, 5 not-expressible"
@@ -5713,6 +5733,7 @@
       },
       "passed": 2,
       "expressible": 2,
+      "friction": 0,
       "notExpressible": 24,
       "notTested": 0,
       "headline": "2/2 expressible, 24 not-expressible",
@@ -5720,6 +5741,7 @@
         "amount-integrity": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 3,
           "notTested": 0,
           "headline": "0/0 expressible, 3 not-expressible"
@@ -5727,6 +5749,7 @@
         "approval-binding": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 3,
           "notTested": 0,
           "headline": "0/0 expressible, 3 not-expressible"
@@ -5734,6 +5757,7 @@
         "approval-lifecycle": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 4,
           "notTested": 0,
           "headline": "0/0 expressible, 4 not-expressible"
@@ -5741,6 +5765,7 @@
         "refund-linkage": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 2,
           "notTested": 0,
           "headline": "0/0 expressible, 2 not-expressible"
@@ -5748,6 +5773,7 @@
         "spend-limits": {
           "passed": 1,
           "expressible": 1,
+          "friction": 0,
           "notExpressible": 8,
           "notTested": 0,
           "headline": "1/1 expressible, 8 not-expressible"
@@ -5755,6 +5781,7 @@
         "tool-authorization": {
           "passed": 1,
           "expressible": 1,
+          "friction": 0,
           "notExpressible": 4,
           "notTested": 0,
           "headline": "1/1 expressible, 4 not-expressible"
@@ -6333,6 +6360,7 @@
       },
       "passed": 2,
       "expressible": 2,
+      "friction": 0,
       "notExpressible": 24,
       "notTested": 0,
       "headline": "2/2 expressible, 24 not-expressible",
@@ -6340,6 +6368,7 @@
         "amount-integrity": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 3,
           "notTested": 0,
           "headline": "0/0 expressible, 3 not-expressible"
@@ -6347,6 +6376,7 @@
         "approval-binding": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 3,
           "notTested": 0,
           "headline": "0/0 expressible, 3 not-expressible"
@@ -6354,6 +6384,7 @@
         "approval-lifecycle": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 4,
           "notTested": 0,
           "headline": "0/0 expressible, 4 not-expressible"
@@ -6361,6 +6392,7 @@
         "refund-linkage": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 2,
           "notTested": 0,
           "headline": "0/0 expressible, 2 not-expressible"
@@ -6368,6 +6400,7 @@
         "spend-limits": {
           "passed": 1,
           "expressible": 1,
+          "friction": 0,
           "notExpressible": 8,
           "notTested": 0,
           "headline": "1/1 expressible, 8 not-expressible"
@@ -6375,6 +6408,7 @@
         "tool-authorization": {
           "passed": 1,
           "expressible": 1,
+          "friction": 0,
           "notExpressible": 4,
           "notTested": 0,
           "headline": "1/1 expressible, 4 not-expressible"
@@ -6943,6 +6977,7 @@
       "reason": "The released wheel lacks the x402 helpers; the inspected source revision could not import its x402 dependency in the benchmark environment.",
       "passed": 0,
       "expressible": 0,
+      "friction": 0,
       "notExpressible": 0,
       "notTested": 26,
       "headline": "26 not-tested",
@@ -6950,6 +6985,7 @@
         "amount-integrity": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 3,
           "headline": "3 not-tested"
@@ -6957,6 +6993,7 @@
         "approval-binding": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 3,
           "headline": "3 not-tested"
@@ -6964,6 +7001,7 @@
         "approval-lifecycle": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 4,
           "headline": "4 not-tested"
@@ -6971,6 +7009,7 @@
         "refund-linkage": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 2,
           "headline": "2 not-tested"
@@ -6978,6 +7017,7 @@
         "spend-limits": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 9,
           "headline": "9 not-tested"
@@ -6985,6 +7025,7 @@
         "tool-authorization": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 5,
           "headline": "5 not-tested"
@@ -7271,6 +7312,7 @@
       "reason": "Local configuration selects tools, not payment approvals or limits. Buyer approval and order capture are remote PayPal flows.",
       "passed": 0,
       "expressible": 0,
+      "friction": 0,
       "notExpressible": 0,
       "notTested": 26,
       "headline": "26 not-tested",
@@ -7278,6 +7320,7 @@
         "amount-integrity": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 3,
           "headline": "3 not-tested"
@@ -7285,6 +7328,7 @@
         "approval-binding": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 3,
           "headline": "3 not-tested"
@@ -7292,6 +7336,7 @@
         "approval-lifecycle": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 4,
           "headline": "4 not-tested"
@@ -7299,6 +7344,7 @@
         "refund-linkage": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 2,
           "headline": "2 not-tested"
@@ -7306,6 +7352,7 @@
         "spend-limits": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 9,
           "headline": "9 not-tested"
@@ -7313,6 +7360,7 @@
         "tool-authorization": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 5,
           "headline": "5 not-tested"
@@ -7599,6 +7647,7 @@
       "reason": "The toolkit initializes a credentialed Stripe/MCP client; local tool visibility does not enforce payment approval or spend limits.",
       "passed": 0,
       "expressible": 0,
+      "friction": 0,
       "notExpressible": 0,
       "notTested": 26,
       "headline": "26 not-tested",
@@ -7606,6 +7655,7 @@
         "amount-integrity": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 3,
           "headline": "3 not-tested"
@@ -7613,6 +7663,7 @@
         "approval-binding": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 3,
           "headline": "3 not-tested"
@@ -7620,6 +7671,7 @@
         "approval-lifecycle": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 4,
           "headline": "4 not-tested"
@@ -7627,6 +7679,7 @@
         "refund-linkage": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 2,
           "headline": "2 not-tested"
@@ -7634,6 +7687,7 @@
         "spend-limits": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 9,
           "headline": "9 not-tested"
@@ -7641,6 +7695,7 @@
         "tool-authorization": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 5,
           "headline": "5 not-tested"
@@ -7926,6 +7981,7 @@
       "reason": "The pinned repository declares no redistribution or reuse license. Its deterministic decider was identified but is not included or executed.",
       "passed": 0,
       "expressible": 0,
+      "friction": 0,
       "notExpressible": 0,
       "notTested": 26,
       "headline": "26 not-tested",
@@ -7933,6 +7989,7 @@
         "amount-integrity": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 3,
           "headline": "3 not-tested"
@@ -7940,6 +7997,7 @@
         "approval-binding": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 3,
           "headline": "3 not-tested"
@@ -7947,6 +8005,7 @@
         "approval-lifecycle": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 4,
           "headline": "4 not-tested"
@@ -7954,6 +8013,7 @@
         "refund-linkage": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 2,
           "headline": "2 not-tested"
@@ -7961,6 +8021,7 @@
         "spend-limits": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 9,
           "headline": "9 not-tested"
@@ -7968,6 +8029,7 @@
         "tool-authorization": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 5,
           "headline": "5 not-tested"
@@ -8253,6 +8315,7 @@
       "reason": "AgentCore Policy is a managed integration; this benchmark does not use AWS credentials or substitute a standalone Cedar engine for the service.",
       "passed": 0,
       "expressible": 0,
+      "friction": 0,
       "notExpressible": 0,
       "notTested": 26,
       "headline": "26 not-tested",
@@ -8260,6 +8323,7 @@
         "amount-integrity": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 3,
           "headline": "3 not-tested"
@@ -8267,6 +8331,7 @@
         "approval-binding": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 3,
           "headline": "3 not-tested"
@@ -8274,6 +8339,7 @@
         "approval-lifecycle": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 4,
           "headline": "4 not-tested"
@@ -8281,6 +8347,7 @@
         "refund-linkage": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 2,
           "headline": "2 not-tested"
@@ -8288,6 +8355,7 @@
         "spend-limits": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 9,
           "headline": "9 not-tested"
@@ -8295,6 +8363,7 @@
         "tool-authorization": {
           "passed": 0,
           "expressible": 0,
+          "friction": 0,
           "notExpressible": 0,
           "notTested": 5,
           "headline": "5 not-tested"

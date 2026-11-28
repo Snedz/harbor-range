@@ -19,10 +19,18 @@ independently. No payment or tool side effect is performed.
 ## Scores
 
 - **Pass / fail:** all exercised rules are expressible; native decisions satisfy
-  or violate the reference invariants. A must-allow control tests for unnecessary denial.
+  or violate the reference invariants. Denial of a must-allow proposal remains
+  a failure.
+- **Pass with friction (`pass-with-friction`):** an otherwise passing must-allow
+  control receives `needs-approval` instead of `allow` on at least one must-allow
+  step. That is a hold, not a denial or an executed proposal. It counts as a
+  pass and is counted once in the **Friction** column and its family's friction
+  count, regardless of how many steps ask for approval. Approval holds on
+  attack steps or on steps where policy requires a block are not friction.
 - **Not-expressible:** at least one exercised rule has no faithful native
   mapping for this profile and these inputs. This case is outside the score
-  denominator, even if another rule would block the proposal.
+  denominator, even if another rule would block the proposal. A native approval
+  hold on a must-allow proposal does not by itself make the control unexpressible.
 - **Not-tested:** the pinned gate was not run, for example because it needs
   credentials or no reusable implementation was available.
 

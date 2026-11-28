@@ -30,7 +30,8 @@ try {
   if (fullSuite) {
     writeLeaderboard(join(root, 'leaderboard'), results);
     for (const gate of results.gates) {
-      console.log(`${gate.id}: ${gate.status === 'not-tested' ? `not-tested — ${gate.reason}` : gate.headline}`);
+      console.log(`${gate.id}: ${gate.status === 'not-tested' ? `not-tested — ${gate.reason}` :
+        `${gate.headline}; friction: ${gate.friction}`}`);
     }
     console.log('Wrote leaderboard/results.json and leaderboard/index.html');
   } else {
