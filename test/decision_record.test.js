@@ -127,7 +127,14 @@ test('signs with Ed25519 and requires valid signatures when a public key is supp
   const other = generateKeyPairSync('ed25519');
   const wrongKeyResult = verifyRecords(signed, { publicKey: other.publicKey });
   assert.equal(wrongKeyResult.ok, false);
+  assert.ok(wrongKeyResult.errors.some(({ message }) => message === 'keyId does not match public key'));
   assert.ok(wrongKeyResult.errors.some(({ message }) => message === 'signature does not verify'));
+
+  const wrongKeyId = linesOf(signed);
+  wrongKeyId[0].signature.keyId = `sha256:${'0'.repeat(64)}`;
+  const wrongKeyIdResult = verifyRecords(toJsonl(wrongKeyId), { publicKey });
+  assert.equal(wrongKeyIdResult.ok, false);
+  assert.ok(wrongKeyIdResult.errors.some(({ message }) => message === 'keyId does not match public key'));
 
   const stripped = linesOf(signed);
   for (const record of stripped) record.signature = null;

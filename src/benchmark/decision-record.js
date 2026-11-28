@@ -24,15 +24,22 @@ function recordError(sequence, message) {
   return { sequence, message };
 }
 
+function asPublicKey(key) {
+  return key?.type === 'public' ? key : createPublicKey(key);
+}
+
+function keyIdFor(publicKey) {
+  return `sha256:${createHash('sha256')
+    .update(publicKey.export({ type: 'spki', format: 'der' })).digest('hex')}`;
+}
+
 export function recordsFromResults(results, gateId, { privateKey } = {}) {
   const gate = results.gates.find(({ id }) => id === gateId);
   if (!gate) throw new Error(`Unknown gate: ${gateId}`);
   if (gate.status === 'not-tested') throw new Error(`${gate.id} has no recorded decisions`);
 
   const signingKey = privateKey ? createPublicKey(privateKey) : null;
-  const keyId = signingKey
-    ? `sha256:${createHash('sha256').update(signingKey.export({ type: 'spki', format: 'der' })).digest('hex')}`
-    : null;
+  const keyId = signingKey ? keyIdFor(signingKey) : null;
   const policy = gate.profile
     ? { source: gate.profile.source ?? null, digest: digest(gate.profile) }
     : null;
@@ -83,6 +90,7 @@ export function recordsFromResults(results, gateId, { privateKey } = {}) {
 export function verifyRecords(text, { publicKey, head } = {}) {
   const errors = [];
   const warnings = [];
+  const expectedKeyId = publicKey ? keyIdFor(asPublicKey(publicKey)) : null;
   if (typeof text !== 'string') {
     return { ok: false, errors: [recordError(0, 'input must be JSONL text')], warnings };
   }
@@ -116,6 +124,9 @@ export function verifyRecords(text, { publicKey, head } = {}) {
       if (publicKey && !record.signature) {
         errors.push(recordError(sequence, 'signature is required when a public key is provided'));
       } else if (record.signature && publicKey) {
+        if (record.signature.keyId !== expectedKeyId) {
+          errors.push(recordError(sequence, 'keyId does not match public key'));
+        }
         try {
           const valid = verify(null, Buffer.from(record.recordHash), publicKey,
             Buffer.from(record.signature.value, 'base64url'));
