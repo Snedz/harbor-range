@@ -90,7 +90,7 @@ action = {
     "target": "merchant.vendor.test",
 }
 first = Recorder("resume-gate", "v1", now=lambda: 1700000000123)
-text = first.record(action, "allow", "first")
+text = first.record(action, "allow", "first\\u2028middle\\u2029last")
 assert resume_state(text) == {"count": 1, "head": first.head}
 second = Recorder("resume-gate", "v1", now=lambda: 1700000000124, resume=text)
 assert second.count == 1
@@ -204,9 +204,9 @@ test('fixed JS recorder inputs produce byte-identical output', () => {
   assert.equal(first.record(recordInput()), second.record(recordInput()));
 });
 
-test('JS and Python recorders resume a JSONL chain without re-verifying it', () => {
+test('JS and Python recorders resume JSONL with Unicode separators without re-verifying it', () => {
   const first = createRecorder({ gate, now: () => fixedNow });
-  let text = first.record(recordInput());
+  let text = first.record(recordInput({ reason: 'first\u2028middle\u2029last' }));
   assert.deepEqual(resumeState(text), { count: 1, head: first.head });
 
   const second = createRecorder({ gate, now: () => fixedNow + 1, resume: text });
