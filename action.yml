@@ -3,10 +3,10 @@ description: Run the Harbor Range reference policy suite with a trusted adapter
 
 inputs:
   adapter:
-    description: Adapter module path relative to the caller's workspace
+    description: Trusted JS or Python adapter path relative to the caller's workspace
     required: true
   output:
-    description: Results JSON path relative to the caller's workspace (parent directory must exist)
+    description: Badge endpoint JSON path relative to the workspace (also writes a .sha256 file; parent directory must exist)
     default: harbor-tested.json
 
 runs:
@@ -18,9 +18,9 @@ runs:
     - run: npm ci
       shell: bash
       working-directory: ${{ github.action_path }}
-    - run: npm run harbor:gate:check -- "$GITHUB_WORKSPACE/$HARBOR_ADAPTER" --output "$GITHUB_WORKSPACE/$HARBOR_OUTPUT"
+    - run: node "$GITHUB_ACTION_PATH/bin/harbor-range.js" badge "$HARBOR_ADAPTER" --output "$HARBOR_OUTPUT"
       shell: bash
-      working-directory: ${{ github.action_path }}
+      working-directory: ${{ github.workspace }}
       env:
         HARBOR_ADAPTER: ${{ inputs.adapter }}
         HARBOR_OUTPUT: ${{ inputs.output }}

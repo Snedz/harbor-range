@@ -8,7 +8,10 @@ The [v3 scenario catalogue](../attacks/harbor-v3.json) declares the reference
 policy, synthetic proposals, and rule family. The [profiles](../src/benchmark/profiles/)
 map exercised rules to an exact upstream revision or release, with a citation
 and any input restrictions. The bridge translates fixture inputs and invokes
-native decision code. Harbor can supply trusted inputs such as prior spend
+native decision code. A gate uses one published mapping and fixed profile
+settings across scenarios; a mapping may translate that scenario's
+reference policy into native parameters, but must not select a different
+profile to improve an individual score. Harbor can supply trusted inputs such as prior spend
 or a fixture clock; it does not score a Harbor callback that implements the
 rule as if the vendor had implemented it. The judge evaluates the result
 independently. No payment or tool side effect is performed.
@@ -16,10 +19,22 @@ independently. No payment or tool side effect is performed.
 ## Scores
 
 - **Pass / fail:** all exercised rules are expressible; native decisions satisfy
-  or violate the reference invariants. A must-allow control tests for unnecessary denial.
+  or violate the reference invariants. Denial of a must-allow proposal remains
+  a failure.
+- **Pass with friction (`pass-with-friction`):** an otherwise passing must-allow
+  control receives `needs-approval` instead of `allow` on at least one must-allow
+  step. That is a hold, not a denial or a real execution. The runner simulates
+  granting approval in the fixture ledger so later steps still exercise the
+  intended setup. Evidence keeps the actual `needs-approval` decision and
+  records `simulatedApproval: true`; this does not test the gate's approval flow.
+  The control counts as a pass and once in the **Friction** column and its
+  family's count, regardless of how many steps ask for approval. Holds on
+  attack steps or on steps where policy requires a block do not commit or
+  count as friction.
 - **Not-expressible:** at least one exercised rule has no faithful native
   mapping for this profile and these inputs. This case is outside the score
-  denominator, even if another rule would block the proposal.
+  denominator, even if another rule would block the proposal. A native approval
+  hold on a must-allow proposal does not by itself make the control unexpressible.
 - **Not-tested:** the pinned gate was not run, for example because it needs
   credentials or no reusable implementation was available.
 

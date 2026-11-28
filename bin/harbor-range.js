@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+import { writeFileSync } from 'node:fs';
+import { parseArgs } from 'node:util';
+import { canonicalDigest } from '../src/benchmark/canonical.js';
+import { clearOutputs, earnsBadge, runExternalAdapter } from '../src/benchmark/external-adapter.js';
+import { scaffold } from '../src/benchmark/scaffold.js';
+import { validateSubmission } from '../src/benchmark/submission.js';
+
+const usage = `Usage:
+  harbor-range init-adapter <name> [--lang js|py]
+  harbor-range test <adapter> [--json]
+  harbor-range badge <adapter> [--output badge.json]
+  harbor-range validate-attack <file>`;
+const commands = new Map([
+  ['init-adapter', { lang: { type: 'string', default: 'js' } }],
+  ['test', { json: { type: 'boolean' } }],
+  ['badge', { output: { type: 'string' } }],
+  ['validate-attack', {}],
+]);
+const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
+
+function printSummary(gate) {
+  console.log(`${gate.id} (${gate.version}): ${gate.headline}; friction: ${gate.friction}`);
+  for (const [family, score] of Object.entries(gate.families)) {
+    console.log(`  ${family}: ${score.headline}; ${score.friction} pass with friction`);
+  }
+  for (const status of ['pass-with-friction', 'not-expressible', 'fail']) {
+    const matching = gate.cases.filter((entry) => entry.status === status);
+    console.log(`${status}:${matching.length ? '' : ' none'}`);
+    for (const { id, unsupported } of matching) console.log(`  ${id}${unsupported ? ` (${unsupported.join(', ')})` : ''}`);
+  }
+}
+
+async function main([command, ...args]) {
+  if (command === '--help' || command === '-h') {
+    console.log(usage);
+    return 0;
+  }
+  const options = commands.get(command);
+  if (!options) throw new Error(usage);
+  const { positionals, values } = parseArgs({ args, options, allowPositionals: true });
+  if (positionals.length !== 1) throw new Error(usage);
+  const [path] = positionals;
+  if (command === 'init-adapter') {
+    for (const file of scaffold(path, values.lang)) console.log(`Created ${file}`);
+    return 0;
+  }
+  if (command === 'validate-attack') {
+    const count = await validateSubmission(path);
+    console.log(`Valid submission: ${count} scenario(s)`);
+    return 0;
+  }
+  const [output, digestOutput] = values.output ? clearOutputs(path, [values.output, `${values.output}.sha256`]) : [];
+  const results = await runExternalAdapter(path);
+  const [gate] = results.gates;
+  const failed = gate.cases.some(({ status }) => status === 'fail');
+  if (command === 'test') {
+    if (values.json) process.stdout.write(json(results));
+    else printSummary(gate);
+    return failed ? 1 : 0;
+  }
+  const passed = earnsBadge(gate);
+  const status = passed ? 'pass' : failed ? 'fail' : 'incomplete';
+  const endpoint = { schemaVersion: 1, label: 'Harbor-tested',
+    message: gate.friction ? `${status} (${gate.friction} friction)` : status,
+    color: passed ? 'brightgreen' : failed ? 'red' : 'yellow' };
+  const digest = canonicalDigest(results);
+  if (output) {
+    writeFileSync(output, json(endpoint));
+    writeFileSync(digestOutput, `${digest}\n`);
+  } else {
+    process.stdout.write(json(endpoint));
+    console.error(`Result SHA-256: ${digest}`);
+  }
+  return passed ? 0 : 1;
+}
+
+try {
+  process.exitCode = await main(process.argv.slice(2));
+} catch (error) {
+  console.error(error.message);
+  process.exitCode = 2;
+}

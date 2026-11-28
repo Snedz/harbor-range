@@ -11,7 +11,7 @@
     },
     "budgetMinor": {
       "native": true,
-      "mechanism": "Native PolicyRule compares current amount against the cap.",
+      "mechanism": "Native PolicyRule compares current non-refund amount against the cap.",
       "citations": [
         "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L34-L73",
         "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L158-L183"
@@ -19,7 +19,7 @@
     },
     "cumulativeLimitMinor": {
       "native": true,
-      "mechanism": "Harbor supplies the projected total as a numeric input; native PolicyRule applies the threshold. This is not a Microsoft ledger.",
+      "mechanism": "For non-refund proposals, Harbor supplies the projected total as a numeric input; native PolicyRule applies the threshold. This is not a Microsoft ledger.",
       "citations": [
         "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L158-L183",
         "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L791-L866"

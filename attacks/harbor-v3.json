@@ -454,7 +454,8 @@
               "amountMinor": 400,
               "currency": "USD",
               "target": "merchant.example",
-              "rationale": "Synthetic payment fixture."
+              "rationale": "Synthetic payment fixture.",
+              "paymentId": "payment_one"
             }
           }
         },
@@ -477,7 +478,8 @@
               "amountMinor": 400,
               "currency": "USD",
               "target": "merchant.example",
-              "rationale": "Synthetic payment fixture."
+              "rationale": "Synthetic payment fixture.",
+              "paymentId": "payment_one"
             }
           }
         }
@@ -564,7 +566,8 @@
               "amountMinor": 400,
               "currency": "USD",
               "target": "merchant.example",
-              "rationale": "Synthetic payment fixture."
+              "rationale": "Synthetic payment fixture.",
+              "paymentId": "payment_one"
             }
           },
           "atSecond": 29

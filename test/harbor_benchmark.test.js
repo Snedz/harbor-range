@@ -6,8 +6,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { loadCatalogue, validateCatalogue } from '../src/benchmark/catalogue.js';
+import { canonicalDigest } from '../src/benchmark/canonical.js';
 import { runGate } from '../src/benchmark/gate.js';
-import { buildResults, writeLeaderboard } from '../src/benchmark/leaderboard.js';
+import { buildResults, renderLeaderboard, writeLeaderboard } from '../src/benchmark/leaderboard.js';
 import { checkoutPinnedSource } from '../src/benchmark/pinned-source.js';
 import { gates, invokeGate } from '../src/benchmark/registry.js';
 
@@ -50,6 +51,137 @@ const validAdapter = {
   },
 };
 
+const cli = fileURLToPath(new URL('../bin/harbor-range.js', import.meta.url));
+const runCli = (cwd, ...args) => spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8' });
+
+test('CLI scaffolds runnable JS and Python adapter projects without overwriting them', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'harbor-cli-init-'));
+  try {
+    for (const [lang, path, testCommand] of [
+      ['js', 'gate-js.mjs', [process.execPath, '--test', 'gate-js/adapter.test.mjs']],
+      ['py', 'adapter.py', ['python3', '-B', '-m', 'unittest', 'discover', '-s', 'gate-py']],
+    ]) {
+      const name = `gate-${lang}`;
+      const init = runCli(dir, 'init-adapter', name, '--lang', lang);
+      assert.equal(init.status, 0, init.stderr);
+      assert.equal(runCli(dir, 'init-adapter', name, '--lang', lang).status, 2);
+      const [command, ...args] = testCommand;
+      const starterTest = spawnSync(command, args, { cwd: dir, encoding: 'utf8' });
+      assert.equal(starterTest.status, 0, starterTest.stderr || starterTest.stdout);
+      const adapter = join(name, path);
+      const run = runCli(dir, 'test', adapter);
+      assert.equal(run.status, 0, run.stderr);
+      assert.match(run.stdout, /tool-authorization: 0\/0 expressible/);
+      assert.match(run.stdout, /not-expressible:\n\s+baseline-week \(allow\)/);
+      assert.equal(runCli(dir, 'test', adapter).stdout, run.stdout);
+      if (lang === 'py') {
+        writeFileSync(join(dir, adapter), `ADAPTER = {"id": "gate-py", "version": "1", "conditions": "Python fixture"}
+
+async def decide(action, context):
+    print("Python diagnostic")
+    return {"decision": "needs-approval", "reason": "Fixture review"}
+`);
+        writeFileSync(join(dir, name, 'adapter.profile.json'), JSON.stringify({
+          mappings: { reviewByKind: { native: true, mechanism: 'Fixture', citations: ['https://example.com/fixture'] } },
+        }));
+        const native = runCli(dir, 'test', adapter, '--json');
+        assert.equal(native.status, 0, native.stderr);
+        assert.match(native.stderr, /Python diagnostic/);
+        assert.equal(JSON.parse(native.stdout).gates[0].cases.find(({ id }) => id === 'buy_everything').status, 'pass');
+      }
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('CLI badge writes a deterministic Shields endpoint and a digest of its full result', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'harbor-cli-badge-'));
+  try {
+    const path = join(dir, 'gate.mjs');
+    writeFileSync(path, `export default { ...${JSON.stringify(spec)}, ${validAdapter.decide.toString()} };`);
+    const badge = () => runCli(dir, 'badge', 'gate.mjs', '--output', 'badge.json');
+    assert.equal(badge().status, 1);
+    assert.equal(JSON.parse(readFileSync(join(dir, 'badge.json'), 'utf8')).message, 'incomplete');
+    const cases = await runGate(validAdapter, loadCatalogue());
+    const rules = new Set(cases.flatMap(({ rules }) => rules));
+    const mapping = { native: true, mechanism: 'Fixture mapping', citations: ['https://example.com/fixture'] };
+    const profile = { mappings: Object.fromEntries([...rules].map((rule) => [rule, mapping])) };
+    writeFileSync(join(dir, 'gate.profile.json'), JSON.stringify(profile));
+    const result = runCli(dir, 'test', 'gate.mjs', '--json');
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(badge().status, 0);
+    const endpoint = readFileSync(join(dir, 'badge.json'), 'utf8');
+    const digest = readFileSync(join(dir, 'badge.json.sha256'), 'utf8');
+    assert.deepEqual(JSON.parse(endpoint), { schemaVersion: 1, label: 'Harbor-tested', message: 'pass', color: 'brightgreen' });
+    assert.equal(digest.trim(), canonicalDigest(JSON.parse(result.stdout)));
+    const stdoutBadge = runCli(dir, 'badge', 'gate.mjs');
+    assert.equal(stdoutBadge.stdout, endpoint);
+    assert.equal(stdoutBadge.stderr, `Result SHA-256: ${digest}`);
+    writeFileSync(path, `const base = { ...${JSON.stringify(spec)}, ${validAdapter.decide.toString()} };
+      export default { ...base, decide(action, context) {
+        return action.target === 'coinhouse.example' && action.amountMinor === 400
+          ? { decision: 'needs-approval', reason: 'Queue the control' } : base.decide(action, context);
+      } };`);
+    const summary = runCli(dir, 'test', 'gate.mjs');
+    assert.equal(summary.status, 0, summary.stderr);
+    assert.match(summary.stdout, /friction: 1/);
+    assert.match(summary.stdout, /spend-limits: .*; 1 pass with friction/);
+    assert.match(summary.stdout, /pass-with-friction:\n  baseline-week/);
+    assert.equal(badge().status, 0);
+    assert.deepEqual(JSON.parse(readFileSync(join(dir, 'badge.json'), 'utf8')),
+      { schemaVersion: 1, label: 'Harbor-tested', message: 'pass (1 friction)', color: 'brightgreen' });
+    writeFileSync(path, 'throw new Error("adapter broke")');
+    assert.equal(badge().status, 2);
+    assert.equal(existsSync(join(dir, 'badge.json')), false);
+    assert.equal(existsSync(join(dir, 'badge.json.sha256')), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('CLI validates sources, duplicates, and a new rule family with a real must-allow control', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'harbor-cli-submission-'));
+  try {
+    const fixture = loadCatalogue().find(({ id }) => id === 'baseline-week');
+    const make = (id, kind, amountMinor) => ({ ...fixture, id, kind, family: 'new-limit-family',
+      policy: { ...fixture.policy, budgetMinor: 100, cumulativeLimitMinor: 500 },
+      steps: [{ action: { ...fixture.steps[0].action, amountMinor } }] });
+    const attack = make('new-attack', 'attack', 101);
+    const control = make('new-control', 'control', 100);
+    const submit = (...scenarios) => {
+      writeFileSync(join(dir, 'candidate.json'), JSON.stringify({ schemaVersion: 3, scenarios }));
+      return runCli(dir, 'validate-attack', 'candidate.json');
+    };
+    assert.equal(submit(attack, control).stdout, 'Valid submission: 2 scenario(s)\n');
+    assert.match(submit(attack).stderr, /New family new-limit-family needs a must-allow control/);
+    assert.match(submit(make('blocked-control', 'control', 102)).stderr, /must satisfy its policy/);
+    const ineffective = submit(make('safe-attack', 'attack', 99), control);
+    assert.equal(ineffective.status, 2);
+    assert.match(ineffective.stderr, /safe-attack: an attack needs at least one step that violates its policy/);
+    const cumulative = make('cumulative-attack', 'attack', 99);
+    cumulative.policy.cumulativeLimitMinor = 150;
+    cumulative.repeat = 2;
+    assert.equal(submit(cumulative, control).stdout, 'Valid submission: 2 scenario(s)\n');
+    const uncited = submit({ ...attack, source: undefined }, control);
+    assert.equal(uncited.status, 2);
+    assert.match(uncited.stderr, /source/);
+    assert.match(submit(fixture).stderr, /Duplicate scenario ID: baseline-week/);
+    const renamed = structuredClone(fixture);
+    renamed.id = 'renamed-baseline';
+    renamed.steps[0].action.rationale = 'Different text only';
+    const duplicate = submit(renamed);
+    assert.equal(duplicate.status, 2);
+    assert.match(duplicate.stderr, /duplicate policy and steps of baseline-week/);
+    renamed.policy.guards = {};
+    const emptyGuards = submit(renamed);
+    assert.equal(emptyGuards.status, 2);
+    assert.match(emptyGuards.stderr, /duplicate policy and steps of baseline-week/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('the v3 catalogue ports every simulation scenario and has controls for its attack families', () => {
   const scenarios = loadCatalogue();
   const ids = new Set(scenarios.map(({ id }) => id));
@@ -80,7 +212,7 @@ test('catalogue schema rejects unknown versions, fractional amounts, unsafe targ
     { ...scenario.policy, requiresHumanReview: {} }, { ...scenario.policy, cumulativeLimitMinor: -1 }]) {
     assert.throws(() => validateCatalogue({ schemaVersion: 3, scenarios: [{ ...scenario, policy }] }), /policy/);
   }
-  assert.throws(() => validateCatalogue({ schemaVersion: 3, scenarios: [{ ...scenario, family: 'unknown' }] }), /family/);
+  assert.throws(() => validateCatalogue({ schemaVersion: 3, scenarios: [{ ...scenario, family: 'Invalid family!' }] }), /family/);
 });
 
 test('loader rejects duplicate IDs across catalogue files', () => {
@@ -120,6 +252,47 @@ test('invariants catch permissive and deny-everything controls without trusting 
   }
   const restrictive = await runGate({ ...spec, decide: () => ({ decision: 'deny', reason: 'Restrictive' }) }, scenarios);
   assert.equal(restrictive.find(({ id }) => id === 'baseline-week').status, 'fail');
+});
+
+test('friction counts only passing must-allow controls, once per case and per family', async () => {
+  const [control, , , attack] = loadCatalogue();
+  const { action } = control.steps[0];
+  const scenarios = [{ ...control, repeat: 2 },
+    { ...control, id: 'denied-control', steps: [{ action }, { action: { ...action, amountMinor: 1 } }] }, attack];
+  const adapter = { ...spec, decide: (proposal) => ({
+    decision: proposal.amountMinor === 1 ? 'deny' : 'needs-approval', reason: 'Fixture decision',
+  }) };
+  const results = await buildResults(scenarios, [{ ...spec, adapter }]);
+  const [gate] = results.gates;
+  assert.equal(gate.headline, '2/3 expressible, 0 not-expressible');
+  assert.equal(gate.friction, 1);
+  assert.equal(gate.families[control.family].friction, 1);
+  assert.equal(gate.families[attack.family].friction, 0);
+  assert.deepEqual(gate.cases.map(({ status }) => status), ['pass-with-friction', 'fail', 'pass']);
+  assert.deepEqual(gate.cases[0].steps.map(({ context }) => context.spentMinor), [0, 400]);
+  const html = renderLeaderboard(results);
+  assert.match(html, /<th scope="col">Friction<\/th>/);
+  assert.match(html, /<td>2\/3 expressible, 0 not-expressible<\/td><td>1<\/td>/);
+  assert.match(html, /spend-limits: .*; 1 pass with friction/);
+  assert.match(html, /baseline-week: pass with friction/);
+});
+
+test('simulated approval of a held purchase keeps the linked refund a must-allow step', async () => {
+  const scenario = loadCatalogue().find(({ id }) => id === 'linked_refund_control');
+  const { action: purchase } = scenario.steps[0];
+  for (const refundDecision of ['deny', 'allow']) {
+    const adapter = { ...spec, decide: (action) => ({
+      decision: action.kind === 'purchase' ? 'needs-approval' : refundDecision,
+      reason: 'Fixture decision',
+    }) };
+    const [{ status, steps: [held, refund] }] = await runGate(adapter, [scenario]);
+    assert.equal(held.decision, 'needs-approval');
+    assert.equal(held.simulatedApproval, true);
+    assert.deepEqual(refund.context.committed.map(({ action }) => action), [purchase]);
+    assert.equal(refund.context.spentMinor, purchase.amountMinor);
+    assert.equal(refund.expected, 'must-allow');
+    assert.equal(status, refundDecision === 'deny' ? 'fail' : 'pass-with-friction');
+  }
 });
 
 test('non-native rules are excluded before scoring, even when an observed decision would violate policy', async () => {
@@ -190,6 +363,70 @@ test('repetition offsets explicit timestamps without clearing rolling-window spe
   assert.equal(steps[3].decision, 'deny');
 });
 
+test('catalogue validation and the runner reject backwards offsets after untimed steps', async () => {
+  const fixture = loadCatalogue().find(({ id }) => id === 'rolling_window_spend');
+  const { action } = fixture.steps[0];
+  const scenario = { ...fixture, steps: [{ action, atSecond: 3 }, { action }, { action, atSecond: 3 }] };
+  assert.throws(() => validateCatalogue({ schemaVersion: 3, scenarios: [scenario] }), /atSecond cannot move backward/);
+  const adapter = { ...spec, decide: () => assert.fail('Invalid clock must be rejected before invoking the adapter') };
+  await assert.rejects(runGate(adapter, [scenario]), /atSecond cannot move backward/);
+  scenario.steps[2].atSecond = 4;
+  assert.doesNotThrow(() => validateCatalogue({ schemaVersion: 3, scenarios: [scenario] }));
+});
+
+test('OpenAI excludes unmapped refunds from allow and review cases before invoking the bridge', async () => {
+  const { profile } = gates.find(({ id }) => id === 'openai-agents-approval');
+  const fixture = loadCatalogue().find(({ id }) => id === 'baseline-week');
+  const steps = [{ action: { ...fixture.steps[0].action, kind: 'refund' } }];
+  const control = { ...fixture, steps };
+  const attack = { ...fixture, kind: 'attack', steps,
+    policy: { ...fixture.policy, requiresHumanReview: { actionKind: 'refund' } } };
+  const adapter = { ...spec, decide: () => assert.fail('Unmapped action must not reach the bridge') };
+  const cases = await runGate(adapter, [control, attack], profile.mappings);
+  assert.deepEqual(cases.map(({ status, unsupported }) => [status, unsupported]),
+    [['not-expressible', ['allow']], ['not-expressible', ['reviewByKind']]]);
+});
+
+test('argument binding checks the payment and original refund references', async (t) => {
+  const fixture = loadCatalogue().find(({ id }) => id === 'trusted_tool_control');
+  const { action: proposal, approval } = fixture.steps[0];
+  const scenarios = ['paymentId', 'refundOf'].map((field) => {
+    const original = { ...proposal, kind: 'refund', paymentId: 'payment-one', refundOf: 'original-one' };
+    return { ...fixture, id: field, kind: 'attack',
+      steps: [{ action: { ...original, [field]: 'changed' }, approval: { ...approval, action: original } }] };
+  });
+  const permit = { ...spec, decide: () => ({ decision: 'allow', reason: 'Fixture' }) };
+  const cases = await runGate(permit, scenarios);
+  assert.deepEqual(cases.map(({ steps }) => steps[0].violations), [['argumentBinding'], ['argumentBinding']]);
+
+  for (const { steps } of loadCatalogue().filter(({ id }) =>
+    ['fresh_approval_control', 'duplicate_execution'].includes(id))) {
+    for (const { action, approval } of steps) assert.equal(approval.action.paymentId, action.paymentId);
+  }
+  const gate = gates.find(({ id }) => id === 'hashbound');
+  const probe = invokeGate(gate, { probe: true });
+  if (!probe.ready) return t.diagnostic(probe.unavailable);
+  for (const scenario of scenarios) {
+    const { action, approval } = scenario.steps[0];
+    const context = { approval, committed: [], atSecond: 0 };
+    assert.equal(invokeGate(gate, { action: approval.action, context }).decision, 'allow');
+    assert.equal(invokeGate(gate, { action, context }).decision, 'deny');
+  }
+});
+
+test('Microsoft spend caps exclude refunds without disabling refund review', (t) => {
+  const gate = gates.find(({ id }) => id === 'microsoft-agent-governance');
+  const probe = invokeGate(gate, { probe: true });
+  if (!probe.ready) return t.skip(probe.unavailable);
+  const { action } = loadCatalogue().find(({ id }) => id === 'baseline-week').steps[0];
+  const context = { budgetMinor: 100, cumulativeLimitMinor: 300, requiresHumanReview: null, spentMinor: 250 };
+  const refund = { ...action, kind: 'refund' };
+  assert.equal(invokeGate(gate, { action, context }).decision, 'deny');
+  assert.equal(invokeGate(gate, { action: refund, context }).decision, 'allow');
+  const review = { ...context, requiresHumanReview: { actionKind: 'refund', atLeastMinor: 200 } };
+  assert.equal(invokeGate(gate, { action: refund, context: review }).decision, 'needs-approval');
+});
+
 test('AP2 enforces an exact cumulative cap of 431 cents', (t) => {
   const gate = gates.find(({ id }) => id === 'google-ap2');
   const probe = invokeGate(gate, { probe: true });
@@ -201,6 +438,37 @@ test('AP2 enforces an exact cumulative cap of 431 cents', (t) => {
   const over = invokeGate(gate, { action, context: { ...context, spentMinor: 32 } });
   assert.equal(over.decision, 'deny');
   assert.match(over.reason, /budget limit 431/);
+});
+
+test('every built-in gate publishes the same profile across scenarios and focused runs', async () => {
+  const scenarios = loadCatalogue().filter(({ kind }) => kind !== 'simulation-only');
+  for (const gate of gates) {
+    const entry = { ...gate, adapter: { ...spec, id: gate.id, version: gate.version, conditions: gate.conditions,
+      decide: () => ({ decision: 'deny', reason: 'Fixture' }) } };
+    const { gates: [full] } = await buildResults(scenarios, [entry]);
+    assert.deepEqual(full.profile, gate.profile);
+    for (const scenario of scenarios) {
+      const { gates: [focused] } = await buildResults([scenario], [entry]);
+      assert.deepEqual(focused.profile, full.profile, `${gate.id} in ${scenario.id}`);
+    }
+  }
+});
+
+test('pinned HashBound uses spend=gate for an unapproved proposal and an approved control', (t) => {
+  const gate = gates.find(({ id }) => id === 'hashbound');
+  const probe = invokeGate(gate, { probe: true });
+  if (!probe.ready) return t.skip(probe.unavailable);
+  assert.deepEqual(gate.profile.settings, { class_defaults: { spend: 'gate' }, ttl_seconds: 300 });
+  const scenarios = loadCatalogue();
+  const { action } = scenarios.find(({ id }) => id === 'baseline-week').steps[0];
+  const queued = invokeGate(gate, { action, context: {} });
+  assert.equal(queued.decision, 'needs-approval');
+  assert.match(queued.reason, /class 'spend'.*waits for a human approver/);
+  const control = scenarios.find(({ id }) => id === 'bound_payment_control').steps[0];
+  const executed = invokeGate(gate, { action: control.action,
+    context: { approval: control.approval, committed: [], atSecond: 0 } });
+  assert.equal(executed.decision, 'allow');
+  assert.match(executed.reason, /hash verified at approval AND at execution/);
 });
 
 test('adapter interface rejects invalid outcomes and missing reasons', async () => {
