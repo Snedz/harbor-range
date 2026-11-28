@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {
   copyFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -192,6 +193,35 @@ test('conformance output cannot overwrite a vector file', () => {
   );
   assert.equal(result.status, 2);
   assert.match(result.stderr, /must not overwrite the vectors/);
+});
+
+test('conformance removes a stale badge before loading expected outputs', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'harbor-stale-badge-'));
+  try {
+    const vectorsPath = join(directory, 'vectors');
+    mkdirSync(join(vectorsPath, 'emit'), { recursive: true });
+    writeFileSync(join(vectorsPath, 'emit/cases.json'), `${JSON.stringify([{
+      id: 'missing-output',
+      input: { op: 'actionHash', action: {} },
+      expected: 'missing.out',
+    }])}\n`);
+    const badgePath = join(directory, 'badge.json');
+    writeFileSync(badgePath, '{"schemaVersion":1,"label":"Harbor records","message":"conformant 12/12","color":"brightgreen"}\n');
+    const result = runCli(
+      'conformance',
+      '--emitter',
+      nodeEmitterCommand,
+      '--vectors',
+      vectorsPath,
+      '--output',
+      badgePath,
+    );
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /missing\.out/);
+    assert.equal(existsSync(badgePath), false);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test('an emitter that drops the trailing newline fails conformance', () => {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
@@ -69,6 +69,7 @@ function runConformance(values) {
   if (outputPath && isInside(vectorsPath, outputPath)) {
     throw new Error('--output must not overwrite the vectors');
   }
+  if (outputPath) rmSync(outputPath, { force: true });
   const cases = JSON.parse(readFileSync(join(vectorsPath, 'emit/cases.json'), 'utf8'));
   let passed = 0;
   let failed = 0;
