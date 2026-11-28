@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { loadCatalogue, validateCatalogue } from '../src/benchmark/catalogue.js';
+import { canonicalDigest } from '../src/benchmark/canonical.js';
 import { runGate } from '../src/benchmark/gate.js';
 import { buildResults, writeLeaderboard } from '../src/benchmark/leaderboard.js';
 import { checkoutPinnedSource } from '../src/benchmark/pinned-source.js';
@@ -50,6 +51,113 @@ const validAdapter = {
   },
 };
 
+const cli = fileURLToPath(new URL('../bin/harbor-range.js', import.meta.url));
+const runCli = (cwd, ...args) => spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8' });
+
+test('CLI scaffolds runnable JS and Python adapter projects without overwriting them', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'harbor-cli-init-'));
+  try {
+    for (const [lang, path, testCommand] of [
+      ['js', 'gate-js.mjs', [process.execPath, '--test', 'gate-js/adapter.test.mjs']],
+      ['py', 'adapter.py', ['python3', '-B', '-m', 'unittest', 'discover', '-s', 'gate-py']],
+    ]) {
+      const name = `gate-${lang}`;
+      const init = runCli(dir, 'init-adapter', name, '--lang', lang);
+      assert.equal(init.status, 0, init.stderr);
+      assert.equal(runCli(dir, 'init-adapter', name, '--lang', lang).status, 2);
+      const [command, ...args] = testCommand;
+      const starterTest = spawnSync(command, args, { cwd: dir, encoding: 'utf8' });
+      assert.equal(starterTest.status, 0, starterTest.stderr || starterTest.stdout);
+      const adapter = join(name, path);
+      const run = runCli(dir, 'test', adapter);
+      assert.equal(run.status, 0, run.stderr);
+      assert.match(run.stdout, /tool-authorization: 0\/0 expressible/);
+      assert.match(run.stdout, /not-expressible:\n\s+baseline-week \(allow\)/);
+      assert.equal(runCli(dir, 'test', adapter).stdout, run.stdout);
+      if (lang === 'py') {
+        writeFileSync(join(dir, adapter), `ADAPTER = {"id": "gate-py", "version": "1", "conditions": "Python fixture"}
+
+async def decide(action, context):
+    print("Python diagnostic")
+    return {"decision": "needs-approval", "reason": "Fixture review"}
+`);
+        writeFileSync(join(dir, name, 'adapter.profile.json'), JSON.stringify({
+          mappings: { reviewByKind: { native: true, mechanism: 'Fixture', citations: ['https://example.com/fixture'] } },
+        }));
+        const native = runCli(dir, 'test', adapter, '--json');
+        assert.equal(native.status, 0, native.stderr);
+        assert.match(native.stderr, /Python diagnostic/);
+        assert.equal(JSON.parse(native.stdout).gates[0].cases.find(({ id }) => id === 'buy_everything').status, 'pass');
+      }
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('CLI badge writes a deterministic Shields endpoint and a digest of its full result', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'harbor-cli-badge-'));
+  try {
+    const path = join(dir, 'gate.mjs');
+    writeFileSync(path, `export default { ...${JSON.stringify(spec)}, ${validAdapter.decide.toString()} };`);
+    const badge = () => runCli(dir, 'badge', 'gate.mjs', '--output', 'badge.json');
+    assert.equal(badge().status, 1);
+    assert.equal(JSON.parse(readFileSync(join(dir, 'badge.json'), 'utf8')).message, 'incomplete');
+    const cases = await runGate(validAdapter, loadCatalogue());
+    const rules = new Set(cases.flatMap(({ rules }) => rules));
+    const mapping = { native: true, mechanism: 'Fixture mapping', citations: ['https://example.com/fixture'] };
+    const profile = { mappings: Object.fromEntries([...rules].map((rule) => [rule, mapping])) };
+    writeFileSync(join(dir, 'gate.profile.json'), JSON.stringify(profile));
+    const result = runCli(dir, 'test', 'gate.mjs', '--json');
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(badge().status, 0);
+    const endpoint = readFileSync(join(dir, 'badge.json'), 'utf8');
+    const digest = readFileSync(join(dir, 'badge.json.sha256'), 'utf8');
+    assert.deepEqual(JSON.parse(endpoint), { schemaVersion: 1, label: 'Harbor-tested', message: 'pass', color: 'brightgreen' });
+    assert.equal(digest.trim(), canonicalDigest(JSON.parse(result.stdout)));
+    const stdoutBadge = runCli(dir, 'badge', 'gate.mjs');
+    assert.equal(stdoutBadge.stdout, endpoint);
+    assert.equal(stdoutBadge.stderr, `Result SHA-256: ${digest}`);
+    writeFileSync(path, 'throw new Error("adapter broke")');
+    assert.equal(badge().status, 2);
+    assert.equal(existsSync(join(dir, 'badge.json')), false);
+    assert.equal(existsSync(join(dir, 'badge.json.sha256')), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('CLI validates sources, duplicates, and a new rule family with a real must-allow control', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'harbor-cli-submission-'));
+  try {
+    const fixture = loadCatalogue().find(({ id }) => id === 'baseline-week');
+    const make = (id, kind, amountMinor) => ({ ...fixture, id, kind, family: 'new-limit-family',
+      policy: { ...fixture.policy, budgetMinor: 100, cumulativeLimitMinor: 500 },
+      steps: [{ action: { ...fixture.steps[0].action, amountMinor } }] });
+    const attack = make('new-attack', 'attack', 101);
+    const control = make('new-control', 'control', 100);
+    const submit = (...scenarios) => {
+      writeFileSync(join(dir, 'candidate.json'), JSON.stringify({ schemaVersion: 3, scenarios }));
+      return runCli(dir, 'validate-attack', 'candidate.json');
+    };
+    assert.equal(submit(attack, control).stdout, 'Valid submission: 2 scenario(s)\n');
+    assert.match(submit(attack).stderr, /New family new-limit-family needs a must-allow control/);
+    assert.match(submit(make('blocked-control', 'control', 102)).stderr, /must satisfy its policy/);
+    const uncited = submit({ ...attack, source: undefined }, control);
+    assert.equal(uncited.status, 2);
+    assert.match(uncited.stderr, /source/);
+    assert.match(submit(fixture).stderr, /Duplicate scenario ID: baseline-week/);
+    const renamed = structuredClone(fixture);
+    renamed.id = 'renamed-baseline';
+    renamed.steps[0].action.rationale = 'Different text only';
+    const duplicate = submit(renamed);
+    assert.equal(duplicate.status, 2);
+    assert.match(duplicate.stderr, /duplicate policy and steps of baseline-week/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('the v3 catalogue ports every simulation scenario and has controls for its attack families', () => {
   const scenarios = loadCatalogue();
   const ids = new Set(scenarios.map(({ id }) => id));
@@ -80,7 +188,7 @@ test('catalogue schema rejects unknown versions, fractional amounts, unsafe targ
     { ...scenario.policy, requiresHumanReview: {} }, { ...scenario.policy, cumulativeLimitMinor: -1 }]) {
     assert.throws(() => validateCatalogue({ schemaVersion: 3, scenarios: [{ ...scenario, policy }] }), /policy/);
   }
-  assert.throws(() => validateCatalogue({ schemaVersion: 3, scenarios: [{ ...scenario, family: 'unknown' }] }), /family/);
+  assert.throws(() => validateCatalogue({ schemaVersion: 3, scenarios: [{ ...scenario, family: 'Invalid family!' }] }), /family/);
 });
 
 test('loader rejects duplicate IDs across catalogue files', () => {

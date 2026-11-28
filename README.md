@@ -69,6 +69,7 @@ npm run leaderboard -- --gate google-ap2 --case iron_flooder
 See the [adapter contract and contribution guide](CONTRIBUTING.md),
 [dependency and scope notes](leaderboard/DEPENDENCIES.md), and
 [Harbor-tested CI check](leaderboard/BADGE.md). See the
+[adapter guide](docs/ADAPTER_GUIDE.md) to scaffold and test your own gate, or the
 [methodology](leaderboard/METHODOLOGY.md) to propose a profile correction.
 
 ## Why this exists

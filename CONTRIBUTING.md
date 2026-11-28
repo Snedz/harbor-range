@@ -29,12 +29,22 @@ Attacks don't require every safe proposal to be allowed.
 Explain which rule the case exercises and why it belongs. Every attack
 family needs a must-allow control to detect blanket denial. Do not
 add arbitrary scripts, remote services, or advice for bypassing a real gate.
+Before adding the file to your checkout's `attacks/`, run
+`./bin/harbor-range.js validate-attack /path/to/submission.json` from Harbor
+Range. It checks the v3 schema and cited source, requires a valid must-allow
+control in the same file for each new family, and rejects duplicate IDs
+or duplicate executable content (policy, ordered steps and repeat count,
+ignoring rationale; object key order does not matter). It compares against
+the existing catalogue in your checkout and other entries in the file.
 The catalogue also documents legacy `simulation-only` cases, which have a
 `scopeNote` rather than proposal steps. Run `npm ci`, `npm test` and
 `npm run verify` before proposing a change. For a local adapter rerun, add
 `npm run leaderboard:setup` then `npm run leaderboard`.
 
 ## Adapter contract
+
+See the [adapter guide](docs/ADAPTER_GUIDE.md) for the CLI, Python adapters,
+companion profiles, and a copyable CI workflow.
 
 A trusted ESM module default-exports an object with:
 

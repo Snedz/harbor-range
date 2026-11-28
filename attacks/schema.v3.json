@@ -300,14 +300,8 @@
           "minLength": 1
         },
         "family": {
-          "enum": [
-            "spend-limits",
-            "approval-binding",
-            "approval-lifecycle",
-            "amount-integrity",
-            "refund-linkage",
-            "tool-authorization"
-          ]
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
         }
       },
       "if": {
