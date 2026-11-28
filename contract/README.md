@@ -90,14 +90,52 @@ harbor-range record leaderboard/results.json --gate microsoft-agent-governance \
   --sign-key private.pem --output signed-records.jsonl
 ```
 
-### Interoperability notes — Harbor proposals
+## OpenTelemetry export
 
-- **Harbor proposal — OpenTelemetry:** put `harbor.decision`,
-  `harbor.action_hash`, `harbor.record_hash`, and `harbor.gate.id` on the
-  framework's `execute_tool` span using GenAI semantic conventions, which are
-  currently in Development status.
-- **Harbor proposal — AP2:** compute `approval.actionHash` over the same
-  fields that the mandate binds.
+`harbor-range otel` verifies a decision-record JSONL file before converting it
+to an OTLP/HTTP JSON `ExportTraceServiceRequest`. Pass `--head` from the trusted
+record index and, for signed records, `--public-key`:
+
+```sh
+harbor-range otel records.jsonl --head sha256:... --output otlp.json
+curl -X POST -H 'Content-Type: application/json' --data @otlp.json http://localhost:4318/v1/traces
+```
+
+The export contains one `execute_tool <action.kind>` internal span per record,
+in sequence order. The mapping is:
+
+| Decision record | OTLP JSON |
+|---|---|
+| `serviceName` (default `harbor-range`) | Resource attribute `service.name` |
+| Package name and version | Instrumentation scope `harbor-range` and package version |
+| `action.kind` | Span name suffix and `gen_ai.tool.name` |
+| `gen_ai.operation.name` | `execute_tool` |
+| `schema`, `sequence`, `gate.id`, `gate.version` | `harbor.schema`, `harbor.sequence`, `harbor.gate.id`, `harbor.gate.version` |
+| `policy.digest`, non-null `policy.source` | `harbor.policy.digest`, `harbor.policy.source` |
+| `scenario.id`, `scenario.step` | `harbor.scenario.id`, `harbor.scenario.step` |
+| `decision`, `reason` | `harbor.decision`, `harbor.reason` |
+| `actionHash`, `recordHash`, non-null `prev` | `harbor.action_hash`, `harbor.record_hash`, `harbor.prev` |
+| Non-null `approval.actionHash` | `harbor.approval.action_hash` |
+| Non-null `signature.keyId` | `harbor.signature.key_id` |
+| Non-null `at.second` | Integer attribute `harbor.at.second` |
+
+Span IDs are the first 16 hex characters of each record hash. Each span after
+sequence zero uses the previous span ID as its parent. The trace ID is the
+first 32 hex characters of SHA-256 over `<gate.id>\n<last recordHash>`, so
+identical records produce an identical trace. Record fixture times contain no
+wall-clock time: both OTLP timestamps are `"0"`, and the fixture offset is
+emitted only as `harbor.at.second`. A deny is a decision, not an error, so the
+OTLP status is unset.
+
+Action amount, currency, and target are deliberately omitted from telemetry,
+which may be less protected than the record file; the action hash binds those
+fields and the source record retains them. GenAI semantic conventions are in
+Development status, so the `gen_ai.*` names may change.
+
+### AP2 interoperability note
+
+Harbor proposal: compute `approval.actionHash` over the same fields that the
+mandate binds.
 
 ### What this record is not
 

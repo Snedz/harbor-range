@@ -1,0 +1,81 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { verifyRecords } from './decision-record.js';
+
+const packageJson = JSON.parse(
+  readFileSync(fileURLToPath(new URL('../../package.json', import.meta.url)), 'utf8'),
+);
+const stringAttribute = (key, value) => ({ key, value: { stringValue: value } });
+const intAttribute = (key, value) => ({ key, value: { intValue: String(value) } });
+const spanIdFor = (record) => record.recordHash.slice('sha256:'.length, 'sha256:'.length + 16);
+
+function attributesFor(record) {
+  const attributes = [
+    stringAttribute('gen_ai.operation.name', 'execute_tool'),
+    stringAttribute('gen_ai.tool.name', record.action.kind),
+    stringAttribute('harbor.schema', record.schema),
+    intAttribute('harbor.sequence', record.sequence),
+    stringAttribute('harbor.gate.id', record.gate.id),
+    stringAttribute('harbor.gate.version', record.gate.version),
+    stringAttribute('harbor.scenario.id', record.scenario.id),
+    intAttribute('harbor.scenario.step', record.scenario.step),
+    stringAttribute('harbor.decision', record.decision),
+    stringAttribute('harbor.reason', record.reason),
+    stringAttribute('harbor.action_hash', record.actionHash),
+    stringAttribute('harbor.record_hash', record.recordHash),
+  ];
+  if (record.policy) {
+    attributes.push(stringAttribute('harbor.policy.digest', record.policy.digest));
+    if (record.policy.source !== null) {
+      attributes.push(stringAttribute('harbor.policy.source', record.policy.source));
+    }
+  }
+  if (record.prev !== null) attributes.push(stringAttribute('harbor.prev', record.prev));
+  if (record.approval !== null) {
+    attributes.push(stringAttribute('harbor.approval.action_hash', record.approval.actionHash));
+  }
+  if (record.signature !== null) {
+    attributes.push(stringAttribute('harbor.signature.key_id', record.signature.keyId));
+  }
+  if (record.at.second !== null) attributes.push(intAttribute('harbor.at.second', record.at.second));
+  return attributes;
+}
+
+export function recordsToOtlp(text, { publicKey, head, serviceName = 'harbor-range' } = {}) {
+  const verification = verifyRecords(text, { publicKey, head });
+  if (!verification.ok) {
+    throw new Error(`records failed verification: ${verification.errors[0]?.message ?? 'unknown error'}`);
+  }
+
+  const records = text.split(/\r?\n/)
+    .filter((line) => line.trim().length > 0)
+    .map((line) => JSON.parse(line));
+  const traceId = createHash('sha256')
+    .update(`${records[0].gate.id}\n${records.at(-1).recordHash}`)
+    .digest('hex')
+    .slice(0, 32);
+  const spans = records.map((record, index) => ({
+    traceId,
+    spanId: spanIdFor(record),
+    ...(index > 0 ? { parentSpanId: spanIdFor(records[index - 1]) } : {}),
+    name: `execute_tool ${record.action.kind}`,
+    kind: 1,
+    startTimeUnixNano: '0',
+    endTimeUnixNano: '0',
+    attributes: attributesFor(record),
+    status: { code: 0 },
+  }));
+
+  return {
+    resourceSpans: [{
+      resource: {
+        attributes: [stringAttribute('service.name', serviceName)],
+      },
+      scopeSpans: [{
+        scope: { name: 'harbor-range', version: packageJson.version },
+        spans,
+      }],
+    }],
+  };
+}
