@@ -3,10 +3,12 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { loadCatalogue, validateCatalogue } from '../src/benchmark/catalogue.js';
 import { runGate } from '../src/benchmark/gate.js';
 import { buildResults, writeLeaderboard } from '../src/benchmark/leaderboard.js';
+import { checkoutPinnedSource } from '../src/benchmark/pinned-source.js';
 
 const spec = {
   id: 'unit-test-gate',
@@ -128,6 +130,61 @@ test('Harbor-tested CLI exits zero only for an adapter passing the entire suite'
     const fail = execute();
     assert.equal(fail.status, 1, fail.stderr);
     assert.equal(JSON.parse(fail.stdout).badge.status, 'fail');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('badge preserves class getter metadata and keeps adapter logs out of results', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'harbor-badge-metadata-'));
+  try {
+    const filename = join(dir, 'adapter.mjs');
+    const output = join(dir, 'badge.json');
+    const cli = fileURLToPath(new URL('../scripts/run_harbor_gate_check.js', import.meta.url));
+    writeFileSync(filename, `
+      console.log('Loaded adapter');
+      export default new class {
+        get id() { return 'class-adapter'; }
+        get version() { return '1.2.3'; }
+        get conditions() { return 'Getter-defined conditions'; }
+        ${validAdapter.decide.toString()}
+      };
+    `);
+    const run = spawnSync(process.execPath, [cli, filename, '--output', output], { encoding: 'utf8' });
+    assert.equal(run.status, 0, run.stderr);
+    assert.equal(run.stdout, '');
+    assert.match(run.stderr, /Loaded adapter/);
+    const [{ id, version, conditions }] = JSON.parse(readFileSync(output, 'utf8')).gates;
+    assert.deepEqual({ id, version, conditions }, {
+      id: 'class-adapter', version: '1.2.3', conditions: 'Getter-defined conditions',
+    });
+    writeFileSync(filename, `export default { id: 'missing-version', ${validAdapter.decide.toString()} };`);
+    const invalid = spawnSync(process.execPath, [cli, filename], { encoding: 'utf8' });
+    assert.equal(invalid.status, 2, invalid.stderr);
+    assert.match(invalid.stderr, /Expected an adapter/);
+    assert.equal(invalid.stdout, '');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('pinned source setup can resume from an existing git repository without HEAD', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'harbor-pin-'));
+  try {
+    const origin = join(dir, 'origin');
+    const checkout = join(dir, 'checkout');
+    function git(...args) {
+      const run = spawnSync('git', args, { encoding: 'utf8' });
+      assert.equal(run.status, 0, run.stderr);
+      return run.stdout.trim();
+    }
+    git('init', '--quiet', origin);
+    git('-C', origin, '-c', 'user.name=Harbor Test', '-c', 'user.email=test@example.com',
+      'commit', '--quiet', '--allow-empty', '-m', 'fixture');
+    const revision = git('-C', origin, 'rev-parse', 'HEAD');
+    git('init', '--quiet', checkout);
+    checkoutPinnedSource(checkout, origin, revision);
+    assert.equal(git('-C', checkout, 'rev-parse', 'HEAD'), revision);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

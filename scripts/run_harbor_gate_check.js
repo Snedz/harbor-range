@@ -1,17 +1,33 @@
+import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
 import { loadCatalogue } from '../src/benchmark/catalogue.js';
+import { validateAdapter } from '../src/benchmark/gate.js';
 import { buildResults } from '../src/benchmark/leaderboard.js';
 
 try {
-  const [path, ...extra] = process.argv.slice(2);
-  if (!path || extra.length) throw new Error('Usage: npm run harbor:gate:check -- <trusted-adapter.mjs>');
-  const { default: adapter } = await import(pathToFileURL(resolve(path)));
-  const results = await buildResults(loadCatalogue(), [{ ...adapter, adapter }]);
+  const { positionals: [path, ...extra], values } = parseArgs({
+    allowPositionals: true, options: { output: { type: 'string' } },
+  });
+  if (!path || extra.length) throw new Error('Usage: npm run harbor:gate:check -- <trusted-adapter.mjs> [--output results.json]');
+  const write = process.stdout.write;
+  let results;
+  try {
+    process.stdout.write = (...args) => process.stderr.write(...args);
+    const { default: adapter } = await import(pathToFileURL(resolve(path)));
+    validateAdapter(adapter);
+    const { id, name, version, conditions } = adapter;
+    results = await buildResults(loadCatalogue(), [{ id, name, version, conditions, adapter }]);
+  } finally {
+    process.stdout.write = write;
+  }
   const [gate] = results.gates;
   if (gate.status !== 'tested') throw new Error('A not-tested result cannot earn the badge');
   const passed = gate.total > 0 && gate.total === gate.passed;
-  console.log(JSON.stringify({ ...results, badge: { name: 'Harbor-tested', status: passed ? 'pass' : 'fail' } }, null, 2));
+  const json = `${JSON.stringify({ ...results, badge: { name: 'Harbor-tested', status: passed ? 'pass' : 'fail' } }, null, 2)}\n`;
+  if (values.output) writeFileSync(resolve(values.output), json);
+  else process.stdout.write(json);
   process.exitCode = passed ? 0 : 1;
 } catch (error) {
   console.error(error.message);

@@ -14,14 +14,15 @@ module or expose secrets/internet access to untrusted pull requests.
 ```sh
 # Run inside the pinned Harbor Range checkout. Paths are examples.
 npm ci
-npm run --silent harbor:gate:check -- ../your-gate/harbor-adapter.mjs > harbor-tested.json
+npm run harbor:gate:check -- ../your-gate/harbor-adapter.mjs --output harbor-tested.json
 ```
 
 Setup for Harbor Range's built-in adapters is not needed. Exit **0** means
 the entire executable catalogue passed, **1** means a fixture invariant
-failed, and **2** means the check could not run. On 0/1 stdout contains
-results JSON including `badge.status`, the catalogue SHA-256, tested version
-and conditions, and each case's evidence.
+failed, and **2** means the check could not run. On 0/1 the CLI writes
+results JSON to the output path (or stdout when omitted), including
+`badge.status`, the catalogue SHA-256, tested version and conditions, and
+each case's evidence.
 
 Link any displayed badge to that exact result artifact and identify the
 Harbor Range source commit and the gate version next to it. Use the text

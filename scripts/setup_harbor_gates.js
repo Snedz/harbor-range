@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gateHome, gatePython, gates, invokeGate, root } from '../src/benchmark/registry.js';
+import { checkoutPinnedSource } from '../src/benchmark/pinned-source.js';
 
 function run(program, args, options = {}) {
   const result = spawnSync(program, args, { stdio: 'inherit', ...options });
@@ -25,12 +26,7 @@ try {
   run(gatePython, ['-m', 'pip', '--disable-pip-version-check', 'check']);
   for (const gate of gates) {
     if (!gate.repo) continue;
-    const cwd = join(gateHome, gate.id);
-    if (!existsSync(cwd)) {
-      run('git', ['init', '--quiet', cwd]);
-      run('git', ['fetch', '--quiet', '--depth=1', gate.repo, gate.version], { cwd });
-      run('git', ['switch', '--quiet', '--detach', 'FETCH_HEAD'], { cwd });
-    }
+    checkoutPinnedSource(join(gateHome, gate.id), gate.repo, gate.version);
   }
   for (const gate of gates.filter(({ unavailable }) => !unavailable)) {
     const probe = invokeGate(gate, { probe: true });
