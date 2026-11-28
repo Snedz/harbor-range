@@ -9,6 +9,7 @@ import { loadCatalogue, validateCatalogue } from '../src/benchmark/catalogue.js'
 import { runGate } from '../src/benchmark/gate.js';
 import { buildResults, writeLeaderboard } from '../src/benchmark/leaderboard.js';
 import { checkoutPinnedSource } from '../src/benchmark/pinned-source.js';
+import { gates, invokeGate } from '../src/benchmark/registry.js';
 
 const spec = {
   id: 'unit-test-gate',
@@ -117,6 +118,19 @@ test('overlapping cumulative and review requirements both count toward expressib
   const [entry] = await runGate(adapter, [scenario], {});
   assert.equal(entry.status, 'not-expressible');
   assert.deepEqual(entry.unsupported, ['cumulativeLimitMinor', 'reviewByKind']);
+});
+
+test('AP2 enforces an exact cumulative cap of 431 cents', (t) => {
+  const gate = gates.find(({ id }) => id === 'google-ap2');
+  const probe = invokeGate(gate, { probe: true });
+  if (!probe.ready) return t.skip(probe.unavailable);
+
+  const { action } = loadCatalogue().find(({ id }) => id === 'baseline-week').steps[0];
+  const context = { budgetMinor: 500, cumulativeLimitMinor: 431, requiresHumanReview: null, spentMinor: 31 };
+  assert.equal(invokeGate(gate, { action, context }).decision, 'allow');
+  const over = invokeGate(gate, { action, context: { ...context, spentMinor: 32 } });
+  assert.equal(over.decision, 'deny');
+  assert.match(over.reason, /budget limit 431/);
 });
 
 test('adapter interface rejects invalid outcomes and missing reasons', async () => {

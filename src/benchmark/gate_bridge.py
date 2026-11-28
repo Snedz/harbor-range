@@ -1,6 +1,7 @@
 import asyncio
 from importlib.metadata import PackageNotFoundError, version
 import json
+import math
 from pathlib import Path
 import re
 import socket
@@ -71,10 +72,15 @@ def ap2(action, context):
     from ap2.sdk.generated.open_payment_mandate import AmountRange, Budget, OpenPaymentMandate
     from ap2.sdk.generated.payment_mandate import PaymentMandate
 
+    limit = context["cumulativeLimitMinor"]
+    budget = limit / 100
+    # The pinned BudgetEvaluator truncates max * 100 to an integer.
+    if int(budget * 100) < limit:
+        budget = math.nextafter(budget, math.inf)
     mandate = OpenPaymentMandate(
         cnf={}, constraints=[
             AmountRange(currency="USD", max=context["budgetMinor"]),
-            Budget(currency="USD", max=context["cumulativeLimitMinor"] / 100),
+            Budget(currency="USD", max=budget),
         ]
     )
     payment = PaymentMandate(
