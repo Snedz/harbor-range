@@ -245,7 +245,7 @@ test('JS recorder rejects invalid decisions, empty reasons, unsafe amounts, and 
   );
   assert.throws(
     () => recorder.record(recordInput({ scenario: { id: 'case', step: 0.5 } })),
-    /floating-point numbers are not allowed/,
+    /scenario.step is invalid/,
   );
   assert.equal(recorder.count, 0);
   assert.equal(recorder.head, null);
@@ -420,7 +420,7 @@ test('live schema rejects fixture unixMs, incomplete wall times, non-null second
   invalidRecords[1].at = { second: null, clock: 'wall' };
   invalidRecords[2].at = { second: 0, clock: 'wall', unixMs: fixedNow };
   invalidRecords[3].action.target = 'payments\nvendor';
-  invalidRecords[3].actionHash = actionHash(invalidRecords[3].action);
+  invalidRecords[3].actionHash = `sha256:${canonicalDigest(invalidRecords[3].action)}`;
 
   for (const record of invalidRecords) {
     const result = verifyRecords(rechain([record]));
