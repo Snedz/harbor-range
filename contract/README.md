@@ -71,6 +71,16 @@ record to be signed. Without a public key, a signature is not authenticated.
 An allowed action whose hash differs from its approval is reported as a
 warning: it is a policy finding, not evidence of tampering.
 
+The chain alone cannot detect a dropped tail: a valid prefix still chains.
+Use a trusted expected head to detect truncation. The published
+`leaderboard/records/index.json` maps each gate to its record count and final
+hash:
+
+```sh
+head=$(node -p "require('./leaderboard/records/index.json')['microsoft-agent-governance'].head")
+harbor-range verify-records leaderboard/records/microsoft-agent-governance.jsonl --head "$head"
+```
+
 To derive a file from results:
 
 ```sh

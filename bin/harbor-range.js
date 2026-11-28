@@ -13,14 +13,14 @@ const usage = `Usage:
   harbor-range badge <adapter> [--output badge.json]
   harbor-range validate-attack <file>
   harbor-range record <results.json> --gate <id> [--output records.jsonl] [--sign-key key.pem]
-  harbor-range verify-records <records.jsonl> [--public-key pub.pem]`;
+  harbor-range verify-records <records.jsonl> [--public-key pub.pem] [--head sha256:...]`;
 const commands = new Map([
   ['init-adapter', { lang: { type: 'string', default: 'js' } }],
   ['test', { json: { type: 'boolean' } }],
   ['badge', { output: { type: 'string' } }],
   ['validate-attack', {}],
   ['record', { gate: { type: 'string' }, output: { type: 'string' }, 'sign-key': { type: 'string' } }],
-  ['verify-records', { 'public-key': { type: 'string' } }],
+  ['verify-records', { 'public-key': { type: 'string' }, head: { type: 'string' } }],
 ]);
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
@@ -67,7 +67,7 @@ async function main([command, ...args]) {
   if (command === 'verify-records') {
     const records = readFileSync(path, 'utf8');
     const publicKey = values['public-key'] ? readFileSync(values['public-key']) : undefined;
-    const verification = verifyRecords(records, { publicKey });
+    const verification = verifyRecords(records, { publicKey, head: values.head });
     for (const { sequence, message } of verification.warnings) {
       console.log(`Warning ${sequence}: ${message}`);
     }

@@ -724,7 +724,7 @@ test('published GitHub Pages artifacts stay byte-identical to the canonical lead
   const recordFiles = results.gates
     .filter(({ status }) => status !== 'not-tested')
     .map(({ id }) => `records/${id}.jsonl`);
-  for (const filename of ['results.json', 'index.html', ...recordFiles]) {
+  for (const filename of ['results.json', 'index.html', 'records/index.json', ...recordFiles]) {
     assert.equal(
       readFileSync(new URL(`../leaderboard/${filename}`, import.meta.url), 'utf8'),
       readFileSync(new URL(`../docs/leaderboard/${filename}`, import.meta.url), 'utf8'),

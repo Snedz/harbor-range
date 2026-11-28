@@ -160,14 +160,25 @@ ${referenceSection}
 export function writeLeaderboard(outputs, results) {
   const json = `${JSON.stringify(results, null, 2)}\n`;
   const html = renderLeaderboard(results);
+  const recordArtifacts = results.gates
+    .filter(({ status }) => status !== 'not-tested')
+    .sort((left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0))
+    .map(({ id }) => {
+      const text = recordsFromResults(results, id);
+      const records = text.trimEnd().split(/\r?\n/).map((line) => JSON.parse(line));
+      return { id, text, count: records.length, head: records.at(-1).recordHash };
+    });
+  const recordIndex = Object.fromEntries(recordArtifacts
+    .map(({ id, count, head }) => [id, { count, head }]));
   for (const output of new Set(Array.isArray(outputs) ? outputs : [outputs])) {
     mkdirSync(output, { recursive: true });
     writeFileSync(join(output, 'results.json'), json);
     writeFileSync(join(output, 'index.html'), html);
     const recordsDirectory = join(output, 'records');
     mkdirSync(recordsDirectory, { recursive: true });
-    for (const gate of results.gates.filter(({ status }) => status !== 'not-tested')) {
-      writeFileSync(join(recordsDirectory, `${gate.id}.jsonl`), recordsFromResults(results, gate.id));
+    for (const { id, text } of recordArtifacts) {
+      writeFileSync(join(recordsDirectory, `${id}.jsonl`), text);
     }
+    writeFileSync(join(recordsDirectory, 'index.json'), `${JSON.stringify(recordIndex, null, 2)}\n`);
   }
 }

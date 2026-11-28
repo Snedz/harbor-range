@@ -80,7 +80,7 @@ export function recordsFromResults(results, gateId, { privateKey } = {}) {
   return `${records.map(canonicalJson).join('\n')}\n`;
 }
 
-export function verifyRecords(text, { publicKey } = {}) {
+export function verifyRecords(text, { publicKey, head } = {}) {
   const errors = [];
   const warnings = [];
   if (typeof text !== 'string') {
@@ -129,6 +129,10 @@ export function verifyRecords(text, { publicKey } = {}) {
         warnings.push({ sequence, message: 'allowed action differs from its approval' });
       }
     }
+  }
+  if (head !== undefined && records.at(-1)?.recordHash !== head) {
+    errors.push(recordError(Math.max(records.length - 1, 0),
+      'final recordHash does not match expected head'));
   }
   return { ok: errors.length === 0, errors, warnings };
 }

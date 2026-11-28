@@ -1,0 +1,38 @@
+{
+  "cedar": {
+    "count": 63,
+    "head": "sha256:9e4d18c5263f42fd4a1e625008496ff32178c7c9bdaefd7b12b351042cec40ad"
+  },
+  "claim-court": {
+    "count": 25,
+    "head": "sha256:d4b06aa1f3cf7059e61a587764173f767995c24ccfe914267ebd445aa98c1f5b"
+  },
+  "google-adk-confirmation": {
+    "count": 4,
+    "head": "sha256:9ba3f68c87d116afea674de8854a017b8d9d1ed186613ec1a351f1a6095cc5e1"
+  },
+  "google-ap2": {
+    "count": 37,
+    "head": "sha256:d7acf0396c7b557bf2f83670395b649cbba2ac7d0a353d1ce5e3179bdc8fec99"
+  },
+  "hashbound": {
+    "count": 10,
+    "head": "sha256:62aada3ca71f7f14124e83624b280b9677906c0444e3ded042223f928ba6494e"
+  },
+  "langgraph-interrupt": {
+    "count": 4,
+    "head": "sha256:9880c97b56c13bf17467b7e8d6f64b542fe8de12edb996ba39f80f181bcb2e68"
+  },
+  "microsoft-agent-governance": {
+    "count": 49,
+    "head": "sha256:26c2308ec40561c176055b5d3945297507539a98b46beeca388c3fc3867d2924"
+  },
+  "opa": {
+    "count": 66,
+    "head": "sha256:b3575fbd3ab6972fb59b5ffd846325124ad11821bf3439ca2e008943525583b6"
+  },
+  "openai-agents-approval": {
+    "count": 4,
+    "head": "sha256:2f0582e40731129dffc2c99ffadc8f91583b8eaaaec130c2817e1605f8e749e1"
+  }
+}

@@ -85,6 +85,35 @@ test('verifies derived records and rejects schema, action, hash, and chain tampe
   assert.ok(deletedResult.errors.some(({ message }) => message === 'prev does not chain'));
 });
 
+test('uses a trusted head to detect a truncated tail and publishes a sorted record index', () => {
+  const gate = benchmarked[0];
+  const text = recordsFromResults(results, gate.id);
+  const records = linesOf(text);
+  const head = records.at(-1).recordHash;
+  assert.equal(verifyRecords(text, { head }).ok, true);
+
+  const prefix = toJsonl(records.slice(0, -1));
+  assert.equal(verifyRecords(prefix).ok, true);
+  const truncated = verifyRecords(prefix, { head });
+  assert.equal(truncated.ok, false);
+  assert.ok(truncated.errors.some(({ message }) =>
+    message === 'final recordHash does not match expected head'));
+  const empty = verifyRecords('', { head });
+  assert.equal(empty.ok, false);
+  assert.ok(empty.errors.some(({ message }) =>
+    message === 'final recordHash does not match expected head'));
+
+  const index = JSON.parse(readFileSync(new URL('../leaderboard/records/index.json', import.meta.url), 'utf8'));
+  const gateIds = Object.keys(index);
+  assert.deepEqual(gateIds, [...gateIds].sort());
+  assert.deepEqual(gateIds, benchmarked.map(({ id }) => id).sort());
+  for (const id of gateIds) {
+    const rows = linesOf(readFileSync(new URL(`../leaderboard/records/${id}.jsonl`, import.meta.url), 'utf8'));
+    assert.equal(index[id].count, rows.length);
+    assert.equal(index[id].head, rows.at(-1).recordHash);
+  }
+});
+
 test('signs with Ed25519 and requires valid signatures when a public key is supplied', () => {
   const gate = benchmarked[0];
   const { privateKey, publicKey } = generateKeyPairSync('ed25519');
@@ -165,12 +194,19 @@ test('record and verify-records CLI round-trip and reject a one-byte amount tamp
     assert.equal(recordRun.status, 0, recordRun.stderr);
 
     const validText = readFileSync(recordsPath, 'utf8');
-    const verifyRun = spawnSync(process.execPath, [cliPath, 'verify-records', recordsPath], {
-      cwd: directory, encoding: 'utf8',
-    });
+    const head = linesOf(validText).at(-1).recordHash;
+    const verifyRun = spawnSync(process.execPath, [
+      cliPath, 'verify-records', recordsPath, '--head', head,
+    ], { cwd: directory, encoding: 'utf8' });
     const count = validText.trimEnd().split('\n').length;
     assert.equal(verifyRun.status, 0, verifyRun.stderr);
     assert.match(verifyRun.stdout, new RegExp(`Verified ${count} record\\(s\\)`));
+
+    const badHeadRun = spawnSync(process.execPath, [
+      cliPath, 'verify-records', recordsPath, '--head', `sha256:${'0'.repeat(64)}`,
+    ], { cwd: directory, encoding: 'utf8' });
+    assert.equal(badHeadRun.status, 1);
+    assert.match(badHeadRun.stderr, /final recordHash does not match expected head/);
 
     const amount = String(linesOf(validText)[0].action.amountMinor);
     const sign = amount.startsWith('-') ? '-' : '';
