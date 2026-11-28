@@ -566,6 +566,53 @@ test('Python and JS helpers emit byte-identical unsigned and signed records', ()
   }
 });
 
+test('Python and JS strip float rationale and approval metadata identically', () => {
+  const actionWithMetadata = action({ rationale: 0.5 });
+  const approval = {
+    id: 'approval-1',
+    proposer: 'agent',
+    approver: 'operator',
+    expiresAt: fixedNow + 60_000,
+    action: actionWithMetadata,
+    reviewSeconds: 1.5,
+  };
+  const jsLine = createRecorder({ gate, now: () => fixedNow }).record(recordInput({
+    action: actionWithMetadata,
+    approval,
+  }));
+  const pythonDriver = `
+import sys
+from contract.emit.harbor_record import Recorder
+
+action = {
+    "kind": "payout",
+    "amountMinor": 1200,
+    "currency": "USD",
+    "target": "payments.vendor.net",
+    "rationale": 0.5,
+}
+approval = {
+    "id": "approval-1",
+    "proposer": "agent",
+    "approver": "operator",
+    "expiresAt": 1700000060123,
+    "action": action,
+    "reviewSeconds": 1.5,
+}
+recorder = Recorder("vendor-gate", "1", now=lambda: 1700000000123)
+sys.stdout.write(recorder.record(action, "allow", "approved", approval=approval))
+`;
+  const python = spawnSync('python3', ['-c', pythonDriver], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+
+  assert.equal(python.status, 0, python.stderr);
+  assert.equal(python.stdout, jsLine);
+  assert.equal(verifyRecords(python.stdout).ok, true);
+  assert.equal(verifyRecords(jsLine).ok, true);
+});
+
 test('Python helper rejects floats and lone surrogates', () => {
   const validationDriver = `
 from contract.emit.harbor_record import Recorder

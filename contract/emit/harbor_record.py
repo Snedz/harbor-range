@@ -312,8 +312,6 @@ class Recorder:
         _validate_scenario(scenario)
         emitted_action = _validate_action(action)
         emitted_approval_input = _validate_approval(approval)
-        _normalize_json(action)
-        _normalize_json(approval)
         unix_ms = self._now()
         if type(unix_ms) is not int or not 0 <= unix_ms <= _MAX_SAFE_INTEGER:
             raise ValueError("at.unixMs must be a non-negative safe integer")
