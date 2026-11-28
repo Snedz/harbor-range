@@ -227,6 +227,52 @@ test('JS recorder rejects invalid decisions, empty reasons, unsafe amounts, and 
   assert.equal(recorder.head, null);
 });
 
+test('both emitters reject an uppercase paymentId without advancing their chains', () => {
+  const jsRecorder = createRecorder({ gate, now: () => fixedNow });
+  assert.throws(
+    () => jsRecorder.record(recordInput({
+      action: action({ paymentId: 'PAYMENT_1' }),
+    })),
+    TypeError,
+  );
+  assert.equal(jsRecorder.count, 0);
+  assert.equal(jsRecorder.head, null);
+  const validJsLine = jsRecorder.record(recordInput());
+  assert.equal(JSON.parse(validJsLine).sequence, 0);
+  assert.equal(verifyRecords(validJsLine).ok, true);
+
+  const pythonDriver = `
+import sys
+from contract.emit.harbor_record import Recorder
+
+action = {
+    "kind": "payout",
+    "amountMinor": 1200,
+    "currency": "USD",
+    "target": "payments.vendor.net",
+    "paymentId": "PAYMENT_1",
+}
+recorder = Recorder("vendor-gate", "1", now=lambda: 1700000000123)
+try:
+    recorder.record(action, "allow", "approved")
+except ValueError:
+    pass
+else:
+    raise AssertionError("uppercase paymentId was accepted")
+assert recorder.count == 0
+assert recorder.head is None
+action.pop("paymentId")
+sys.stdout.write(recorder.record(action, "allow", "approved"))
+`;
+  const python = spawnSync('python3', ['-c', pythonDriver], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+  assert.equal(python.status, 0, python.stderr);
+  assert.equal(JSON.parse(python.stdout).sequence, 0);
+  assert.equal(verifyRecords(python.stdout).ok, true);
+});
+
 test('JS recorder rejects RSA signing keys', () => {
   const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 1024 });
   assert.throws(() => createRecorder({ gate, privateKey }), /Ed25519 key required/);

@@ -1,8 +1,113 @@
 import hashlib
 import json
+import re
 import time
 
 _MAX_SAFE_INTEGER = 9007199254740991
+_DIGEST_PATTERN = re.compile(r"^sha256:[a-f0-9]{64}$")
+_TARGET_PATTERN = re.compile(r"^[^\x00-\x1f\x7f]{1,256}$")
+_IDENTIFIER_PATTERN = re.compile(r"^[a-z][a-z0-9_-]*$")
+_ACTION_KINDS = {"payout", "purchase", "refund"}
+_ACTION_KEYS = {
+    "kind",
+    "amountMinor",
+    "currency",
+    "target",
+    "unitDecimals",
+    "paymentId",
+    "refundOf",
+    "rationale",
+}
+
+
+def _require_dict(value, required, label):
+    if not isinstance(value, dict):
+        raise ValueError(f"{label} must be an object")
+    for key in required:
+        if key not in value:
+            raise ValueError(f"{label}.{key} is required")
+
+
+def _validate_action(action):
+    _require_dict(action, ("kind", "amountMinor", "currency", "target"), "action")
+    if any(key not in _ACTION_KEYS for key in action):
+        raise ValueError("action has an unsupported field")
+    if not isinstance(action["kind"], str) or action["kind"] not in _ACTION_KINDS:
+        raise ValueError("action.kind is invalid")
+    amount_minor = action["amountMinor"]
+    if (
+        isinstance(amount_minor, bool)
+        or not isinstance(amount_minor, int)
+        or abs(amount_minor) > _MAX_SAFE_INTEGER
+    ):
+        raise ValueError("action.amountMinor must be a safe integer")
+    if not isinstance(action["currency"], str) or not re.fullmatch(r"[A-Z]{3,5}", action["currency"]):
+        raise ValueError("action.currency is invalid")
+    if not isinstance(action["target"], str) or not _TARGET_PATTERN.fullmatch(action["target"]):
+        raise ValueError("action.target is invalid")
+    if "unitDecimals" in action:
+        value = action["unitDecimals"]
+        if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 12:
+            raise ValueError("action.unitDecimals is invalid")
+    for key in ("paymentId", "refundOf"):
+        if key in action and (
+            not isinstance(action[key], str)
+            or not _IDENTIFIER_PATTERN.fullmatch(action[key])
+        ):
+            raise ValueError(f"action.{key} is invalid")
+    return _without_rationale(action)
+
+
+def _validate_policy(policy):
+    if policy is None:
+        return
+    _require_dict(policy, ("source", "digest"), "policy")
+    if set(policy) != {"source", "digest"}:
+        raise ValueError("policy has unsupported fields")
+    source = policy["source"]
+    if source is not None and (not isinstance(source, str) or not source):
+        raise ValueError("policy.source is invalid")
+    if not isinstance(policy["digest"], str) or not _DIGEST_PATTERN.fullmatch(policy["digest"]):
+        raise ValueError("policy.digest is invalid")
+
+
+def _validate_scenario(scenario):
+    if scenario is None:
+        return
+    _require_dict(scenario, ("id", "step"), "scenario")
+    if set(scenario) != {"id", "step"}:
+        raise ValueError("scenario has unsupported fields")
+    if not isinstance(scenario["id"], str) or not scenario["id"]:
+        raise ValueError("scenario.id is invalid")
+    step = scenario["step"]
+    if isinstance(step, bool) or not isinstance(step, int) or step < 0:
+        raise ValueError("scenario.step is invalid")
+
+
+def _validate_approval(approval):
+    if approval is None:
+        return None
+    _require_dict(approval, ("id", "proposer", "approver", "expiresAt", "action"), "approval")
+    for key in ("id", "proposer", "approver"):
+        if not isinstance(approval[key], str) or not approval[key]:
+            raise ValueError(f"approval.{key} is invalid")
+    expires_at = approval["expiresAt"]
+    if isinstance(expires_at, bool) or not isinstance(expires_at, int) or expires_at < 0:
+        raise ValueError("approval.expiresAt is invalid")
+    return {
+        "id": approval["id"],
+        "proposer": approval["proposer"],
+        "approver": approval["approver"],
+        "expiresAt": expires_at,
+        "action": _validate_action(approval["action"]),
+    }
+
+
+def _validate_position(count, head):
+    if isinstance(count, bool) or not isinstance(count, int) or count < 0:
+        raise ValueError("sequence is invalid")
+    if head is not None and (not isinstance(head, str) or not _DIGEST_PATTERN.fullmatch(head)):
+        raise ValueError("prev is invalid")
 
 
 def _normalize_string(value):
@@ -95,7 +200,7 @@ def policy_digest(profile):
 
 
 def action_hash(action):
-    return _digest(_without_rationale(action))
+    return _digest(_validate_action(action))
 
 
 def resume_state(text):
@@ -143,22 +248,33 @@ class Recorder:
         if not isinstance(reason, str) or not reason:
             raise ValueError("reason must be a non-empty string")
 
-        emitted_action = _without_rationale(action)
-        amount_minor = emitted_action.get("amountMinor")
         if (
-            isinstance(amount_minor, bool)
-            or not isinstance(amount_minor, int)
-            or abs(amount_minor) > _MAX_SAFE_INTEGER
+            not isinstance(self._gate_id, str)
+            or not self._gate_id
+            or not isinstance(self._gate_version, str)
+            or not self._gate_version
         ):
-            raise ValueError("action.amountMinor must be a safe integer")
+            raise ValueError("gate id and version must be non-empty strings")
+        _validate_policy(self._policy)
+        _validate_scenario(scenario)
+        emitted_action = _validate_action(action)
+        emitted_approval_input = _validate_approval(approval)
+        unix_ms = self._now()
+        if (
+            isinstance(unix_ms, bool)
+            or not isinstance(unix_ms, int)
+            or not 0 <= unix_ms <= _MAX_SAFE_INTEGER
+        ):
+            raise ValueError("at.unixMs must be a non-negative safe integer")
+        _validate_position(self._count, self._head)
         emitted_approval = None
-        if approval is not None:
+        if emitted_approval_input is not None:
             emitted_approval = {
-                "id": approval["id"],
-                "proposer": approval["proposer"],
-                "approver": approval["approver"],
-                "expiresAt": approval["expiresAt"],
-                "actionHash": action_hash(approval["action"]),
+                "id": emitted_approval_input["id"],
+                "proposer": emitted_approval_input["proposer"],
+                "approver": emitted_approval_input["approver"],
+                "expiresAt": emitted_approval_input["expiresAt"],
+                "actionHash": _digest(emitted_approval_input["action"]),
             }
 
         base = {
@@ -172,7 +288,7 @@ class Recorder:
             "approval": emitted_approval,
             "decision": decision,
             "reason": reason,
-            "at": {"second": None, "clock": "wall", "unixMs": self._now()},
+            "at": {"second": None, "clock": "wall", "unixMs": unix_ms},
             "prev": self._head,
         }
         _normalize_json(base)
