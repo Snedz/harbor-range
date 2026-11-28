@@ -39,6 +39,9 @@ export function recordsFromResults(results, gateId, { privateKey } = {}) {
   if (gate.status === 'not-tested') throw new Error(`${gate.id} has no recorded decisions`);
 
   const signingKey = privateKey ? createPublicKey(privateKey) : null;
+  if (signingKey && signingKey.asymmetricKeyType !== 'ed25519') {
+    throw new Error('Ed25519 key required');
+  }
   const keyId = signingKey ? keyIdFor(signingKey) : null;
   const policy = gate.profile
     ? { source: gate.profile.source ?? null, digest: digest(gate.profile) }
@@ -90,7 +93,11 @@ export function recordsFromResults(results, gateId, { privateKey } = {}) {
 export function verifyRecords(text, { publicKey, head } = {}) {
   const errors = [];
   const warnings = [];
-  const expectedKeyId = publicKey ? keyIdFor(asPublicKey(publicKey)) : null;
+  const verificationKey = publicKey ? asPublicKey(publicKey) : null;
+  if (verificationKey && verificationKey.asymmetricKeyType !== 'ed25519') {
+    return { ok: false, errors: [recordError(0, 'Ed25519 key required')], warnings };
+  }
+  const expectedKeyId = verificationKey ? keyIdFor(verificationKey) : null;
   if (typeof text !== 'string') {
     return { ok: false, errors: [recordError(0, 'input must be JSONL text')], warnings };
   }
@@ -121,14 +128,14 @@ export function verifyRecords(text, { publicKey, head } = {}) {
       if (typeof record.recordHash === 'string' && record.recordHash !== recordHash(record)) {
         errors.push(recordError(sequence, 'recordHash does not match record'));
       }
-      if (publicKey && !record.signature) {
+      if (verificationKey && !record.signature) {
         errors.push(recordError(sequence, 'signature is required when a public key is provided'));
-      } else if (record.signature && publicKey) {
+      } else if (record.signature && verificationKey) {
         if (record.signature.keyId !== expectedKeyId) {
           errors.push(recordError(sequence, 'keyId does not match public key'));
         }
         try {
-          const valid = verify(null, Buffer.from(record.recordHash), publicKey,
+          const valid = verify(null, Buffer.from(record.recordHash), verificationKey,
             Buffer.from(record.signature.value, 'base64url'));
           if (!valid) errors.push(recordError(sequence, 'signature does not verify'));
         } catch (error) {

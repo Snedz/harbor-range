@@ -144,6 +144,18 @@ test('signs with Ed25519 and requires valid signatures when a public key is supp
     message === 'signature is required when a public key is provided'));
 });
 
+test('requires Ed25519 keys for signing and verification', () => {
+  const rsa = generateKeyPairSync('rsa', { modulusLength: 2048 });
+  assert.throws(() => recordsFromResults(results, benchmarked[0].id, {
+    privateKey: rsa.privateKey,
+  }), { message: 'Ed25519 key required' });
+
+  const unsigned = recordsFromResults(results, benchmarked[0].id);
+  const result = verifyRecords(unsigned, { publicKey: rsa.publicKey });
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.some(({ message }) => message === 'Ed25519 key required'));
+});
+
 test('warns, without failing, when an allowed action differs from its approval', () => {
   const record = structuredClone(linesOf(recordsFromResults(results, benchmarked[0].id))[0]);
   record.decision = 'allow';
