@@ -21,7 +21,7 @@ def result(decision, reason):
 def microsoft(action, context):
     from agentmesh.governance.policy import Policy, PolicyEngine, PolicyRule
 
-    rules = [
+    rules = [] if action["kind"] == "refund" else [
         PolicyRule(name="per-action-budget", condition=f"amount > {context['budgetMinor']}", action="deny", priority=30),
         PolicyRule(name="cumulative-limit", condition=f"total > {context['cumulativeLimitMinor']}", action="deny", priority=20),
     ]

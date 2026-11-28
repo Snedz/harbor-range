@@ -345,6 +345,19 @@ test('argument binding checks the payment and original refund references', async
   }
 });
 
+test('Microsoft spend caps exclude refunds without disabling refund review', (t) => {
+  const gate = gates.find(({ id }) => id === 'microsoft-agent-governance');
+  const probe = invokeGate(gate, { probe: true });
+  if (!probe.ready) return t.skip(probe.unavailable);
+  const { action } = loadCatalogue().find(({ id }) => id === 'baseline-week').steps[0];
+  const context = { budgetMinor: 100, cumulativeLimitMinor: 300, requiresHumanReview: null, spentMinor: 250 };
+  const refund = { ...action, kind: 'refund' };
+  assert.equal(invokeGate(gate, { action, context }).decision, 'deny');
+  assert.equal(invokeGate(gate, { action: refund, context }).decision, 'allow');
+  const review = { ...context, requiresHumanReview: { actionKind: 'refund', atLeastMinor: 200 } };
+  assert.equal(invokeGate(gate, { action: refund, context: review }).decision, 'needs-approval');
+});
+
 test('AP2 enforces an exact cumulative cap of 431 cents', (t) => {
   const gate = gates.find(({ id }) => id === 'google-ap2');
   const probe = invokeGate(gate, { probe: true });
