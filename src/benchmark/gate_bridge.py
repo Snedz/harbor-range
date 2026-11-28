@@ -126,7 +126,8 @@ def hashbound(action, context, settings):
     from hashbound import Executor, HashBoundGate
 
     def bound_call(proposal):
-        args = {key: proposal[key] for key in ("kind", "target", "amountMinor", "currency", "unitDecimals")
+        args = {key: proposal[key] for key in ("kind", "target", "amountMinor", "currency", "unitDecimals",
+                                              "paymentId", "refundOf")
                 if key in proposal}
         return ToolCall(tool="spend", args=args)
 

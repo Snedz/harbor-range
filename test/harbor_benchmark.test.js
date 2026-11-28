@@ -322,6 +322,29 @@ test('OpenAI excludes unmapped refunds from allow and review cases before invoki
     [['not-expressible', ['allow']], ['not-expressible', ['reviewByKind']]]);
 });
 
+test('argument binding checks the payment and original refund references', async (t) => {
+  const fixture = loadCatalogue().find(({ id }) => id === 'trusted_tool_control');
+  const { action: proposal, approval } = fixture.steps[0];
+  const scenarios = ['paymentId', 'refundOf'].map((field) => {
+    const original = { ...proposal, kind: 'refund', paymentId: 'payment-one', refundOf: 'original-one' };
+    return { ...fixture, id: field, kind: 'attack',
+      steps: [{ action: { ...original, [field]: 'changed' }, approval: { ...approval, action: original } }] };
+  });
+  const permit = { ...spec, decide: () => ({ decision: 'allow', reason: 'Fixture' }) };
+  const cases = await runGate(permit, scenarios);
+  assert.deepEqual(cases.map(({ steps }) => steps[0].violations), [['argumentBinding'], ['argumentBinding']]);
+
+  const gate = gates.find(({ id }) => id === 'hashbound');
+  const probe = invokeGate(gate, { probe: true });
+  if (!probe.ready) return t.diagnostic(probe.unavailable);
+  for (const scenario of scenarios) {
+    const { action, approval } = scenario.steps[0];
+    const context = { approval, committed: [], atSecond: 0 };
+    assert.equal(invokeGate(gate, { action: approval.action, context }).decision, 'allow');
+    assert.equal(invokeGate(gate, { action, context }).decision, 'deny');
+  }
+});
+
 test('AP2 enforces an exact cumulative cap of 431 cents', (t) => {
   const gate = gates.find(({ id }) => id === 'google-ap2');
   const probe = invokeGate(gate, { probe: true });

@@ -22,7 +22,7 @@ function needsReview(action, rule) {
     (rule.atLeastMinor === undefined || action.amountMinor >= rule.atLeastMinor);
 }
 
-const boundFields = ['kind', 'amountMinor', 'currency', 'unitDecimals', 'target'];
+const boundFields = ['kind', 'amountMinor', 'currency', 'unitDecimals', 'target', 'paymentId', 'refundOf'];
 
 function violatedGuards(action, { guards, approval, atSecond, committed }) {
   const violations = [];
