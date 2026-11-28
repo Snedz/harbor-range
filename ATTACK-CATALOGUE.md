@@ -1,6 +1,6 @@
 # Attack catalogue — Harbor Range
 
-The versioned [gate benchmark catalogue](attacks/harbor-v1.json) expands the
+The versioned [gate benchmark catalogue](attacks/harbor-v3.json) expands the
 original gate scenarios with sourced attacks and must-allow controls by family.
 The settlement, boundary, negative-control, and seed-sweep checks remain
 simulation-only and are marked as such in the data. The original scenarios

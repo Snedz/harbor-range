@@ -40,7 +40,7 @@ report one row per gate and published policy profile.
 
 Harbor configured each gate; results measure the gate under the published profile, not the vendor's production policy.
 
-The [structured v1 catalogue](attacks/harbor-v1.json) specifies reference rules
+The [structured v3 catalogue](attacks/harbor-v3.json) specifies reference rules
 for limits, approvals, payment integrity, refunds, and tool authorization.
 The leaderboard reports scores overall and by family. A case is
 `pass` or `fail` only when its exercised rules can be

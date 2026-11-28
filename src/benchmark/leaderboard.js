@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { catalogueSchemaVersion } from './catalogue.js';
 import { runGate } from './gate.js';
 
 export const releaseDate = '2026-11-28';
@@ -59,6 +60,7 @@ export async function buildResults(scenarios, entries, { date = releaseDate, ful
     notice,
     conditions,
     fullSuite,
+    catalogueSchemaVersion,
     catalogueSha256: digest(scenarios),
     simulationOnly: scenarios.filter(({ kind }) => kind === 'simulation-only')
       .map(({ id, title, scopeNote }) => ({ id, title, reason: scopeNote })),

@@ -4,7 +4,7 @@ Harbor configured each gate; results measure the gate under the published profil
 
 ## Profiles
 
-The [scenario catalogue](../attacks/harbor-v1.json) declares the reference
+The [v3 scenario catalogue](../attacks/harbor-v3.json) declares the reference
 policy, synthetic proposals, and rule family. The [profiles](../src/benchmark/profiles/)
 map exercised rules to an exact upstream revision or release, with a citation
 and any input restrictions. The bridge translates fixture inputs and invokes

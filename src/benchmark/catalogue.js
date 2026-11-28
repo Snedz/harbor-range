@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
 
 const directory = fileURLToPath(new URL('../../attacks/', import.meta.url));
-const schema = JSON.parse(readFileSync(join(directory, 'scenario.schema.v1.json'), 'utf8'));
+const schema = JSON.parse(readFileSync(join(directory, 'schema.v3.json'), 'utf8'));
+export const catalogueSchemaVersion = schema.properties.schemaVersion.const;
 const validator = new Ajv({ allErrors: true, strictRequired: false });
 const validate = validator.compile(schema);
 

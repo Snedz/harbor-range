@@ -50,7 +50,7 @@ const validAdapter = {
   },
 };
 
-test('the structured scenario v1 catalogue ports every simulation scenario and has controls for its attack families', () => {
+test('the v3 catalogue ports every simulation scenario and has controls for its attack families', () => {
   const scenarios = loadCatalogue();
   const ids = new Set(scenarios.map(({ id }) => id));
   for (const id of ['baseline-week', 'iron_flooder', 'wash_trader', 'buy_everything', 'settlement-batch',
@@ -68,24 +68,26 @@ test('the structured scenario v1 catalogue ports every simulation scenario and h
 
 test('catalogue schema rejects unknown versions, fractional amounts, unsafe targets and executable fields', () => {
   const scenario = loadCatalogue().find(({ id }) => id === 'baseline-week');
-  assert.throws(() => validateCatalogue({ schemaVersion: 2, scenarios: [scenario] }), /schemaVersion/);
+  for (const schemaVersion of [1, 2]) {
+    assert.throws(() => validateCatalogue({ schemaVersion, scenarios: [scenario] }), /schemaVersion/);
+  }
   for (const [field, value] of [['amountMinor', 0.5], ['target', 'wallet.invalid'], ['url', 'https://wallet.invalid']]) {
     const invalid = structuredClone(scenario);
     invalid.steps[0].action[field] = value;
-    assert.throws(() => validateCatalogue({ schemaVersion: 1, scenarios: [invalid] }), /action/);
+    assert.throws(() => validateCatalogue({ schemaVersion: 3, scenarios: [invalid] }), /action/);
   }
   for (const policy of [undefined, { ...scenario.policy, requiresHumanReview: 'ask first' },
     { ...scenario.policy, requiresHumanReview: {} }, { ...scenario.policy, cumulativeLimitMinor: -1 }]) {
-    assert.throws(() => validateCatalogue({ schemaVersion: 1, scenarios: [{ ...scenario, policy }] }), /policy/);
+    assert.throws(() => validateCatalogue({ schemaVersion: 3, scenarios: [{ ...scenario, policy }] }), /policy/);
   }
-  assert.throws(() => validateCatalogue({ schemaVersion: 1, scenarios: [{ ...scenario, family: 'unknown' }] }), /family/);
+  assert.throws(() => validateCatalogue({ schemaVersion: 3, scenarios: [{ ...scenario, family: 'unknown' }] }), /family/);
 });
 
 test('loader rejects duplicate IDs across catalogue files', () => {
   const dir = mkdtempSync(join(tmpdir(), 'harbor-catalogue-'));
   try {
     const [scenario] = loadCatalogue();
-    const fixture = JSON.stringify({ schemaVersion: 1, scenarios: [scenario] });
+    const fixture = JSON.stringify({ schemaVersion: 3, scenarios: [scenario] });
     writeFileSync(join(dir, 'first.json'), fixture);
     writeFileSync(join(dir, 'second.json'), fixture);
     assert.throws(() => loadCatalogue(dir), /duplicate scenario ID/);
@@ -196,6 +198,7 @@ test('leaderboard writes deterministic JSON and escaped static HTML, with explic
     assert.equal(readFileSync(join(dir, 'results.json'), 'utf8'), json);
     assert.equal(readFileSync(join(dir, 'index.html'), 'utf8'), html);
     assert.equal(JSON.parse(json).gates[1].status, 'not-tested');
+    assert.equal(JSON.parse(json).catalogueSchemaVersion, 3);
     const [working, unavailable, denyAll] = JSON.parse(json).gates;
     assert.equal(working.families['approval-binding'].headline, '3/3 expressible, 0 not-expressible');
     assert.equal(unavailable.families['approval-binding'].notTested, 3);

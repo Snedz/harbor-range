@@ -3,8 +3,8 @@
 ## Submit an attack
 
 Add a JSON file under `attacks/` conforming to
-[`scenario.schema.v1.json`](attacks/scenario.schema.v1.json). Use
-`schemaVersion: 1`, a unique scenario ID, a title, a rule `family`, and a
+[`schema.v3.json`](attacks/schema.v3.json). Use
+`schemaVersion: 3`, a unique scenario ID, a title, a rule `family`, and a
 `source` with the ID and HTTPS URL of an OWASP or MITRE ATLAS threat or a
 published incident. Each executable `attack` or `control` has one reference `policy`
 and one or more `steps` (each with a proposed `action`). If the same sequence

@@ -4,6 +4,7 @@
   "notice": "Harbor configured each gate; results measure the gate under the published profile, not the vendor's production policy.",
   "conditions": "Local synthetic amounts and reserved .example addresses; no payment side effects, credentials, or network access by built-in gates. Allowed amounts are debited only in fixture memory. Conditions and expected invariants describe this integration, not the entire vendor product.",
   "fullSuite": true,
+  "catalogueSchemaVersion": 3,
   "catalogueSha256": "685081c15744ab4697eb40d870c49aaeca9237c06a8145e627ebfc857c9092b4",
   "simulationOnly": [
     {

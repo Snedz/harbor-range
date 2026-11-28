@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/Snedz/harbor-range/attacks/scenario.schema.v1.json",
-  "title": "Harbor Range structured scenario library v1",
+  "$id": "https://github.com/Snedz/harbor-range/attacks/schema.v3.json",
+  "title": "Harbor Range structured scenario library v3",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -10,7 +10,7 @@
   ],
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "const": 3
     },
     "scenarios": {
       "type": "array",
