@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { gateHome, gatePython, gates, invokeGate, root } from '../src/benchmark/registry.js';
+import { gateEnvironments, gateHome, gatePython, gates, invokeGate, root } from '../src/benchmark/registry.js';
 import { checkoutPinnedSource } from '../src/benchmark/pinned-source.js';
 
 function run(program, args, options = {}) {
@@ -10,20 +10,27 @@ function run(program, args, options = {}) {
   return result.stdout;
 }
 
-const requirements = join(root, 'leaderboard', 'requirements.lock');
 const normalize = (name) => name.toLowerCase().replace(/[-_.]+/g, '-');
-try {
-  mkdirSync(gateHome, { recursive: true });
-  if (!existsSync(gatePython)) run('python3', ['-m', 'venv', join(gateHome, 'venv')]);
-  const installed = JSON.parse(run(gatePython, ['-m', 'pip', '--disable-pip-version-check', 'list', '--format=json'], {
+function installPinnedEnvironment(environment, lockFile) {
+  const python = gatePython(environment);
+  const requirements = join(root, 'leaderboard', lockFile);
+  if (!existsSync(python)) run('python3', ['-m', 'venv', join(gateHome, environment)]);
+  const installed = JSON.parse(run(python, ['-m', 'pip', '--disable-pip-version-check', 'list', '--format=json'], {
     encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'],
   }));
   const versions = new Map(installed.map(({ name, version }) => [normalize(name), version]));
   const pins = readFileSync(requirements, 'utf8').trim().split('\n').map((line) => line.split('=='));
   if (pins.some(([name, version]) => versions.get(name) !== version)) {
-    run(gatePython, ['-m', 'pip', '--disable-pip-version-check', 'install', '-r', requirements]);
+    run(python, ['-m', 'pip', '--disable-pip-version-check', 'install', '-r', requirements]);
   }
-  run(gatePython, ['-m', 'pip', '--disable-pip-version-check', 'check']);
+  run(python, ['-m', 'pip', '--disable-pip-version-check', 'check']);
+}
+
+try {
+  mkdirSync(gateHome, { recursive: true });
+  for (const [environment, lockFile] of Object.entries(gateEnvironments)) {
+    installPinnedEnvironment(environment, lockFile);
+  }
   for (const gate of gates) {
     if (!gate.repo) continue;
     checkoutPinnedSource(join(gateHome, gate.id), gate.repo, gate.version);

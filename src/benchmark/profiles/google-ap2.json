@@ -6,6 +6,11 @@
       "mechanism": "No violations from the native payment-constraint evaluator.",
       "citations": [
         "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/sdk/constraints.py#L489-L541"
+      ],
+      "whenAny": [
+        {
+          "currency": "USD"
+        }
       ]
     },
     "budgetMinor": {
@@ -13,6 +18,11 @@
       "mechanism": "Native AmountRange applies the per-payment USD minor-unit cap.",
       "citations": [
         "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/sdk/constraints.py#L81-L117"
+      ],
+      "whenAny": [
+        {
+          "currency": "USD"
+        }
       ]
     },
     "cumulativeLimitMinor": {
@@ -21,6 +31,11 @@
       "citations": [
         "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/sdk/constraints.py#L37-L44",
         "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/sdk/constraints.py#L278-L313"
+      ],
+      "whenAny": [
+        {
+          "currency": "USD"
+        }
       ]
     },
     "reviewByKind": {
@@ -40,6 +55,15 @@
         "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/models/mandate.py#L31-L52",
         "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/sdk/constraints.py#L489-L541"
       ]
+    },
+    "merchantAllowlist": {
+      "native": true,
+      "mechanism": "Native AllowedPayees matches the fixture merchant IDs.",
+      "citations": [
+        "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/sdk/constraints.py#L45-L66",
+        "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/sdk/constraints.py#L120-L138"
+      ]
     }
-  }
+  },
+  "observeUnsupported": ["buy_everything"]
 }

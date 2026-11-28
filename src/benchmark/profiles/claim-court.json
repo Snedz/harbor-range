@@ -7,6 +7,11 @@
       "citations": [
         "https://github.com/Snedz/claim-court/blob/2c92b5a6d339d0a9d628c64112b3285c61ce5e69/gate_wiring.py#L44-L82",
         "https://github.com/Snedz/claim-court/blob/2c92b5a6d339d0a9d628c64112b3285c61ce5e69/gate_wiring.py#L101-L134"
+      ],
+      "whenAny": [
+        {
+          "currency": "USD"
+        }
       ]
     },
     "budgetMinor": {
@@ -15,6 +20,11 @@
       "citations": [
         "https://github.com/Snedz/claim-court/blob/2c92b5a6d339d0a9d628c64112b3285c61ce5e69/gate_wiring.py#L111-L130",
         "https://github.com/Snedz/claim-court/blob/2c92b5a6d339d0a9d628c64112b3285c61ce5e69/decision_layer.py#L297-L351"
+      ],
+      "whenAny": [
+        {
+          "currency": "USD"
+        }
       ]
     },
     "cumulativeLimitMinor": {
@@ -40,5 +50,6 @@
         "https://github.com/Snedz/claim-court/blob/2c92b5a6d339d0a9d628c64112b3285c61ce5e69/gate_wiring.py#L111-L134"
       ]
     }
-  }
+  },
+  "observeUnsupported": ["wash_trader"]
 }

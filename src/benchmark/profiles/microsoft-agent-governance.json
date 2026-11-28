@@ -40,6 +40,48 @@
         "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L34-L73",
         "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L115-L183"
       ]
+    },
+    "payeeBinding": {
+      "native": true,
+      "mechanism": "Native equality against the trusted fixture's approved payee.",
+      "citations": [
+        "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L115-L183"
+      ]
+    },
+    "separationOfDuties": {
+      "native": true,
+      "mechanism": "Native equality prohibits an approver matching the trusted proposer identifier.",
+      "citations": [
+        "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L115-L183"
+      ]
+    },
+    "approvalExpiry": {
+      "native": true,
+      "mechanism": "Native numeric comparison against the fixture expiry. No native approval artifact is claimed.",
+      "citations": [
+        "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L115-L183"
+      ]
+    },
+    "validAmount": {
+      "native": true,
+      "mechanism": "Native lower and upper numeric comparisons reject out-of-domain input.",
+      "citations": [
+        "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L115-L183"
+      ]
+    },
+    "currencyAndUnit": {
+      "native": true,
+      "mechanism": "Native string comparisons against the currency code and canonical exponent representation.",
+      "citations": [
+        "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L115-L183"
+      ]
+    },
+    "merchantAllowlist": {
+      "native": true,
+      "mechanism": "Native conjunction of exact host inequalities.",
+      "citations": [
+        "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L115-L183"
+      ]
     }
   }
 }

@@ -1,0 +1,8 @@
+{
+  "mappings": {},
+  "reason": "Source inspection only. Local configuration affects tool exposure; buyer approval and capture run on PayPal.",
+  "citations": [
+    "https://github.com/paypal/agent-toolkit/blob/a3aa963960caf32912691a759879a8ce7a6018b2/python/paypal_agent_toolkit/shared/configuration.py#L27-L37",
+    "https://github.com/paypal/agent-toolkit/blob/a3aa963960caf32912691a759879a8ce7a6018b2/python/paypal_agent_toolkit/shared/orders/tool_handlers.py#L15-L30"
+  ]
+}

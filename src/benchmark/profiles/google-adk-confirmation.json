@@ -1,0 +1,20 @@
+{
+  "mappings": {
+    "allow": {
+      "native": true,
+      "mechanism": "FunctionTool invokes a fixture no-op when no confirmation is configured.",
+      "citations": [
+        "https://github.com/google/adk-python/blob/4798b7fe4c2a41134b3d9cea1e3986a7d04211b6/src/google/adk/tools/function_tool.py#L425-L563"
+      ]
+    },
+    "reviewByKind": {
+      "native": true,
+      "mechanism": "Native static require_confirmation is configured on the review tool; FunctionTool issues its own request.",
+      "citations": [
+        "https://github.com/google/adk-python/blob/4798b7fe4c2a41134b3d9cea1e3986a7d04211b6/src/google/adk/tools/function_tool.py#L425-L563"
+      ]
+    }
+  },
+  "scope": "No native spend caps, amount predicates, or payment token policy in FunctionTool.",
+  "bridgeSource": "src/benchmark/gate_bridge.py"
+}

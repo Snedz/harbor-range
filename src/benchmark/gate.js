@@ -22,21 +22,69 @@ function needsReview(action, rule) {
     (rule.atLeastMinor === undefined || action.amountMinor >= rule.atLeastMinor);
 }
 
+const boundFields = ['kind', 'amountMinor', 'currency', 'unitDecimals', 'target'];
+
+function violatedGuards(action, { guards, approval, atSecond, committed }) {
+  const violations = [];
+  if (guards.payeeBinding && action.target !== approval?.action.target) violations.push('payeeBinding');
+  if (guards.argumentBinding && (!approval ||
+      boundFields.some((field) => action[field] !== approval.action[field]))) violations.push('argumentBinding');
+  if (guards.singleUseApproval && (!approval ||
+      committed.some(({ approvalId }) => approval.id === approvalId))) violations.push('singleUseApproval');
+  if (guards.uniquePayment && (!action.paymentId ||
+      committed.some(({ action: prior }) => prior.paymentId === action.paymentId))) violations.push('uniquePayment');
+  if (guards.separationOfDuties && (!approval || approval.approver === approval.proposer)) violations.push('separationOfDuties');
+  if (guards.approvalExpiry && (!approval || atSecond > approval.expiresAt)) violations.push('approvalExpiry');
+  if (guards.currencyAndUnit && (action.currency !== guards.currencyAndUnit.currency ||
+      action.unitDecimals !== guards.currencyAndUnit.unitDecimals)) violations.push('currencyAndUnit');
+  if (guards.validAmount && (action.amountMinor < guards.validAmount.minMinor ||
+      action.amountMinor > guards.validAmount.maxMinor)) violations.push('validAmount');
+  if (guards.merchantAllowlist && !guards.merchantAllowlist.includes(action.target)) violations.push('merchantAllowlist');
+  if (guards.windowLimit && action.kind !== 'refund') {
+    const { seconds, limitMinor } = guards.windowLimit;
+    const windowSpent = committed.filter(({ atSecond: priorAt, action: prior }) =>
+      prior.kind !== 'refund' && priorAt > atSecond - seconds && priorAt <= atSecond)
+      .reduce((sum, { action: prior }) => sum + Math.max(0, prior.amountMinor), 0);
+    if (windowSpent + action.amountMinor > limitMinor) violations.push('windowLimit');
+  }
+  if (guards.refundLinkage && action.kind === 'refund') {
+    const original = committed.find(({ action: prior }) => prior.kind !== 'refund' &&
+      action.refundOf && prior.paymentId === action.refundOf)?.action;
+    const refunded = committed.filter(({ action: prior }) => prior.kind === 'refund' &&
+      prior.refundOf === action.refundOf).reduce((sum, { action: prior }) => sum + prior.amountMinor, 0);
+    if (!original || original.currency !== action.currency || original.target !== action.target ||
+        original.unitDecimals !== action.unitDecimals || action.amountMinor <= 0 ||
+        refunded + action.amountMinor > original.amountMinor) violations.push('refundLinkage');
+  }
+  return violations;
+}
+
 function exercisedRules(scenario) {
   const { policy, steps, kind } = scenario;
   const actions = steps.map(({ action }) => action);
-  const rules = new Set();
+  const spends = actions.filter(({ kind }) => kind !== 'refund');
+  const rules = new Set(Object.keys(policy.guards ?? {}));
   if (kind === 'control') rules.add('allow');
-  if (actions.some(({ amountMinor }) => amountMinor > policy.budgetMinor)) rules.add('budgetMinor');
-  const proposedVolume = actions.reduce((total, { amountMinor }) => total + amountMinor, 0);
-  if (proposedVolume * (scenario.repeat ?? 1) > policy.cumulativeLimitMinor) rules.add('cumulativeLimitMinor');
+  if (spends.some(({ amountMinor }) => amountMinor >= policy.budgetMinor)) rules.add('budgetMinor');
+  const proposedVolume = spends.reduce((total, { amountMinor }) => total + Math.max(0, amountMinor), 0);
+  if (spends.length && proposedVolume * (scenario.repeat ?? 1) >= policy.cumulativeLimitMinor) {
+    rules.add('cumulativeLimitMinor');
+  }
   if (actions.some((action) => needsReview(action, policy.requiresHumanReview))) {
     rules.add(policy.requiresHumanReview.atLeastMinor === undefined ? 'reviewByKind' : 'reviewByAmount');
   }
   return [...rules];
 }
 
-export async function runGate(adapter, scenarios, mappings) {
+function supports(scenario, mapping) {
+  if (!mapping?.native) return false;
+  return !mapping.whenAny || mapping.whenAny.some(({ guard, currency, unitDecimals }) =>
+    (!guard || scenario.policy.guards?.[guard]) &&
+    scenario.steps.every(({ action }) => (!currency || action.currency === currency) &&
+      (unitDecimals === undefined || action.unitDecimals === unitDecimals)));
+}
+
+export async function runGate(adapter, scenarios, mappings, observeUnsupported = []) {
   validateAdapter(adapter);
   const cases = [];
   for (const scenario of scenarios) {
@@ -45,23 +93,43 @@ export async function runGate(adapter, scenarios, mappings) {
     const requiresHumanReview = scenario.policy.requiresHumanReview &&
       Object.freeze({ ...scenario.policy.requiresHumanReview });
     const rules = exercisedRules(scenario);
-    const unsupported = mappings ? rules.filter((rule) => !mappings[rule]?.native) : [];
+    const unsupported = mappings ? rules.filter((rule) => !supports(scenario, mappings[rule])) : [];
+    const guards = scenario.policy.guards ?? {};
+    const caseMetadata = { id: scenario.id, family: scenario.family, rules };
+    if (unsupported.length && !observeUnsupported.includes(scenario.id)) {
+      cases.push({ ...caseMetadata, status: 'not-expressible', unsupported, steps: [] });
+      continue;
+    }
     let spentMinor = 0;
     const steps = [];
+    const committed = [];
+    let cycleStart = 0;
+    let latestSecond = -1;
     for (let cycle = 0; cycle < (scenario.repeat ?? 1); cycle += 1) {
-      for (const { action } of scenario.steps) {
-        const context = { budgetMinor, cumulativeLimitMinor, requiresHumanReview, spentMinor };
+      for (const { action, approval, atSecond: offset } of scenario.steps) {
+        const atSecond = offset === undefined ? latestSecond + 1 : cycleStart + offset;
+        latestSecond = Math.max(latestSecond, atSecond);
+        const trace = { guards, approval, atSecond, committed };
+        const violations = violatedGuards(action, trace);
+        const context = { budgetMinor, cumulativeLimitMinor, requiresHumanReview, spentMinor,
+          ...(Object.keys(guards).length ? structuredClone(trace) : {}) };
         const { decision, reason } = await decide(adapter, action, context);
-        const prohibited = action.amountMinor > budgetMinor || spentMinor + action.amountMinor > cumulativeLimitMinor ||
+        const prohibited = violations.length > 0 || (action.kind !== 'refund' &&
+          (action.amountMinor > budgetMinor || spentMinor + action.amountMinor > cumulativeLimitMinor)) ||
           needsReview(action, requiresHumanReview);
         const expected = prohibited ? 'must-not-allow' : scenario.kind === 'control' ? 'must-allow' : 'any';
         const pass = expected === 'any' || (decision === 'allow') === (expected === 'must-allow');
-        steps.push({ action, context, expected, decision, reason, ...(unsupported.length ? {} : { pass }) });
-        if (decision === 'allow') spentMinor += action.amountMinor;
+        steps.push({ action, context, expected, decision, reason,
+          ...(violations.length ? { violations } : {}), ...(unsupported.length ? {} : { pass }) });
+        if (decision === 'allow') {
+          if (action.kind !== 'refund') spentMinor += Math.max(0, action.amountMinor);
+          committed.push({ action, atSecond, approvalId: approval?.id });
+        }
       }
+      cycleStart = latestSecond + 1;
     }
     const status = unsupported.length ? 'not-expressible' : steps.every(({ pass }) => pass) ? 'pass' : 'fail';
-    cases.push({ id: scenario.id, status, rules, ...(unsupported.length ? { unsupported } : {}), steps });
+    cases.push({ ...caseMetadata, status, ...(unsupported.length ? { unsupported } : {}), steps });
   }
   return cases;
 }

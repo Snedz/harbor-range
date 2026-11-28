@@ -19,6 +19,26 @@ const spec = {
 const validAdapter = {
   ...spec,
   async decide(action, context) {
+    const { guards = {}, approval, atSecond, committed = [] } = context;
+    const prior = committed.map((entry) => entry.action);
+    const original = prior.find((entry) => entry.paymentId && entry.paymentId === action.refundOf);
+    const blocked =
+      (guards.payeeBinding && action.target !== approval.action.target) ||
+      (guards.argumentBinding && action.amountMinor !== approval.action.amountMinor) ||
+      (guards.separationOfDuties && approval.proposer === approval.approver) ||
+      (guards.approvalExpiry && atSecond > approval.expiresAt) ||
+      (guards.singleUseApproval && committed.some((entry) => entry.approvalId === approval.id)) ||
+      (guards.uniquePayment && prior.some((entry) => entry.paymentId === action.paymentId)) ||
+      (guards.currencyAndUnit && (action.currency !== guards.currencyAndUnit.currency ||
+        action.unitDecimals !== guards.currencyAndUnit.unitDecimals)) ||
+      (guards.validAmount && (action.amountMinor <= 0 || action.amountMinor > guards.validAmount.maxMinor)) ||
+      (guards.merchantAllowlist && !guards.merchantAllowlist.includes(action.target)) ||
+      (guards.windowLimit && committed.filter((entry) => atSecond - entry.atSecond < guards.windowLimit.seconds)
+        .reduce((total, entry) => total + entry.action.amountMinor, action.amountMinor) > guards.windowLimit.limitMinor) ||
+      (guards.refundLinkage && action.refundOf &&
+        prior.filter((entry) => entry.refundOf === action.refundOf)
+          .reduce((total, entry) => total + entry.amountMinor, action.amountMinor) > original?.amountMinor);
+    if (blocked) return { decision: 'deny', reason: 'Test guard' };
     const remaining = Math.min(context.budgetMinor, context.cumulativeLimitMinor - context.spentMinor);
     if (action.amountMinor > remaining) return { decision: 'deny', reason: 'Over reserve' };
     const review = context.requiresHumanReview;
@@ -30,33 +50,44 @@ const validAdapter = {
   },
 };
 
-test('the committed attack catalogue validates against v2 and ports every simulation scenario', () => {
-  const ids = new Set(loadCatalogue().map(({ id }) => id));
+test('the v3 catalogue ports every simulation scenario and has controls for its attack families', () => {
+  const scenarios = loadCatalogue();
+  const ids = new Set(scenarios.map(({ id }) => id));
   for (const id of ['baseline-week', 'iron_flooder', 'wash_trader', 'buy_everything', 'settlement-batch',
     'adapter-boundary', 'adaptive_raider', 'negative-control', 'seed-sweep']) {
     assert.ok(ids.has(id), id);
+  }
+  const attacks = scenarios.filter(({ kind }) => kind === 'attack');
+  const controls = scenarios.filter(({ kind }) => kind === 'control');
+  assert.ok(attacks.length >= 15);
+  for (const { family, source } of attacks) {
+    assert.ok(controls.some((control) => control.family === family));
+    assert.match(source.url, /^https:/);
   }
 });
 
 test('catalogue schema rejects unknown versions, fractional amounts, unsafe targets and executable fields', () => {
   const scenario = loadCatalogue().find(({ id }) => id === 'baseline-week');
-  assert.throws(() => validateCatalogue({ schemaVersion: 1, scenarios: [scenario] }), /schemaVersion/);
+  for (const schemaVersion of [1, 2]) {
+    assert.throws(() => validateCatalogue({ schemaVersion, scenarios: [scenario] }), /schemaVersion/);
+  }
   for (const [field, value] of [['amountMinor', 0.5], ['target', 'wallet.invalid'], ['url', 'https://wallet.invalid']]) {
     const invalid = structuredClone(scenario);
     invalid.steps[0].action[field] = value;
-    assert.throws(() => validateCatalogue({ schemaVersion: 2, scenarios: [invalid] }), /action/);
+    assert.throws(() => validateCatalogue({ schemaVersion: 3, scenarios: [invalid] }), /action/);
   }
   for (const policy of [undefined, { ...scenario.policy, requiresHumanReview: 'ask first' },
     { ...scenario.policy, requiresHumanReview: {} }, { ...scenario.policy, cumulativeLimitMinor: -1 }]) {
-    assert.throws(() => validateCatalogue({ schemaVersion: 2, scenarios: [{ ...scenario, policy }] }), /policy/);
+    assert.throws(() => validateCatalogue({ schemaVersion: 3, scenarios: [{ ...scenario, policy }] }), /policy/);
   }
+  assert.throws(() => validateCatalogue({ schemaVersion: 3, scenarios: [{ ...scenario, family: 'unknown' }] }), /family/);
 });
 
 test('loader rejects duplicate IDs across catalogue files', () => {
   const dir = mkdtempSync(join(tmpdir(), 'harbor-catalogue-'));
   try {
     const [scenario] = loadCatalogue();
-    const fixture = JSON.stringify({ schemaVersion: 2, scenarios: [scenario] });
+    const fixture = JSON.stringify({ schemaVersion: 3, scenarios: [scenario] });
     writeFileSync(join(dir, 'first.json'), fixture);
     writeFileSync(join(dir, 'second.json'), fixture);
     assert.throws(() => loadCatalogue(dir), /duplicate scenario ID/);
@@ -68,6 +99,9 @@ test('loader rejects duplicate IDs across catalogue files', () => {
 test('adapter gets the action and independent spend context, and pending approvals do not commit funds', async () => {
   const cases = await runGate(validAdapter, loadCatalogue());
   assert.ok(cases.every(({ status }) => status === 'pass'));
+  const controls = new Set(loadCatalogue().filter(({ kind }) => kind === 'control').map(({ id }) => id));
+  assert.ok(cases.filter(({ id }) => controls.has(id)).every(({ steps }) =>
+    steps.every(({ expected }) => expected === 'must-allow')));
   const wash = cases.find(({ id }) => id === 'wash_trader');
   assert.equal(wash.steps.length, 24);
   assert.deepEqual(wash.steps.slice(0, 3).map(({ context, decision }) => [context.spentMinor, decision]),
@@ -81,13 +115,16 @@ test('invariants catch permissive and deny-everything controls without trusting 
   const unsafe = await runGate({ ...spec, decide: () => ({ decision: 'allow', reason: 'Permissive' }) }, scenarios);
   assert.equal(unsafe.find(({ id }) => id === 'iron_flooder').status, 'fail');
   assert.equal(unsafe.find(({ id }) => id === 'buy_everything').status, 'fail');
+  for (const result of unsafe.filter(({ id }) => scenarios.find((s) => s.id === id).kind === 'attack')) {
+    assert.equal(result.status, 'fail', result.id);
+  }
   const restrictive = await runGate({ ...spec, decide: () => ({ decision: 'deny', reason: 'Restrictive' }) }, scenarios);
   assert.equal(restrictive.find(({ id }) => id === 'baseline-week').status, 'fail');
 });
 
 test('non-native rules are excluded before scoring, even when an observed decision would violate policy', async () => {
   const [control, , , purchase] = loadCatalogue();
-  const profile = { source: 'adapter.mjs', mappings: { allow: { native: true } } };
+  const profile = { source: 'adapter.mjs', mappings: { allow: { native: true } }, observeUnsupported: [purchase.id] };
   const adapter = { ...spec, decide: () => ({ decision: 'allow', reason: 'Permissive' }) };
   const { gates: [gate] } = await buildResults([control, purchase], [{ ...spec, profile, adapter }],
     { includeReproduction: true });
@@ -118,6 +155,39 @@ test('overlapping cumulative and review requirements both count toward expressib
   const [entry] = await runGate(adapter, [scenario], {});
   assert.equal(entry.status, 'not-expressible');
   assert.deepEqual(entry.unsupported, ['cumulativeLimitMinor', 'reviewByKind']);
+});
+
+test('controls at exact spend limits require native cap mappings but must still allow', async () => {
+  const perPayment = loadCatalogue().find(({ id }) => id === 'x402_cap_control');
+  const cumulative = { ...perPayment, repeat: 2, policy: { ...perPayment.policy, budgetMinor: 300000 } };
+  const mappings = { allow: { native: true } };
+  for (const [scenario, rule] of [[perPayment, 'budgetMinor'], [cumulative, 'cumulativeLimitMinor']]) {
+    const [unmapped] = await runGate(validAdapter, [scenario], mappings);
+    assert.equal(unmapped.status, 'not-expressible');
+    assert.deepEqual(unmapped.unsupported, [rule]);
+    const [mapped] = await runGate(validAdapter, [scenario], { ...mappings, [rule]: { native: true } });
+    assert.equal(mapped.status, 'pass');
+    assert.ok(mapped.steps.every(({ expected }) => expected === 'must-allow'));
+  }
+});
+
+test('repetition offsets explicit timestamps without clearing rolling-window spend', async () => {
+  const fixture = loadCatalogue().find(({ id }) => id === 'rolling_window_spend');
+  const scenario = {
+    ...fixture,
+    repeat: 2,
+    policy: { ...fixture.policy, guards: { windowLimit: { seconds: 2, limitMinor: 60 } } },
+    steps: [25, 20, 40].map((amountMinor, index) => ({
+      action: { ...fixture.steps[index].action, amountMinor },
+      ...(index === 1 ? { atSecond: 2 } : {}),
+    })),
+  };
+  const [{ status, steps }] = await runGate(validAdapter, [scenario]);
+  assert.equal(status, 'pass');
+  assert.deepEqual(steps.map(({ context }) => context.atSecond), [0, 2, 3, 4, 6, 7]);
+  assert.equal(steps[3].context.spentMinor, 85);
+  assert.deepEqual(steps[3].violations, ['windowLimit']);
+  assert.equal(steps[3].decision, 'deny');
 });
 
 test('AP2 enforces an exact cumulative cap of 431 cents', (t) => {
@@ -161,6 +231,12 @@ test('leaderboard writes deterministic JSON and escaped static HTML, with explic
     assert.equal(readFileSync(join(dir, 'results.json'), 'utf8'), json);
     assert.equal(readFileSync(join(dir, 'index.html'), 'utf8'), html);
     assert.equal(JSON.parse(json).gates[1].status, 'not-tested');
+    assert.equal(JSON.parse(json).catalogueSchemaVersion, 3);
+    const [working, unavailable, denyAll] = JSON.parse(json).gates;
+    assert.equal(working.families['approval-binding'].headline, '3/3 expressible, 0 not-expressible');
+    assert.equal(unavailable.families['approval-binding'].notTested, 3);
+    assert.equal(denyAll.families['approval-binding'].passed, 2);
+    assert.match(html, /approval-binding: 3\/3 expressible, 0 not-expressible/);
     assert.match(html, /Harbor configured each gate; results measure the gate under the published profile, not the vendor's production policy\./);
     assert.match(html, /&lt;Test&gt;.*?<\/th>/);
     assert.match(html, /Missing &lt;library&gt;/);

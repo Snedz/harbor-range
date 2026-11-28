@@ -1,0 +1,38 @@
+# Leaderboard methodology
+
+Harbor configured each gate; results measure the gate under the published profile, not the vendor's production policy.
+
+## Profiles
+
+The [v3 scenario catalogue](../attacks/harbor-v3.json) declares the reference
+policy, synthetic proposals, and rule family. The [profiles](../src/benchmark/profiles/)
+map exercised rules to an exact upstream revision or release, with a citation
+and any input restrictions. The bridge translates fixture inputs and invokes
+native decision code. Harbor can supply trusted inputs such as prior spend
+or a fixture clock; it does not score a Harbor callback that implements the
+rule as if the vendor had implemented it. The judge evaluates the result
+independently. No payment or tool side effect is performed.
+
+## Scores
+
+- **Pass / fail:** all exercised rules are expressible; native decisions satisfy
+  or violate the reference invariants. A must-allow control tests for unnecessary denial.
+- **Not-expressible:** at least one exercised rule has no faithful native
+  mapping for this profile and these inputs. This case is outside the score
+  denominator, even if another rule would block the proposal.
+- **Not-tested:** the pinned gate was not run, for example because it needs
+  credentials or no reusable implementation was available.
+
+Both the headline and the family scores use the same expressible-only
+denominator. Repeat fixtures execute sequentially; a duplicate-payment case
+does not establish concurrent-worker safety.
+
+## Submit a profile correction
+
+Open a PR against Harbor Range with the profile and any necessary adapter
+changes. Cite the pinned native entry point, explain the fixture-to-gate
+mapping and its limits, and include the version and license. Add a deterministic
+regression test for changed behavior and regenerate both leaderboard artifacts.
+Run `npm test`, `npm run verify`, and the documented leaderboard setup, then
+include a focused reproduction such as
+`npm run leaderboard -- --gate google-ap2 --case iron_flooder` in the PR.

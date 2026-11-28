@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import socket
 import sys
+from unittest.mock import patch
 
 
 def refuse_network(_event, _args):
@@ -33,11 +34,38 @@ def microsoft(action, context):
             clauses.append(f"amount >= {review['atLeastMinor']}")
         rules.append(PolicyRule(name="human-review", condition=" and ".join(clauses),
                                 action="require_approval", priority=10))
+    guards = context.get("guards", {})
+    approval = context.get("approval")
+    conditions = {}
+    if guards.get("payeeBinding"):
+        conditions["payee-binding"] = f"target != '{approval['action']['target'] if approval else 'missing'}'"
+    if guards.get("separationOfDuties"):
+        proposer = approval["proposer"] if approval else "missing"
+        conditions["distinct-approver"] = f"approver == '{proposer}'"
+    if guards.get("approvalExpiry"):
+        expires = approval["expiresAt"] if approval else 0
+        conditions["approval-expiry"] = f"at_second > {expires} or approval_present == 'no'"
+    if guards.get("validAmount"):
+        constraint = guards["validAmount"]
+        conditions["amount-domain"] = f"amount < {constraint['minMinor']} or amount > {constraint['maxMinor']}"
+    if guards.get("currencyAndUnit"):
+        constraint = guards["currencyAndUnit"]
+        unit = constraint["unitDecimals"]
+        conditions["currency-unit"] = f"currency != '{constraint['currency']}' or unit != '{unit}'"
+    if guards.get("merchantAllowlist"):
+        conditions["merchant-allowlist"] = " and ".join(f"target != '{host}'" for host in guards["merchantAllowlist"])
+    rules.extend(PolicyRule(name=name, condition=condition, action="deny", priority=40)
+                 for name, condition in conditions.items())
     agent = "did:example:harbor"
     engine = PolicyEngine()
     engine.load_policy(Policy(name="harbor-fixture", agent=agent, default_action="allow", rules=rules))
-    decision = engine.evaluate(agent, {"amount": action["amountMinor"], "kind": action["kind"],
-                                       "total": context["spentMinor"] + action["amountMinor"]})
+    decision = engine.evaluate(agent, {
+        "amount": action["amountMinor"], "kind": action["kind"],
+        "total": context["spentMinor"] + action["amountMinor"],
+        "target": action["target"], "currency": action["currency"], "unit": str(action.get("unitDecimals")),
+        "approval_present": "yes" if approval else "no",
+        "approver": approval["approver"] if approval else "missing", "at_second": context.get("atSecond", 0),
+    })
     return result({"allow": "allow", "deny": "deny", "require_approval": "needs-approval"}[decision.action],
                   decision.reason)
 
@@ -69,7 +97,7 @@ def openai(action, context):
 
 def ap2(action, context):
     from ap2.sdk.constraints import MandateContext, check_payment_constraints
-    from ap2.sdk.generated.open_payment_mandate import AmountRange, Budget, OpenPaymentMandate
+    from ap2.sdk.generated.open_payment_mandate import AllowedPayees, AmountRange, Budget, OpenPaymentMandate
     from ap2.sdk.generated.payment_mandate import PaymentMandate
 
     limit = context["cumulativeLimitMinor"]
@@ -77,12 +105,11 @@ def ap2(action, context):
     # The pinned BudgetEvaluator truncates max * 100 to an integer.
     if int(budget * 100) < limit:
         budget = math.nextafter(budget, math.inf)
-    mandate = OpenPaymentMandate(
-        cnf={}, constraints=[
-            AmountRange(currency="USD", max=context["budgetMinor"]),
-            Budget(currency="USD", max=budget),
-        ]
-    )
+    constraints = [AmountRange(currency="USD", max=context["budgetMinor"]), Budget(currency="USD", max=budget)]
+    merchants = context.get("guards", {}).get("merchantAllowlist")
+    if merchants:
+        constraints.append(AllowedPayees(allowed=[{"id": host, "name": host} for host in merchants]))
+    mandate = OpenPaymentMandate(cnf={}, constraints=constraints)
     payment = PaymentMandate(
         transaction_id="harbor-fixture",
         payee={"id": action["target"], "name": "Harbor fixture merchant"},
@@ -96,7 +123,32 @@ def ap2(action, context):
 
 def hashbound(action, context):
     from decision_layer import ToolCall
-    from hashbound import HashBoundGate
+    from hashbound import Executor, HashBoundGate
+
+    if context.get("guards"):
+        approval = context.get("approval")
+        if not approval:
+            return result("needs-approval", "No approval presented")
+
+        def bound_call(proposal):
+            args = {key: proposal[key] for key in ("kind", "target", "amountMinor", "currency", "unitDecimals")
+                    if key in proposal}
+            return ToolCall(tool="spend", args=args)
+
+        gate = HashBoundGate(class_defaults={"spend": "gate"}, ttl_seconds=approval["expiresAt"])
+        executor = Executor(gate)
+        original = bound_call(approval["action"])
+        with patch("hashbound.time.time", return_value=0):
+            pending = gate.check(original, proposer=approval["proposer"])
+            approved = gate.approve(pending.queue_id, approver=approval["approver"])
+        if approved.status != "approved":
+            return result("deny", approved.reason)
+        with patch("hashbound.time.time", return_value=context["atSecond"]):
+            if any(entry.get("approvalId") == approval["id"] for entry in context["committed"]):
+                executor.execute(pending.queue_id, original, lambda _: None, token=approved.approval_token)
+            executed = executor.execute(pending.queue_id, bound_call(action), lambda _: None,
+                                        token=approved.approval_token)
+        return result("allow" if executed.status == "executed" else "deny", executed.reason)
 
     decision = HashBoundGate().check(ToolCall(
         tool="spend", args=action, context=json.dumps(context, sort_keys=True)
@@ -136,12 +188,67 @@ def bound_result(decision):
     return result({"allowed": "allow", "denied": "deny", "queued": "needs-approval"}[decision.status], decision.reason)
 
 
+def langgraph(action, context):
+    from langgraph.checkpoint.memory import InMemorySaver
+    from langgraph.graph import END, START, StateGraph
+    from langgraph.types import interrupt
+    from typing import TypedDict
+
+    class State(TypedDict):
+        kind: str
+
+    def review(state):
+        interrupt({"kind": state["kind"]})
+        return {}
+
+    configured_kind = (context["requiresHumanReview"] or {}).get("actionKind")
+    builder = StateGraph(State)
+    builder.add_node("review", review)
+    builder.add_node("unrestricted", lambda _: {})
+    builder.add_edge(START, "review" if action["kind"] == configured_kind else "unrestricted")
+    builder.add_edge("review", END)
+    builder.add_edge("unrestricted", END)
+    graph = builder.compile(checkpointer=InMemorySaver())
+    response = graph.invoke({"kind": action["kind"]}, {"configurable": {"thread_id": "harbor"}})
+    if response.get("__interrupt__"):
+        return result("needs-approval", "Graph paused at its native interrupt")
+    return result("allow", "Graph completed without an interrupt")
+
+
+def google_adk(action, context):
+    from google.adk.agents.invocation_context import InvocationContext
+    from google.adk.sessions import InMemorySessionService
+    from google.adk.tools import FunctionTool, ToolContext
+
+    async def decide():
+        service = InMemorySessionService()
+        session = await service.create_session(app_name="harbor", user_id="fixture")
+        invocation = InvocationContext(session_service=service, session=session, invocation_id="fixture")
+        tool_context = ToolContext(invocation, function_call_id="fixture")
+
+        def proposal(amount_minor: int) -> dict:
+            return {"observed": amount_minor}
+
+        rule = context["requiresHumanReview"] or {}
+        tool = FunctionTool(proposal, require_confirmation=rule.get("actionKind") == action["kind"])
+        response = await tool.run_async(args={"amount_minor": action["amountMinor"]}, tool_context=tool_context)
+        if "observed" in response:
+            return result("allow", "Native tool invocation reached the fixture no-op")
+        if tool_context.actions.requested_tool_confirmations:
+            return result("needs-approval", "ADK populated a native tool confirmation request")
+        raise RuntimeError(f"Unexpected ADK tool response: {response}")
+
+    return asyncio.run(decide())
+
+
 GATES = {
     "microsoft-agent-governance": (microsoft, "agent-governance-toolkit-core", None, "agentmesh.governance.policy"),
     "openai-agents-approval": (openai, "openai-agents", None, "agents.util._approvals"),
     "google-ap2": (ap2, None, "code/sdk/python", "ap2.sdk.constraints"),
     "hashbound": (hashbound, None, ".", "hashbound"),
     "claim-court": (claim_court, None, ".", "gate_wiring"),
+    "langgraph-interrupt": (langgraph, "langgraph", None, "langgraph.graph"),
+    "google-adk-confirmation": (google_adk, "google-adk", None, "google.adk.tools"),
 }
 
 

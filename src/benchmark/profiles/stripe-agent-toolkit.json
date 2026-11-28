@@ -1,0 +1,8 @@
+{
+  "mappings": {},
+  "reason": "The published toolkit requires an API key and a Stripe MCP session. No local approval or spend limit evaluator was identified.",
+  "citations": [
+    "https://pypi.org/project/stripe-agent-toolkit/0.7.1/",
+    "https://github.com/stripe/ai/tree/ai-packages-final/tools/python"
+  ]
+}

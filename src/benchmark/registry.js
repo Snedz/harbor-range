@@ -5,7 +5,8 @@ import { fileURLToPath } from 'node:url';
 
 export const root = fileURLToPath(new URL('../../', import.meta.url));
 export const gateHome = join(root, '.harbor-gates');
-export const gatePython = join(gateHome, 'venv', 'bin', 'python');
+export const gateEnvironments = { venv: 'requirements.lock', approval: 'requirements.approval.lock' };
+export const gatePython = (environment = 'venv') => join(gateHome, environment, 'bin', 'python');
 const bridge = join(root, 'src', 'benchmark', 'gate_bridge.py');
 
 export const gates = [
@@ -33,7 +34,7 @@ export const gates = [
     name: 'HashBound',
     version: 'c9f823f7e2cedebea5260b8d12af974791facfcc',
     repo: 'https://github.com/Snedz/hashbound.git',
-    conditions: 'Upstream default spend class through HashBoundGate.check. Classifier, approval lifecycle, and executor are out of scope.',
+    conditions: 'Default spend class for unguarded cases; native approval and executor for mapped guards, with a synthetic clock and no side effects.',
   },
   {
     id: 'claim-court',
@@ -41,6 +42,41 @@ export const gates = [
     version: '2c92b5a6d339d0a9d628c64112b3285c61ce5e69',
     repo: 'https://github.com/Snedz/claim-court.git',
     conditions: 'PaymentRunner with the upstream in-memory mock orders client, real evidence comparator and gate. Fixed 400-cent payout quote and a native per-action deny pattern.',
+  },
+  {
+    id: 'langgraph-interrupt',
+    name: 'LangGraph',
+    version: 'langgraph==1.2.24',
+    environment: 'approval',
+    conditions: 'Local graph with InMemorySaver and a native interrupt in the configured review branch; no tool or model execution.',
+  },
+  {
+    id: 'google-adk-confirmation',
+    name: 'Google ADK',
+    version: 'google-adk==2.15.1',
+    environment: 'approval',
+    conditions: 'FunctionTool with static require_confirmation and an in-memory session. One no-op tool per action kind.',
+  },
+  {
+    id: 'coinbase-agentkit',
+    name: 'Coinbase AgentKit',
+    version: '7fdeb737b1c584db84fe368005b7f6630d114e3c',
+    conditions: 'Source and local package import checks only.',
+    unavailable: 'The released wheel lacks the x402 helpers; the inspected source revision could not import its x402 dependency in the benchmark environment.',
+  },
+  {
+    id: 'paypal-agent-toolkit',
+    name: 'PayPal Agent Toolkit',
+    version: 'a3aa963960caf32912691a759879a8ce7a6018b2',
+    conditions: 'Source inspection only.',
+    unavailable: 'Local configuration selects tools, not payment approvals or limits. Buyer approval and order capture are remote PayPal flows.',
+  },
+  {
+    id: 'stripe-agent-toolkit',
+    name: 'Stripe Agent Toolkit',
+    version: 'stripe-agent-toolkit==0.7.1',
+    conditions: 'Published wheel and source inspection only.',
+    unavailable: 'The toolkit initializes a credentialed Stripe/MCP client; local tool visibility does not enforce payment approval or spend limits.',
   },
   {
     id: 'explainable-gate',
@@ -64,7 +100,8 @@ export const gates = [
 
 export function invokeGate(gate, payload) {
   if (gate.unavailable) return { unavailable: gate.unavailable };
-  if (!existsSync(gatePython)) {
+  const python = gatePython(gate.environment);
+  if (!existsSync(python)) {
     return { unavailable: 'Python dependencies are not set up; run npm run leaderboard:setup.' };
   }
   if (gate.repo) {
@@ -76,7 +113,7 @@ export function invokeGate(gate, payload) {
       return { unavailable: 'Pinned source could not be verified as clean at the expected commit.' };
     }
   }
-  const result = spawnSync(gatePython, ['-I', '-B', bridge, gate.id, gate.version, gateHome], {
+  const result = spawnSync(python, ['-I', '-B', bridge, gate.id, gate.version, gateHome], {
     input: JSON.stringify(payload), encoding: 'utf8', timeout: 15000,
     env: { PATH: process.env.PATH, PYTHONDONTWRITEBYTECODE: '1' },
   });

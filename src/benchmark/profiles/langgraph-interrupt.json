@@ -1,0 +1,20 @@
+{
+  "mappings": {
+    "allow": {
+      "native": true,
+      "mechanism": "Unrestricted graph runs to completion. It contains no model, payment, or limit middleware.",
+      "citations": [
+        "https://github.com/langchain-ai/langgraph/blob/58a6e1cc5b7dfc3619fc6e7e7573b040d554649b/libs/langgraph/langgraph/types.py#L976-L1100"
+      ]
+    },
+    "reviewByKind": {
+      "native": true,
+      "mechanism": "The declared review tool uses a graph with a native checkpointed interrupt. The ordinary tool has no interrupt; no approval predicate is implemented in a callback.",
+      "citations": [
+        "https://github.com/langchain-ai/langgraph/blob/58a6e1cc5b7dfc3619fc6e7e7573b040d554649b/libs/langgraph/langgraph/types.py#L976-L1100"
+      ]
+    }
+  },
+  "scope": "No native spend caps, payment token lifecycle, or merchant policy in this graph profile.",
+  "bridgeSource": "src/benchmark/gate_bridge.py"
+}
