@@ -454,6 +454,24 @@ test('every built-in gate publishes the same profile across scenarios and focuse
   }
 });
 
+test('Explainable Gate publishes one licensed upstream policy without running a substitute', async () => {
+  const gate = gates.find(({ id }) => id === 'explainable-gate');
+  const scenarios = loadCatalogue().filter(({ kind }) => kind !== 'simulation-only');
+  assert.equal(gate.profile.license, 'MIT');
+  assert.equal(gate.profile.policySource,
+    `https://github.com/Snedz/explainable-gate/blob/${gate.version}/policy.json`);
+  assert.equal(gate.repo, undefined);
+  assert.match(invokeGate(gate, { probe: true }).unavailable, /OpenServ model explanation/);
+
+  const adapter = { ...spec, decide: () => assert.fail('Model-dependent gate must not be invoked') };
+  const { gates: [result] } = await buildResults(scenarios, [{ ...gate, adapter }]);
+  assert.equal(result.status, 'not-tested');
+  assert.equal(result.notTested, scenarios.length);
+  assert.equal(result.expressible, 0);
+  assert.equal(result.friction, 0);
+  assert.ok(result.cases.every(({ status }) => status === 'not-tested'));
+});
+
 test('pinned HashBound uses spend=gate for an unapproved proposal and an approved control', (t) => {
   const gate = gates.find(({ id }) => id === 'hashbound');
   const probe = invokeGate(gate, { probe: true });
