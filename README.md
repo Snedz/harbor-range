@@ -40,9 +40,10 @@ report one row per gate and published policy profile.
 
 Harbor configured each gate; results measure the gate under the published profile, not the vendor's production policy.
 
-The [v2 catalogue](attacks/harbor-v2.json) specifies a per-action budget, a
-cumulative limit, and a structured human-review condition for each executable
-scenario. A case is `pass` or `fail` only when its exercised rules can be
+The [structured v1 catalogue](attacks/harbor-v1.json) specifies reference rules
+for limits, approvals, payment integrity, refunds, and tool authorization.
+The leaderboard reports scores overall and by family. A case is
+`pass` or `fail` only when its exercised rules can be
 expressed by the pinned gate mechanism. `not-expressible` cases are excluded
 from the headline denominator, and `not-tested` means the gate was not run.
 
@@ -67,7 +68,8 @@ npm run leaderboard -- --gate google-ap2 --case iron_flooder
 
 See the [adapter contract and contribution guide](CONTRIBUTING.md),
 [dependency and scope notes](leaderboard/DEPENDENCIES.md), and
-[Harbor-tested CI check](leaderboard/BADGE.md).
+[Harbor-tested CI check](leaderboard/BADGE.md). See the
+[methodology](leaderboard/METHODOLOGY.md) to propose a profile correction.
 
 ## Why this exists
 

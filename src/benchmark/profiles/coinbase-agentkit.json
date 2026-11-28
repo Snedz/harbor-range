@@ -1,0 +1,8 @@
+{
+  "mappings": {},
+  "reason": "The released wheel did not include these helpers. The cited source revision had an unresolved x402 import in local setup; no substitute policy was run.",
+  "citations": [
+    "https://pypi.org/project/coinbase-agentkit/0.7.4/",
+    "https://github.com/coinbase/agentkit/blob/7fdeb737b1c584db84fe368005b7f6630d114e3c/python/coinbase-agentkit/coinbase_agentkit/action_providers/x402/utils.py#L699-L788"
+  ]
+}

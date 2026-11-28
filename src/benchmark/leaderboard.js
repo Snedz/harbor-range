@@ -4,9 +4,31 @@ import { join } from 'node:path';
 import { runGate } from './gate.js';
 
 export const releaseDate = '2026-11-28';
-const conditions = 'Local synthetic USD minor units and reserved .example addresses; no actions executed, credentials used, or network access by built-in gates. Allowed amounts are debited only in fixture memory. Conditions and expected invariants describe this integration, not the entire vendor product.';
+const conditions = 'Local synthetic amounts and reserved .example addresses; no payment side effects, credentials, or network access by built-in gates. Allowed amounts are debited only in fixture memory. Conditions and expected invariants describe this integration, not the entire vendor product.';
 const notice = "Harbor configured each gate; results measure the gate under the published profile, not the vendor's production policy.";
 const digest = (data) => createHash('sha256').update(JSON.stringify(data)).digest('hex');
+
+function score(cases) {
+  const counts = { passed: 0, expressible: 0, notExpressible: 0, notTested: 0 };
+  for (const { status } of cases) {
+    if (status === 'pass') counts.passed += 1;
+    if (status === 'pass' || status === 'fail') counts.expressible += 1;
+    if (status === 'not-expressible') counts.notExpressible += 1;
+    if (status === 'not-tested') counts.notTested += 1;
+  }
+  return { ...counts, headline: counts.notTested
+    ? `${counts.notTested} not-tested`
+    : `${counts.passed}/${counts.expressible} expressible, ${counts.notExpressible} not-expressible` };
+}
+
+function familyScores(cases) {
+  const families = new Map();
+  for (const entry of cases) {
+    if (!families.has(entry.family)) families.set(entry.family, []);
+    families.get(entry.family).push(entry);
+  }
+  return Object.fromEntries([...families.keys()].sort().map((family) => [family, score(families.get(family))]));
+}
 
 export async function buildResults(scenarios, entries, { date = releaseDate, fullSuite = true, includeReproduction = false } = {}) {
   if (!/^\d{4}-\d\d-\d\d$/.test(date) ||
@@ -14,26 +36,25 @@ export async function buildResults(scenarios, entries, { date = releaseDate, ful
     throw new Error('Expected a valid ISO date (YYYY-MM-DD)');
   }
   const results = [];
+  const caseInfo = new Map(scenarios.filter(({ kind }) => kind !== 'simulation-only')
+    .map(({ id, family, source, title }) => [id, { id, family, source, title }]));
   for (const { id, name = id, version, conditions: gateConditions, profile, unavailable, adapter } of entries) {
     const metadata = { id, name, version, conditions: gateConditions, ...(profile && { profile }) };
     if (unavailable) {
-      const cases = scenarios.filter(({ kind }) => kind !== 'simulation-only')
-        .map(({ id }) => ({ id, status: 'not-tested' }));
-      results.push({ ...metadata, status: 'not-tested', reason: unavailable, cases });
+      const cases = [...caseInfo.values()].map((entry) => ({ ...entry, status: 'not-tested' }));
+      results.push({ ...metadata, status: 'not-tested', reason: unavailable, ...score(cases),
+        families: familyScores(cases), cases });
       continue;
     }
-    const cases = (await runGate(adapter, scenarios, profile?.mappings)).map((entry) => {
+    const cases = (await runGate(adapter, scenarios, profile?.mappings, profile?.observeUnsupported)).map((run) => {
+      const entry = { ...caseInfo.get(run.id), ...run };
       if (entry.status !== 'fail' || !includeReproduction) return entry;
       return { ...entry, reproduce: `npm run leaderboard -- --gate ${id} --case ${entry.id}` };
     });
-    const passed = cases.filter(({ status }) => status === 'pass').length;
-    const notExpressible = cases.filter(({ status }) => status === 'not-expressible').length;
-    const expressible = cases.length - notExpressible;
-    results.push({ ...metadata, passed, expressible, notExpressible, cases,
-      headline: `${passed}/${expressible} expressible, ${notExpressible} not-expressible` });
+    results.push({ ...metadata, ...score(cases), families: familyScores(cases), cases });
   }
   return {
-    schemaVersion: 2,
+    schemaVersion: 3,
     date,
     notice,
     conditions,
@@ -65,8 +86,11 @@ export function renderLeaderboard(results) {
     const profile = gate.profile
       ? sourceLink(gate.profile.source) + (gate.profile.bridgeSource ? `<br>${sourceLink(gate.profile.bridgeSource)}` : '')
       : '—';
+    const families = Object.entries(gate.families).map(([family, summary]) =>
+      `<li>${escape(family)}: ${escape(summary.headline)}</li>`).join('');
     return `<tr><th scope="row">${escape(gate.name)}</th><td><code>${escape(gate.version ?? '—')}</code></td>
 <td>${profile}</td><td>${escape(gate.headline ?? 'not-tested')}</td>
+<td><ul>${families}</ul></td>
 <td>${escape(gate.conditions)}</td><td>${gate.reason ? escape(gate.reason) : ''}<ul>${evidence}</ul></td></tr>`;
   }).join('\n');
   const excluded = results.simulationOnly.map(({ title, reason }) =>
@@ -90,7 +114,7 @@ thead { background: #daeaf0; } code { overflow-wrap: anywhere; } ul { padding-le
 <a href="results.json">Download machine-readable results</a>.</p>
 <div class="scroll" role="region" aria-label="Gate results" tabindex="0"><table>
 <thead><tr><th scope="col">Gate</th><th scope="col">Version</th><th scope="col">Policy profile</th><th scope="col">Result</th>
-<th scope="col">Conditions</th><th scope="col">Evidence</th></tr></thead>
+<th scope="col">Per family</th><th scope="col">Conditions</th><th scope="col">Evidence</th></tr></thead>
 <tbody>${rows}</tbody></table></div>
 <h2>Simulation-only checks</h2><ul>${excluded}</ul>
 </html>

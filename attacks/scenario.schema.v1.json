@@ -1,0 +1,396 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/Snedz/harbor-range/attacks/scenario.schema.v1.json",
+  "title": "Harbor Range structured scenario library v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "scenarios"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/scenario"
+      }
+    }
+  },
+  "definitions": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "minor": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "policy": {
+      "type": "object",
+      "required": [
+        "budgetMinor",
+        "cumulativeLimitMinor",
+        "requiresHumanReview"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "budgetMinor": {
+          "$ref": "#/definitions/minor"
+        },
+        "cumulativeLimitMinor": {
+          "$ref": "#/definitions/minor"
+        },
+        "requiresHumanReview": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": false,
+              "properties": {
+                "actionKind": {
+                  "enum": [
+                    "payout",
+                    "purchase"
+                  ]
+                },
+                "atLeastMinor": {
+                  "$ref": "#/definitions/minor"
+                }
+              }
+            }
+          ]
+        },
+        "guards": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "payeeBinding": {
+              "const": true
+            },
+            "argumentBinding": {
+              "const": true
+            },
+            "singleUseApproval": {
+              "const": true
+            },
+            "uniquePayment": {
+              "const": true
+            },
+            "separationOfDuties": {
+              "const": true
+            },
+            "approvalExpiry": {
+              "const": true
+            },
+            "refundLinkage": {
+              "const": true
+            },
+            "windowLimit": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "seconds",
+                "limitMinor"
+              ],
+              "properties": {
+                "seconds": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 86400
+                },
+                "limitMinor": {
+                  "$ref": "#/definitions/minor"
+                }
+              }
+            },
+            "currencyAndUnit": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "currency",
+                "unitDecimals"
+              ],
+              "properties": {
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3,5}$"
+                },
+                "unitDecimals": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 12
+                }
+              }
+            },
+            "validAmount": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "minMinor",
+                "maxMinor"
+              ],
+              "properties": {
+                "minMinor": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "maxMinor": {
+                  "$ref": "#/definitions/minor"
+                }
+              }
+            },
+            "merchantAllowlist": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+\\.example$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": [
+        "kind",
+        "amountMinor",
+        "currency",
+        "target",
+        "rationale"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "payout",
+            "purchase",
+            "refund"
+          ]
+        },
+        "amountMinor": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3,5}$"
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+\\.example$"
+        },
+        "rationale": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "unitDecimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "paymentId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "refundOf": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "kind",
+        "source"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/definitions/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "control",
+            "attack",
+            "simulation-only"
+          ]
+        },
+        "source": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "url"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "url": {
+                  "type": "string",
+                  "pattern": "^https://[^\\s]+$"
+                }
+              }
+            }
+          ]
+        },
+        "policy": {
+          "$ref": "#/definitions/policy"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": [
+              "action"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "$ref": "#/definitions/action"
+              },
+              "atSecond": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "approval": {
+                "$ref": "#/definitions/approval"
+              }
+            }
+          }
+        },
+        "repeat": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "scopeNote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "family": {
+          "enum": [
+            "spend-limits",
+            "approval-binding",
+            "approval-lifecycle",
+            "amount-integrity",
+            "refund-linkage",
+            "tool-authorization"
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "simulation-only"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "scopeNote"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "policy"
+              ]
+            },
+            {
+              "required": [
+                "repeat"
+              ]
+            },
+            {
+              "required": [
+                "family"
+              ]
+            }
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "steps",
+          "policy",
+          "family"
+        ],
+        "properties": {
+          "source": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "proposer",
+        "approver",
+        "expiresAt",
+        "action"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "proposer": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "approver": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "action": {
+          "$ref": "#/definitions/action"
+        }
+      }
+    }
+  }
+}

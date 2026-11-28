@@ -8,6 +8,11 @@
         "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L114-L153",
         "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L217-L231",
         "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L252-L273"
+      ],
+      "whenAny": [
+        {
+          "currency": "USD"
+        }
       ]
     },
     "budgetMinor": {
@@ -44,6 +49,44 @@
         "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L114-L153",
         "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L217-L236",
         "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L252-L298"
+      ]
+    },
+    "payeeBinding": {
+      "native": true,
+      "mechanism": "Native executor verifies a hash including the approved payee.",
+      "citations": [
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L348-L405",
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L465-L529"
+      ]
+    },
+    "argumentBinding": {
+      "native": true,
+      "mechanism": "Native executor verifies the approved payment fields at execution.",
+      "citations": [
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L348-L405",
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L465-L529"
+      ]
+    },
+    "separationOfDuties": {
+      "native": true,
+      "mechanism": "Native approve blocks the same synthetic proposer and approver.",
+      "citations": [
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L407-L435"
+      ]
+    },
+    "singleUseApproval": {
+      "native": true,
+      "mechanism": "Native Executor consumes an in-memory approval token. Earlier accepted fixture calls are replayed into that executor; no concurrent-worker assurance is claimed.",
+      "citations": [
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L468-L531"
+      ]
+    },
+    "approvalExpiry": {
+      "native": true,
+      "mechanism": "Native approval TTL evaluated using the fixture clock.",
+      "citations": [
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L311-L342",
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L430-L445"
       ]
     }
   }

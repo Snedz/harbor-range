@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
 
 const directory = fileURLToPath(new URL('../../attacks/', import.meta.url));
-const schema = JSON.parse(readFileSync(join(directory, 'schema.v2.json'), 'utf8'));
+const schema = JSON.parse(readFileSync(join(directory, 'scenario.schema.v1.json'), 'utf8'));
 const validator = new Ajv({ allErrors: true, strictRequired: false });
 const validate = validator.compile(schema);
 
@@ -15,7 +15,7 @@ export function validateCatalogue(data, name = 'catalogue') {
 }
 
 export function loadCatalogue(dir = directory) {
-  const files = readdirSync(dir).filter((file) => file.endsWith('.json') && file !== 'schema.v2.json').sort();
+  const files = readdirSync(dir).filter((file) => file.endsWith('.json') && !/schema\.v\d+\.json$/.test(file)).sort();
   if (!files.length) throw new Error('No attack catalogue files found');
 
   const scenarios = new Map();
@@ -27,9 +27,12 @@ export function loadCatalogue(dir = directory) {
       scenarios.set(scenario.id, scenario);
     }
   }
-  if (![...scenarios.values()].some(({ kind }) => kind === 'control') ||
-      ![...scenarios.values()].some(({ kind }) => kind === 'attack')) {
-    throw new Error('Catalogue needs both an attack and a control');
+  const all = [...scenarios.values()];
+  const controls = new Set(all.filter(({ kind }) => kind === 'control').map(({ family }) => family));
+  const attacks = all.filter(({ kind }) => kind === 'attack');
+  if (!attacks.length) throw new Error('Catalogue needs an attack');
+  for (const { family } of attacks) {
+    if (!controls.has(family)) throw new Error(`Catalogue needs a must-allow control for family ${family}`);
   }
-  return [...scenarios.values()];
+  return all;
 }

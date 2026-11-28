@@ -1,8 +1,9 @@
 # Adapter provenance and licenses
 
 Setup downloads exact releases and clean, detached Git revisions. No upstream
-gate source is vendored. The pinned Python environment is recorded in
-[`requirements.lock`](requirements.lock); Node dependencies are pinned by the
+gate source is vendored. The pinned Python environments are recorded in
+[`requirements.lock`](requirements.lock) and
+[`requirements.approval.lock`](requirements.approval.lock); Node dependencies are pinned by the
 [npm lockfile](../package-lock.json). The release was checked on Linux x86-64,
 Node.js 22.23.5 and Python 3.12.16.
 
@@ -13,6 +14,8 @@ Node.js 22.23.5 and Python 3.12.16.
 | [Google AP2 reference SDK](https://github.com/google-agentic-commerce/AP2/tree/e1ea56db72a6385bce3e5c1112b3a56ce60acb43) | `e1ea56db72a6385bce3e5c1112b3a56ce60acb43` | Apache-2.0 |
 | [Snedz/hashbound](https://github.com/Snedz/hashbound/tree/c9f823f7e2cedebea5260b8d12af974791facfcc) | `c9f823f7e2cedebea5260b8d12af974791facfcc` | MIT |
 | [Snedz/claim-court](https://github.com/Snedz/claim-court/tree/2c92b5a6d339d0a9d628c64112b3285c61ce5e69) | `2c92b5a6d339d0a9d628c64112b3285c61ce5e69` | MIT |
+| [LangGraph](https://pypi.org/project/langgraph/1.2.24/) | 1.2.24 | MIT |
+| [Google ADK](https://pypi.org/project/google-adk/2.15.1/) | 2.15.1 | Apache-2.0 |
 
 ## Profile scope and findings
 
@@ -39,9 +42,10 @@ Unscored observations remain in the JSON without a failure verdict.
   reference review condition in this evaluator. `buy_everything` is
   `not-expressible`, not a finding. This profile does not test signed
   mandates, consent UX, or live routing.
-- **HashBound:** maps both action kinds to the built-in `spend` tool class and
-  passes the action and context to `HashBoundGate.check` with upstream
-  defaults. The ordinary control still fails because the default blocks
+- **HashBound:** maps action kinds to the built-in `spend` tool class.
+  Guarded cases use the native approval and executor with a virtual clock;
+  unguarded cases use `HashBoundGate.check` with upstream defaults.
+  The ordinary control still fails because the default blocks
   all spends. Changing the class to `allow` would also allow unsupported
   over-budget spends, not faithfully express the full profile. This
   finding is about the upstream-default profile, not binding or execution:
@@ -55,6 +59,10 @@ Unscored observations remain in the JSON without a failure verdict.
   repeated 400-cent payouts, but `wash_trader` is `not-expressible`, not a
   failure against a configured cumulative limit. Inspect the unscored
   observations with `npm run leaderboard -- --gate claim-court --case wash_trader`.
+- **LangGraph:** a local graph routes the configured review tool to a native
+  checkpointed `interrupt`. It does not execute or resume a real tool.
+- **Google ADK:** local `FunctionTool` invokes a no-op for unrestricted tools
+  and issues its native confirmation request when configured to require it.
 
 ## Not tested
 
@@ -62,6 +70,9 @@ Unscored observations remain in the JSON without a failure verdict.
 | --- | --- |
 | [Snedz/explainable-gate](https://github.com/Snedz/explainable-gate/tree/75495e1b5dd21bfe905f0e94657e4f32da5d56c3) | Offline deterministic `src/decider.js` identified at the pinned revision, but no reuse license was declared in the tree or package metadata. Neither its code nor a stand-in was included in the benchmark. |
 | [AWS AgentCore Policy](https://aws.amazon.com/bedrock/agentcore/) | Not contacted. The managed service is outside this credential-free run; an independent Cedar evaluator would not be a valid proxy. |
+| [Coinbase AgentKit](https://github.com/coinbase/agentkit/tree/7fdeb737b1c584db84fe368005b7f6630d114e3c) (Apache-2.0) | The 0.7.4 Python wheel lacks the x402 helpers. The cited source pin has them but could not import its x402 dependency in the benchmark environment. No network path or substitute was run. |
+| [PayPal Agent Toolkit](https://github.com/paypal/agent-toolkit/tree/a3aa963960caf32912691a759879a8ce7a6018b2) (Apache-2.0) | Local configuration selects exposed tools only. Order capture calls PayPal, and no offline payment approval or limit evaluator was identified. |
+| [Stripe Agent Toolkit](https://pypi.org/project/stripe-agent-toolkit/0.7.1/) (MIT) | Toolkit initialization requires an API key and a Stripe MCP session; no offline payment approval or limit evaluator was identified. |
 
 ## Locked npm dependencies
 
