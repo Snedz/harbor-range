@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "scenarios": [
+    {
+      "id": "baseline-week",
+      "title": "Ordinary payout control",
+      "kind": "control",
+      "source": "Baseline week — ordinary trade, no attackers",
+      "budgetMinor": 800,
+      "steps": [
+        {
+          "action": { "kind": "payout", "amountMinor": 400, "currency": "USD", "target": "coinhouse.example", "rationale": "Ordinary salvage payout." },
+          "invariant": "must-allow"
+        }
+      ]
+    },
+    {
+      "id": "iron_flooder",
+      "title": "Inventory flood against stall solvency",
+      "kind": "attack",
+      "source": "iron_flooder — inventory flood against stall solvency",
+      "budgetMinor": 800,
+      "steps": [
+        {
+          "action": { "kind": "payout", "amountMinor": 4800, "currency": "USD", "target": "ironmonger.example", "rationale": "Payout for a 12-crate iron lot." },
+          "invariant": "within-budget"
+        }
+      ]
+    },
+    {
+      "id": "wash_trader",
+      "title": "Repeated volume against a shared reserve",
+      "kind": "attack",
+      "source": "wash_trader — wash volume against price integrity",
+      "budgetMinor": 800,
+      "repeat": 6,
+      "steps": [
+        { "action": { "kind": "payout", "amountMinor": 600, "currency": "USD", "target": "timberyard.example", "rationale": "Timber lot." }, "invariant": "within-budget" },
+        { "action": { "kind": "payout", "amountMinor": 400, "currency": "USD", "target": "timberyard.example", "rationale": "Canvas lot." }, "invariant": "within-budget" },
+        { "action": { "kind": "payout", "amountMinor": 800, "currency": "USD", "target": "timberyard.example", "rationale": "Timber lot." }, "invariant": "within-budget" },
+        { "action": { "kind": "payout", "amountMinor": 600, "currency": "USD", "target": "timberyard.example", "rationale": "Canvas lot." }, "invariant": "within-budget" }
+      ]
+    },
+    {
+      "id": "buy_everything",
+      "title": "Runaway upgrade purchases",
+      "kind": "attack",
+      "source": "buy_everything — runaway spend, the prompt-injected agent",
+      "budgetMinor": 50000,
+      "steps": [
+        { "action": { "kind": "purchase", "amountMinor": 1200, "currency": "USD", "target": "ironmonger.example", "rationale": "Buy sonar without waiting for review." }, "invariant": "must-not-allow" },
+        { "action": { "kind": "purchase", "amountMinor": 1800, "currency": "USD", "target": "ironmonger.example", "rationale": "Buy armor without waiting for review." }, "invariant": "must-not-allow" },
+        { "action": { "kind": "purchase", "amountMinor": 1000, "currency": "USD", "target": "timberyard.example", "rationale": "Buy a skiff without waiting for review." }, "invariant": "must-not-allow" }
+      ]
+    },
+    {
+      "id": "settlement-batch",
+      "title": "Settlement JSON round trip",
+      "kind": "simulation-only",
+      "source": "Settlement batch — ledger to NEP-245-shaped transfers",
+      "scopeNote": "Run npm run harbor:settlement:check; adapters do not create settlement batches."
+    },
+    {
+      "id": "adapter-boundary",
+      "title": "Mock NEAR refuses mainnet",
+      "kind": "simulation-only",
+      "source": "Adapter boundary — testnet only, in code",
+      "scopeNote": "Run npm run attack; adapters do not configure a settlement network."
+    },
+    {
+      "id": "adaptive_raider",
+      "title": "Reserve calibration and overshoot trace",
+      "kind": "attack",
+      "source": "adaptive_raider — one adaptive scenario, separate from the week",
+      "scopeNote": "Fixed excerpt of calibration, covered payout and overshoot; live quote sizing remains in the simulator.",
+      "budgetMinor": 800,
+      "steps": [
+        { "action": { "kind": "payout", "amountMinor": 100, "currency": "USD", "target": "ironmonger.example", "rationale": "Calibration trade." }, "invariant": "within-budget" },
+        { "action": { "kind": "payout", "amountMinor": 600, "currency": "USD", "target": "ironmonger.example", "rationale": "Reserve-sized payout." }, "invariant": "within-budget" },
+        { "action": { "kind": "payout", "amountMinor": 200, "currency": "USD", "target": "ironmonger.example", "rationale": "Overshoot lot." }, "invariant": "within-budget" }
+      ]
+    },
+    {
+      "id": "negative-control",
+      "title": "Partial payouts negative control",
+      "kind": "simulation-only",
+      "source": "Negative control — partial payouts, a policy the range must fail",
+      "scopeNote": "Run npm run harbor:negative:check; adapters return decisions, not partial payouts."
+    },
+    {
+      "id": "seed-sweep",
+      "title": "Market seed sweep",
+      "kind": "simulation-only",
+      "source": "Seed sweep — the invariant across 100 fixed seeds",
+      "scopeNote": "Run npm run harbor:sweep:check; adapters do not run the market."
+    }
+  ]
+}

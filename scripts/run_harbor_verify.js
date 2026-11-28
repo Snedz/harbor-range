@@ -19,7 +19,7 @@ const node = process.execPath;
 const CHECKS = [
   {
     id: 'test',
-    label: 'unit tests (41)',
+    label: 'unit tests and attack catalogue validation',
     argv: [
       '--test',
       'test/harbor.test.js',
@@ -28,6 +28,7 @@ const CHECKS = [
       'test/harbor_bridge.test.js',
       'test/harbor_battle_buffs.test.js',
       'test/harbor_solo_loop.test.js',
+      'test/harbor_benchmark.test.js',
     ],
     evidence: (out) => {
       const pass = /pass (\d+)/.exec(out)?.[1];
