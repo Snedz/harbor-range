@@ -75,7 +75,12 @@ function escape(value) {
 }
 
 export function renderLeaderboard(results) {
-  const sourceLink = (path) => `<a href="https://github.com/Snedz/harbor-range/blob/main/${escape(path)}"><code>${escape(path)}</code></a>`;
+  const sourceLink = (path) => {
+    const href = /^https?:\/\//.test(path)
+      ? path
+      : `https://github.com/Snedz/harbor-range/blob/main/${path}`;
+    return `<a href="${escape(href)}"><code>${escape(path)}</code></a>`;
+  };
   const renderRows = (gates) => gates.map((gate) => {
     const evidence = gate.cases.map((entry) => {
         const failures = (entry.steps ?? []).flatMap((step, i) => step.pass !== false ? [] : [

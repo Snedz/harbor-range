@@ -613,6 +613,33 @@ test('leaderboard keeps reference baselines out of the ranked gate table', async
   assert.equal(serialized.gates[0].category, 'reference-baseline');
 });
 
+test('leaderboard keeps absolute profile URLs unprefixed', () => {
+  const policyUrl = 'https://github.com/Snedz/explainable-gate/blob/abc123/policy.json';
+  const html = renderLeaderboard({
+    notice: 'Synthetic result',
+    date: '2026-11-28',
+    conditions: 'Synthetic conditions',
+    gates: [{
+      id: 'absolute-policy-link',
+      name: 'Absolute policy link',
+      version: '1.0.0',
+      category: 'gate',
+      conditions: 'Synthetic gate',
+      cases: [],
+      families: {},
+      friction: 0,
+      headline: '0/0 expressible, 0 not-expressible',
+      profile: {
+        source: 'src/benchmark/profiles/absolute-policy-link.json',
+        policySource: policyUrl,
+      },
+    }],
+    simulationOnly: [],
+  });
+  assert.ok(html.includes(`<a href="${policyUrl}"><code>${policyUrl}</code></a>`));
+  assert.ok(!html.includes(`href="https://github.com/Snedz/harbor-range/blob/main/${policyUrl}"`));
+});
+
 test('published GitHub Pages artifacts stay byte-identical to the canonical leaderboard', () => {
   for (const filename of ['results.json', 'index.html']) {
     assert.equal(
