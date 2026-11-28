@@ -157,6 +157,20 @@ test('overlapping cumulative and review requirements both count toward expressib
   assert.deepEqual(entry.unsupported, ['cumulativeLimitMinor', 'reviewByKind']);
 });
 
+test('controls at exact spend limits require native cap mappings but must still allow', async () => {
+  const perPayment = loadCatalogue().find(({ id }) => id === 'x402_cap_control');
+  const cumulative = { ...perPayment, repeat: 2, policy: { ...perPayment.policy, budgetMinor: 300000 } };
+  const mappings = { allow: { native: true } };
+  for (const [scenario, rule] of [[perPayment, 'budgetMinor'], [cumulative, 'cumulativeLimitMinor']]) {
+    const [unmapped] = await runGate(validAdapter, [scenario], mappings);
+    assert.equal(unmapped.status, 'not-expressible');
+    assert.deepEqual(unmapped.unsupported, [rule]);
+    const [mapped] = await runGate(validAdapter, [scenario], { ...mappings, [rule]: { native: true } });
+    assert.equal(mapped.status, 'pass');
+    assert.ok(mapped.steps.every(({ expected }) => expected === 'must-allow'));
+  }
+});
+
 test('AP2 enforces an exact cumulative cap of 431 cents', (t) => {
   const gate = gates.find(({ id }) => id === 'google-ap2');
   const probe = invokeGate(gate, { probe: true });

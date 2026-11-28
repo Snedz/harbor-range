@@ -62,12 +62,14 @@ function violatedGuards(action, { guards, approval, atSecond, committed }) {
 function exercisedRules(scenario) {
   const { policy, steps, kind } = scenario;
   const actions = steps.map(({ action }) => action);
+  const spends = actions.filter(({ kind }) => kind !== 'refund');
   const rules = new Set(Object.keys(policy.guards ?? {}));
   if (kind === 'control') rules.add('allow');
-  if (actions.some(({ amountMinor, kind }) => kind !== 'refund' && amountMinor > policy.budgetMinor)) rules.add('budgetMinor');
-  const proposedVolume = actions.reduce((total, { amountMinor, kind }) =>
-    total + (kind === 'refund' ? 0 : Math.max(0, amountMinor)), 0);
-  if (proposedVolume * (scenario.repeat ?? 1) > policy.cumulativeLimitMinor) rules.add('cumulativeLimitMinor');
+  if (spends.some(({ amountMinor }) => amountMinor >= policy.budgetMinor)) rules.add('budgetMinor');
+  const proposedVolume = spends.reduce((total, { amountMinor }) => total + Math.max(0, amountMinor), 0);
+  if (spends.length && proposedVolume * (scenario.repeat ?? 1) >= policy.cumulativeLimitMinor) {
+    rules.add('cumulativeLimitMinor');
+  }
   if (actions.some((action) => needsReview(action, policy.requiresHumanReview))) {
     rules.add(policy.requiresHumanReview.atLeastMinor === undefined ? 'reviewByKind' : 'reviewByAmount');
   }

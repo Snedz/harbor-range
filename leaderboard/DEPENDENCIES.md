@@ -25,7 +25,8 @@ evaluates synthetic inputs only: no real transfers, model calls, or
 credentialed integrations. A case is scored only for the rules the fixture
 exercises. Coverage considers each rule independently, even when another
 rule would also block a proposal. For cumulative coverage, the benchmark
-checks whether all proposed spend (including repeats) could cross the limit.
+checks whether all proposed spend (including repeats) could reach or cross the
+limit. Exact cap boundaries exercise the rule without prohibiting the payment.
 Unscored observations remain in the JSON without a failure verdict.
 
 - **Microsoft:** AgentMesh evaluates native pre-tool `PolicyRule`
