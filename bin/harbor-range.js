@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { canonicalDigest } from '../src/benchmark/canonical.js';
 import { recordsFromResults, verifyRecords } from '../src/benchmark/decision-record.js';
@@ -57,10 +58,15 @@ async function main([command, ...args]) {
   }
   if (command === 'record') {
     if (!values.gate) throw new Error(usage);
+    const outputPath = values.output ? resolve(values.output) : null;
+    if (outputPath && (outputPath === resolve(path) ||
+        (values['sign-key'] && outputPath === resolve(values['sign-key'])))) {
+      throw new Error('--output must not overwrite an input file');
+    }
     const results = JSON.parse(readFileSync(path, 'utf8'));
     const privateKey = values['sign-key'] ? readFileSync(values['sign-key']) : undefined;
     const records = recordsFromResults(results, values.gate, { privateKey });
-    if (values.output) writeFileSync(values.output, records);
+    if (outputPath) writeFileSync(outputPath, records);
     else process.stdout.write(records);
     return 0;
   }

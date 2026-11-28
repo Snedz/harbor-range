@@ -254,3 +254,33 @@ test('record and verify-records CLI round-trip and reject a one-byte amount tamp
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test('record CLI refuses to overwrite results or signing-key inputs', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'harbor-record-overwrite-'));
+  try {
+    const inputPath = join(directory, 'results.json');
+    const originalResults = JSON.stringify(results);
+    writeFileSync(inputPath, originalResults);
+    const gateId = benchmarked[0].id;
+    const inputCollision = spawnSync(process.execPath, [
+      cliPath, 'record', inputPath, '--gate', gateId, '--output', inputPath,
+    ], { cwd: directory, encoding: 'utf8' });
+    assert.equal(inputCollision.status, 2);
+    assert.equal(inputCollision.stderr.trim(), '--output must not overwrite an input file');
+    assert.equal(readFileSync(inputPath, 'utf8'), originalResults);
+
+    const { privateKey } = generateKeyPairSync('ed25519');
+    const signKeyPath = join(directory, 'signing-key.pem');
+    const originalKey = privateKey.export({ type: 'pkcs8', format: 'pem' });
+    writeFileSync(signKeyPath, originalKey);
+    const keyCollision = spawnSync(process.execPath, [
+      cliPath, 'record', inputPath, '--gate', gateId, '--sign-key', signKeyPath,
+      '--output', signKeyPath,
+    ], { cwd: directory, encoding: 'utf8' });
+    assert.equal(keyCollision.status, 2);
+    assert.equal(keyCollision.stderr.trim(), '--output must not overwrite an input file');
+    assert.equal(readFileSync(signKeyPath, 'utf8'), originalKey);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
