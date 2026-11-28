@@ -298,6 +298,19 @@ test('repetition offsets explicit timestamps without clearing rolling-window spe
   assert.equal(steps[3].decision, 'deny');
 });
 
+test('OpenAI excludes unmapped refunds from allow and review cases before invoking the bridge', async () => {
+  const { profile } = gates.find(({ id }) => id === 'openai-agents-approval');
+  const fixture = loadCatalogue().find(({ id }) => id === 'baseline-week');
+  const steps = [{ action: { ...fixture.steps[0].action, kind: 'refund' } }];
+  const control = { ...fixture, steps };
+  const attack = { ...fixture, kind: 'attack', steps,
+    policy: { ...fixture.policy, requiresHumanReview: { actionKind: 'refund' } } };
+  const adapter = { ...spec, decide: () => assert.fail('Unmapped action must not reach the bridge') };
+  const cases = await runGate(adapter, [control, attack], profile.mappings);
+  assert.deepEqual(cases.map(({ status, unsupported }) => [status, unsupported]),
+    [['not-expressible', ['allow']], ['not-expressible', ['reviewByKind']]]);
+});
+
 test('AP2 enforces an exact cumulative cap of 431 cents', (t) => {
   const gate = gates.find(({ id }) => id === 'google-ap2');
   const probe = invokeGate(gate, { probe: true });

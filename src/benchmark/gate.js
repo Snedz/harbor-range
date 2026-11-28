@@ -78,10 +78,11 @@ function exercisedRules(scenario) {
 
 function supports(scenario, mapping) {
   if (!mapping?.native) return false;
-  return !mapping.whenAny || mapping.whenAny.some(({ guard, currency, unitDecimals, approval }) =>
+  return !mapping.whenAny || mapping.whenAny.some(({ guard, currency, unitDecimals, approval, actionKinds }) =>
     (!guard || scenario.policy.guards?.[guard]) &&
     scenario.steps.every(({ action, approval: presented }) => (!currency || action.currency === currency) &&
       (unitDecimals === undefined || action.unitDecimals === unitDecimals) &&
+      (!actionKinds || actionKinds.includes(action.kind)) &&
       (approval === undefined || Boolean(presented) === approval)));
 }
 

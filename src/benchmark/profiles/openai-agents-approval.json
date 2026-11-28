@@ -3,7 +3,8 @@
   "mappings": {
     "allow": {
       "native": true,
-      "mechanism": "Native needs_approval=false on the payout function tool.",
+      "mechanism": "Native needs_approval=false on the payout or purchase function tool. This profile does not map refunds.",
+      "whenAny": [{ "actionKinds": ["payout", "purchase"] }],
       "citations": [
         "https://github.com/openai/openai-agents-python/blob/0ad2d63a9371a23333a95ea6878141a826c9cdda/src/agents/util/_approvals.py#L37-L93"
       ]
@@ -24,7 +25,8 @@
     },
     "reviewByKind": {
       "native": true,
-      "mechanism": "Harbor maps each kind to its own fixed function tool. The native boolean needs_approval is set per tool, without a callback.",
+      "mechanism": "Harbor maps payout and purchase to fixed function tools with a native needs_approval boolean, without a callback. This profile does not map refunds.",
+      "whenAny": [{ "actionKinds": ["payout", "purchase"] }],
       "citations": [
         "https://github.com/openai/openai-agents-python/blob/0ad2d63a9371a23333a95ea6878141a826c9cdda/src/agents/util/_approvals.py#L37-L93"
       ]
