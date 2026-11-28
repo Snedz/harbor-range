@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { canonicalDigest } from '../src/benchmark/canonical.js';
+import { recordsFromResults, verifyRecords } from '../src/benchmark/decision-record.js';
 import { clearOutputs, earnsBadge, runExternalAdapter } from '../src/benchmark/external-adapter.js';
 import { scaffold } from '../src/benchmark/scaffold.js';
 import { validateSubmission } from '../src/benchmark/submission.js';
@@ -10,12 +11,16 @@ const usage = `Usage:
   harbor-range init-adapter <name> [--lang js|py]
   harbor-range test <adapter> [--json]
   harbor-range badge <adapter> [--output badge.json]
-  harbor-range validate-attack <file>`;
+  harbor-range validate-attack <file>
+  harbor-range record <results.json> --gate <id> [--output records.jsonl] [--sign-key key.pem]
+  harbor-range verify-records <records.jsonl> [--public-key pub.pem]`;
 const commands = new Map([
   ['init-adapter', { lang: { type: 'string', default: 'js' } }],
   ['test', { json: { type: 'boolean' } }],
   ['badge', { output: { type: 'string' } }],
   ['validate-attack', {}],
+  ['record', { gate: { type: 'string' }, output: { type: 'string' }, 'sign-key': { type: 'string' } }],
+  ['verify-records', { 'public-key': { type: 'string' } }],
 ]);
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
@@ -48,6 +53,32 @@ async function main([command, ...args]) {
   if (command === 'validate-attack') {
     const count = await validateSubmission(path);
     console.log(`Valid submission: ${count} scenario(s)`);
+    return 0;
+  }
+  if (command === 'record') {
+    if (!values.gate) throw new Error(usage);
+    const results = JSON.parse(readFileSync(path, 'utf8'));
+    const privateKey = values['sign-key'] ? readFileSync(values['sign-key']) : undefined;
+    const records = recordsFromResults(results, values.gate, { privateKey });
+    if (values.output) writeFileSync(values.output, records);
+    else process.stdout.write(records);
+    return 0;
+  }
+  if (command === 'verify-records') {
+    const records = readFileSync(path, 'utf8');
+    const publicKey = values['public-key'] ? readFileSync(values['public-key']) : undefined;
+    const verification = verifyRecords(records, { publicKey });
+    for (const { sequence, message } of verification.warnings) {
+      console.log(`Warning ${sequence}: ${message}`);
+    }
+    if (!verification.ok) {
+      for (const { sequence, message } of verification.errors) {
+        console.error(`Record ${sequence}: ${message}`);
+      }
+      return 1;
+    }
+    const count = records.split(/\r?\n/).filter((line) => line.trim().length > 0).length;
+    console.log(`Verified ${count} record(s)`);
     return 0;
   }
   const [output, digestOutput] = values.output ? clearOutputs(path, [values.output, `${values.output}.sha256`]) : [];

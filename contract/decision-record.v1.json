@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Snedz/harbor-range/contract/decision-record.v1.json",
+  "title": "Harbor decision record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "sequence",
+    "gate",
+    "policy",
+    "scenario",
+    "action",
+    "actionHash",
+    "approval",
+    "decision",
+    "reason",
+    "at",
+    "prev",
+    "recordHash",
+    "signature"
+  ],
+  "properties": {
+    "schema": {
+      "const": "harbor.decision-record/v1"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "policy": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "digest"
+          ],
+          "properties": {
+            "source": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "digest": {
+              "$ref": "#/$defs/digest"
+            }
+          }
+        }
+      ]
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "step"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "step": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "action": {
+      "$ref": "#/$defs/action"
+    },
+    "actionHash": {
+      "$ref": "#/$defs/digest"
+    },
+    "approval": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "proposer",
+            "approver",
+            "expiresAt",
+            "actionHash"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "proposer": {
+              "type": "string",
+              "minLength": 1
+            },
+            "approver": {
+              "type": "string",
+              "minLength": 1
+            },
+            "expiresAt": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "actionHash": {
+              "$ref": "#/$defs/digest"
+            }
+          }
+        }
+      ]
+    },
+    "decision": {
+      "enum": [
+        "allow",
+        "deny",
+        "needs-approval"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "second",
+        "clock"
+      ],
+      "properties": {
+        "second": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "clock": {
+          "const": "fixture"
+        }
+      }
+    },
+    "prev": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/digest"
+        }
+      ]
+    },
+    "recordHash": {
+      "$ref": "#/$defs/digest"
+    },
+    "signature": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "alg",
+            "keyId",
+            "value"
+          ],
+          "properties": {
+            "alg": {
+              "const": "Ed25519"
+            },
+            "keyId": {
+              "$ref": "#/$defs/digest"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "amountMinor",
+        "currency",
+        "target"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "payout",
+            "purchase",
+            "refund"
+          ]
+        },
+        "amountMinor": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3,5}$"
+        },
+        "target": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+\\.example$"
+        },
+        "unitDecimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 12
+        },
+        "paymentId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "refundOf": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        }
+      }
+    }
+  }
+}
