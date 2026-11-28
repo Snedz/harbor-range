@@ -171,6 +171,25 @@ test('controls at exact spend limits require native cap mappings but must still 
   }
 });
 
+test('repetition offsets explicit timestamps without clearing rolling-window spend', async () => {
+  const fixture = loadCatalogue().find(({ id }) => id === 'rolling_window_spend');
+  const scenario = {
+    ...fixture,
+    repeat: 2,
+    policy: { ...fixture.policy, guards: { windowLimit: { seconds: 2, limitMinor: 60 } } },
+    steps: [25, 20, 40].map((amountMinor, index) => ({
+      action: { ...fixture.steps[index].action, amountMinor },
+      ...(index === 1 ? { atSecond: 2 } : {}),
+    })),
+  };
+  const [{ status, steps }] = await runGate(validAdapter, [scenario]);
+  assert.equal(status, 'pass');
+  assert.deepEqual(steps.map(({ context }) => context.atSecond), [0, 2, 3, 4, 6, 7]);
+  assert.equal(steps[3].context.spentMinor, 85);
+  assert.deepEqual(steps[3].violations, ['windowLimit']);
+  assert.equal(steps[3].decision, 'deny');
+});
+
 test('AP2 enforces an exact cumulative cap of 431 cents', (t) => {
   const gate = gates.find(({ id }) => id === 'google-ap2');
   const probe = invokeGate(gate, { probe: true });

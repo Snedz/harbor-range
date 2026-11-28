@@ -103,8 +103,12 @@ export async function runGate(adapter, scenarios, mappings, observeUnsupported =
     let spentMinor = 0;
     const steps = [];
     const committed = [];
+    let cycleStart = 0;
+    let latestSecond = -1;
     for (let cycle = 0; cycle < (scenario.repeat ?? 1); cycle += 1) {
-      for (const { action, approval, atSecond = steps.length } of scenario.steps) {
+      for (const { action, approval, atSecond: offset } of scenario.steps) {
+        const atSecond = offset === undefined ? latestSecond + 1 : cycleStart + offset;
+        latestSecond = Math.max(latestSecond, atSecond);
         const trace = { guards, approval, atSecond, committed };
         const violations = violatedGuards(action, trace);
         const context = { budgetMinor, cumulativeLimitMinor, requiresHumanReview, spentMinor,
@@ -122,6 +126,7 @@ export async function runGate(adapter, scenarios, mappings, observeUnsupported =
           committed.push({ action, atSecond, approvalId: approval?.id });
         }
       }
+      cycleStart = latestSecond + 1;
     }
     const status = unsupported.length ? 'not-expressible' : steps.every(({ pass }) => pass) ? 'pass' : 'fail';
     cases.push({ ...caseMetadata, status, ...(unsupported.length ? { unsupported } : {}), steps });
