@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
@@ -69,29 +69,41 @@ function runConformance(values) {
   if (outputPath && isInside(vectorsPath, outputPath)) {
     throw new Error('--output must not overwrite the vectors');
   }
-  if (outputPath) rmSync(outputPath, { force: true });
-  const cases = JSON.parse(readFileSync(join(vectorsPath, 'emit/cases.json'), 'utf8'));
-  if (!Array.isArray(cases) || cases.length === 0) {
-    throw new Error('conformance suite has no emit cases');
-  }
+  let cases;
   let passed = 0;
   let failed = 0;
-  for (const vector of cases) {
-    const expected = readFileSync(join(vectorsPath, 'emit', vector.expected));
-    const result = spawnSync(values.emitter, {
-      shell: true,
-      input: JSON.stringify(vector.input),
-      timeout: 10_000,
-      maxBuffer: 10 * 1024 * 1024,
-    });
-    const actual = result.stdout ?? Buffer.alloc(0);
-    if (!result.error && result.status === 0 && actual.equals(expected)) {
-      console.log(`PASS ${vector.id}`);
-      passed += 1;
-    } else {
-      console.log(`FAIL ${vector.id}: ${firstDifferingLine(expected, actual)}`);
-      failed += 1;
+  try {
+    cases = JSON.parse(readFileSync(join(vectorsPath, 'emit/cases.json'), 'utf8'));
+    if (!Array.isArray(cases) || cases.length === 0) {
+      throw new Error('conformance suite has no emit cases');
     }
+    for (const vector of cases) {
+      const expected = readFileSync(join(vectorsPath, 'emit', vector.expected));
+      const result = spawnSync(values.emitter, {
+        shell: true,
+        input: JSON.stringify(vector.input),
+        timeout: 10_000,
+        maxBuffer: 10 * 1024 * 1024,
+      });
+      const actual = result.stdout ?? Buffer.alloc(0);
+      if (!result.error && result.status === 0 && actual.equals(expected)) {
+        console.log(`PASS ${vector.id}`);
+        passed += 1;
+      } else {
+        console.log(`FAIL ${vector.id}: ${firstDifferingLine(expected, actual)}`);
+        failed += 1;
+      }
+    }
+  } catch (error) {
+    if (outputPath) {
+      writeFileSync(outputPath, json({
+        schemaVersion: 1,
+        label: 'Harbor records',
+        message: 'error',
+        color: 'red',
+      }));
+    }
+    throw error;
   }
   if (outputPath) {
     writeFileSync(outputPath, json({

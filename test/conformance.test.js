@@ -2,11 +2,13 @@ import assert from 'node:assert/strict';
 import {
   copyFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -27,6 +29,12 @@ const pythonEmitterPath = join(repoRoot, 'contract/emit/conformance_emitter.py')
 const pythonHasCryptography = spawnSync('python3', ['-c', 'import cryptography'], {
   cwd: repoRoot,
 }).status === 0;
+const errorBadge = {
+  schemaVersion: 1,
+  label: 'Harbor records',
+  message: 'error',
+  color: 'red',
+};
 
 const runCli = (...args) => spawnSync(process.execPath, [cliPath, ...args], {
   cwd: repoRoot,
@@ -195,7 +203,7 @@ test('conformance output cannot overwrite a vector file', () => {
   assert.match(result.stderr, /must not overwrite the vectors/);
 });
 
-test('conformance removes a stale badge before loading expected outputs', () => {
+test('conformance writes an error badge when an expected output is missing', () => {
   const directory = mkdtempSync(join(tmpdir(), 'harbor-stale-badge-'));
   try {
     const vectorsPath = join(directory, 'vectors');
@@ -218,13 +226,13 @@ test('conformance removes a stale badge before loading expected outputs', () => 
     );
     assert.equal(result.status, 2);
     assert.match(result.stderr, /missing\.out/);
-    assert.equal(existsSync(badgePath), false);
+    assert.deepEqual(JSON.parse(readFileSync(badgePath, 'utf8')), errorBadge);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
 });
 
-test('conformance rejects an empty emit case list without writing a badge', () => {
+test('conformance writes an error badge when the emit case list is empty', () => {
   const directory = mkdtempSync(join(tmpdir(), 'harbor-empty-suite-'));
   try {
     const vectorsPath = join(directory, 'vectors');
@@ -243,7 +251,40 @@ test('conformance rejects an empty emit case list without writing a badge', () =
     );
     assert.equal(result.status, 2);
     assert.match(result.stderr, /conformance suite has no emit cases/);
-    assert.equal(existsSync(badgePath), false);
+    assert.deepEqual(JSON.parse(readFileSync(badgePath, 'utf8')), errorBadge);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('conformance writes an error badge through a symlinked output path', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'harbor-symlink-badge-'));
+  try {
+    const vectorsPath = join(directory, 'vectors');
+    mkdirSync(join(vectorsPath, 'emit'), { recursive: true });
+    writeFileSync(join(vectorsPath, 'emit/cases.json'), `${JSON.stringify([{
+      id: 'missing-output',
+      input: { op: 'actionHash', action: {} },
+      expected: 'missing.out',
+    }])}\n`);
+    const targetPath = join(directory, 'target-badge.json');
+    const outputPath = join(directory, 'badge-link.json');
+    writeFileSync(targetPath, '{"schemaVersion":1,"label":"Harbor records","message":"conformant 12/12","color":"brightgreen"}\n');
+    symlinkSync(targetPath, outputPath);
+    const result = runCli(
+      'conformance',
+      '--emitter',
+      nodeEmitterCommand,
+      '--vectors',
+      vectorsPath,
+      '--output',
+      outputPath,
+    );
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /missing\.out/);
+    assert.equal(existsSync(outputPath), true);
+    assert.equal(lstatSync(outputPath).isSymbolicLink(), true);
+    assert.deepEqual(JSON.parse(readFileSync(targetPath, 'utf8')), errorBadge);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
