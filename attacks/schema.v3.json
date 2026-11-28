@@ -262,6 +262,24 @@
             }
           ]
         },
+        "agenticSource": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "url"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^ASI(0[1-9]|10):2026$"
+            },
+            "url": {
+              "type": "string",
+              "pattern": "^https://[^\\s]+$"
+            }
+          }
+        },
         "policy": {
           "$ref": "#/definitions/policy"
         },
@@ -344,7 +362,8 @@
         "required": [
           "steps",
           "policy",
-          "family"
+          "family",
+          "agenticSource"
         ],
         "properties": {
           "source": {

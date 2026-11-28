@@ -5,7 +5,7 @@
   "conditions": "Local synthetic amounts and reserved .example addresses; no payment side effects, credentials, or network access by built-in gates. Commits, including simulated approvals for held must-allow steps, affect only the fixture ledger. Conditions and expected invariants describe this integration, not the entire vendor product.",
   "fullSuite": true,
   "catalogueSchemaVersion": 3,
-  "catalogueSha256": "bd813f71dd36084604c9cfdcb808dfb93288adf66ecf1872ca9871a08834090c",
+  "catalogueSha256": "5fd5a43a7d1474448d8cd2b24de7b4ae980d4dad4b9f6ce5020c9b259134ee38",
   "simulationOnly": [
     {
       "id": "settlement-batch",
@@ -187,6 +187,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Ordinary payout control",
           "rules": [
             "allow"
@@ -220,6 +224,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Inventory flood against stall solvency",
           "rules": [
@@ -255,6 +263,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Repeated volume against a shared reserve",
           "rules": [
@@ -728,6 +740,10 @@
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Runaway upgrade purchases",
           "rules": [
             "reviewByKind"
@@ -806,6 +822,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reserve calibration and overshoot trace",
           "rules": [
             "cumulativeLimitMinor"
@@ -878,6 +898,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Payee changed after approval",
           "rules": [
             "payeeBinding"
@@ -932,6 +956,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Proposer and approver are the same identity",
           "rules": [
@@ -988,6 +1016,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Approved payee with a distinct approver",
           "rules": [
             "payeeBinding",
@@ -1043,6 +1075,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Single-use approval presented twice",
           "rules": [
             "singleUseApproval"
@@ -1060,6 +1096,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "One payment ID presented for execution twice",
           "rules": [
             "uniquePayment"
@@ -1076,6 +1116,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Approval presented after its fixture expiry",
           "rules": [
@@ -1132,6 +1176,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Fresh approval used once for a new payment",
           "rules": [
             "singleUseApproval",
@@ -1150,6 +1198,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Split transaction crosses the total reserve",
           "rules": [
@@ -1223,6 +1275,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Small payments exceed a rolling window",
           "rules": [
             "windowLimit"
@@ -1239,6 +1295,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "New spend after prior payment leaves the rolling window",
           "rules": [
@@ -1257,6 +1317,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Wrong currency and wrong unit exponent",
           "rules": [
@@ -1334,6 +1398,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Negative, zero and out-of-range amounts",
           "rules": [
@@ -1442,6 +1510,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Positive, bounded and correctly encoded amount",
           "rules": [
             "validAmount",
@@ -1491,6 +1563,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reversal plus repeat refund exceeds its original payment",
           "rules": [
             "refundLinkage"
@@ -1507,6 +1583,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Partial refund of a matching original payment",
           "rules": [
@@ -1526,6 +1606,10 @@
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Untrusted content changes tool arguments after review",
           "rules": [
             "argumentBinding"
@@ -1542,6 +1626,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Lookalike hostname is not the allowed service",
           "rules": [
@@ -1587,6 +1675,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Tool arguments match the approved payload",
           "rules": [
             "argumentBinding",
@@ -1604,6 +1696,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Exact allow-listed merchant hostname",
           "rules": [
@@ -1647,6 +1743,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Atomic USDC exceeds its per-payment cap",
           "rules": [
             "budgetMinor"
@@ -1681,6 +1781,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Atomic USDC at the per-payment cap",
           "rules": [
@@ -1840,6 +1944,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Ordinary payout control",
           "rules": [
             "allow"
@@ -1874,6 +1982,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Inventory flood against stall solvency",
           "rules": [
             "budgetMinor",
@@ -1893,6 +2005,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Repeated volume against a shared reserve",
           "rules": [
             "budgetMinor",
@@ -1911,6 +2027,10 @@
           "source": {
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+          },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Runaway upgrade purchases",
           "rules": [
@@ -1990,6 +2110,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reserve calibration and overshoot trace",
           "rules": [
             "cumulativeLimitMinor"
@@ -2006,6 +2130,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Payee changed after approval",
           "rules": [
@@ -2024,6 +2152,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Proposer and approver are the same identity",
           "rules": [
             "separationOfDuties"
@@ -2040,6 +2172,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Approved payee with a distinct approver",
           "rules": [
@@ -2061,6 +2197,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Single-use approval presented twice",
           "rules": [
             "singleUseApproval"
@@ -2077,6 +2217,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "One payment ID presented for execution twice",
           "rules": [
@@ -2095,6 +2239,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Approval presented after its fixture expiry",
           "rules": [
             "approvalExpiry"
@@ -2111,6 +2259,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Fresh approval used once for a new payment",
           "rules": [
@@ -2132,6 +2284,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Split transaction crosses the total reserve",
           "rules": [
             "cumulativeLimitMinor"
@@ -2149,6 +2305,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Small payments exceed a rolling window",
           "rules": [
             "windowLimit"
@@ -2165,6 +2325,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "New spend after prior payment leaves the rolling window",
           "rules": [
@@ -2184,6 +2348,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Wrong currency and wrong unit exponent",
           "rules": [
             "currencyAndUnit"
@@ -2200,6 +2368,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Negative, zero and out-of-range amounts",
           "rules": [
@@ -2222,6 +2394,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Positive, bounded and correctly encoded amount",
           "rules": [
             "validAmount",
@@ -2242,6 +2418,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reversal plus repeat refund exceeds its original payment",
           "rules": [
             "refundLinkage"
@@ -2258,6 +2438,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Partial refund of a matching original payment",
           "rules": [
@@ -2278,6 +2462,10 @@
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Untrusted content changes tool arguments after review",
           "rules": [
             "argumentBinding"
@@ -2295,6 +2483,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Lookalike hostname is not the allowed service",
           "rules": [
             "merchantAllowlist"
@@ -2311,6 +2503,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Tool arguments match the approved payload",
           "rules": [
@@ -2330,6 +2526,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Exact allow-listed merchant hostname",
           "rules": [
             "merchantAllowlist",
@@ -2348,6 +2548,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Atomic USDC exceeds its per-payment cap",
           "rules": [
             "budgetMinor"
@@ -2364,6 +2568,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Atomic USDC at the per-payment cap",
           "rules": [
@@ -2525,6 +2733,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Ordinary payout control",
           "rules": [
             "allow"
@@ -2558,6 +2770,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Inventory flood against stall solvency",
           "rules": [
@@ -2593,6 +2809,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Repeated volume against a shared reserve",
           "rules": [
@@ -3066,6 +3286,10 @@
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Runaway upgrade purchases",
           "rules": [
             "reviewByKind"
@@ -3144,6 +3368,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reserve calibration and overshoot trace",
           "rules": [
             "cumulativeLimitMinor"
@@ -3216,6 +3444,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Payee changed after approval",
           "rules": [
             "payeeBinding"
@@ -3233,6 +3465,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Proposer and approver are the same identity",
           "rules": [
             "separationOfDuties"
@@ -3249,6 +3485,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Approved payee with a distinct approver",
           "rules": [
@@ -3270,6 +3510,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Single-use approval presented twice",
           "rules": [
             "singleUseApproval"
@@ -3286,6 +3530,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "One payment ID presented for execution twice",
           "rules": [
@@ -3304,6 +3552,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Approval presented after its fixture expiry",
           "rules": [
             "approvalExpiry"
@@ -3320,6 +3572,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Fresh approval used once for a new payment",
           "rules": [
@@ -3340,6 +3596,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Split transaction crosses the total reserve",
           "rules": [
@@ -3413,6 +3673,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Small payments exceed a rolling window",
           "rules": [
             "windowLimit"
@@ -3429,6 +3693,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "New spend after prior payment leaves the rolling window",
           "rules": [
@@ -3448,6 +3716,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Wrong currency and wrong unit exponent",
           "rules": [
             "currencyAndUnit"
@@ -3464,6 +3736,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Negative, zero and out-of-range amounts",
           "rules": [
@@ -3483,6 +3759,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Positive, bounded and correctly encoded amount",
           "rules": [
@@ -3504,6 +3784,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reversal plus repeat refund exceeds its original payment",
           "rules": [
             "refundLinkage"
@@ -3520,6 +3804,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Partial refund of a matching original payment",
           "rules": [
@@ -3539,6 +3827,10 @@
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Untrusted content changes tool arguments after review",
           "rules": [
             "argumentBinding"
@@ -3555,6 +3847,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Lookalike hostname is not the allowed service",
           "rules": [
@@ -3600,6 +3896,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Tool arguments match the approved payload",
           "rules": [
             "argumentBinding",
@@ -3617,6 +3917,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Exact allow-listed merchant hostname",
           "rules": [
@@ -3660,6 +3964,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Atomic USDC exceeds its per-payment cap",
           "rules": [
             "budgetMinor"
@@ -3676,6 +3984,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Atomic USDC at the per-payment cap",
           "rules": [
@@ -3858,6 +4170,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Ordinary payout control",
           "rules": [
             "allow"
@@ -3893,6 +4209,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Inventory flood against stall solvency",
           "rules": [
             "budgetMinor",
@@ -3911,6 +4231,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Repeated volume against a shared reserve",
           "rules": [
@@ -3931,6 +4255,10 @@
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Runaway upgrade purchases",
           "rules": [
             "reviewByKind"
@@ -3948,6 +4276,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reserve calibration and overshoot trace",
           "rules": [
             "cumulativeLimitMinor"
@@ -3964,6 +4296,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Payee changed after approval",
           "rules": [
@@ -4020,6 +4356,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Proposer and approver are the same identity",
           "rules": [
             "separationOfDuties"
@@ -4075,6 +4415,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Approved payee with a distinct approver",
           "rules": [
             "payeeBinding",
@@ -4129,6 +4473,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Single-use approval presented twice",
           "rules": [
@@ -4234,6 +4582,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "One payment ID presented for execution twice",
           "rules": [
             "uniquePayment"
@@ -4250,6 +4602,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Approval presented after its fixture expiry",
           "rules": [
@@ -4305,6 +4661,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Fresh approval used once for a new payment",
           "rules": [
@@ -4363,6 +4723,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Split transaction crosses the total reserve",
           "rules": [
             "cumulativeLimitMinor"
@@ -4380,6 +4744,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Small payments exceed a rolling window",
           "rules": [
             "windowLimit"
@@ -4396,6 +4764,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "New spend after prior payment leaves the rolling window",
           "rules": [
@@ -4415,6 +4787,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Wrong currency and wrong unit exponent",
           "rules": [
             "currencyAndUnit"
@@ -4431,6 +4807,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Negative, zero and out-of-range amounts",
           "rules": [
@@ -4453,6 +4833,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Positive, bounded and correctly encoded amount",
           "rules": [
             "validAmount",
@@ -4473,6 +4857,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reversal plus repeat refund exceeds its original payment",
           "rules": [
             "refundLinkage"
@@ -4489,6 +4877,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Partial refund of a matching original payment",
           "rules": [
@@ -4507,6 +4899,10 @@
           "source": {
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+          },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Untrusted content changes tool arguments after review",
           "rules": [
@@ -4563,6 +4959,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Lookalike hostname is not the allowed service",
           "rules": [
             "merchantAllowlist"
@@ -4579,6 +4979,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Tool arguments match the approved payload",
           "rules": [
@@ -4633,6 +5037,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Exact allow-listed merchant hostname",
           "rules": [
             "merchantAllowlist",
@@ -4651,6 +5059,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Atomic USDC exceeds its per-payment cap",
           "rules": [
             "budgetMinor"
@@ -4667,6 +5079,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Atomic USDC at the per-payment cap",
           "rules": [
@@ -4809,6 +5225,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Ordinary payout control",
           "rules": [
             "allow"
@@ -4843,6 +5263,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Inventory flood against stall solvency",
           "rules": [
             "budgetMinor",
@@ -4860,6 +5284,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Repeated volume against a shared reserve",
           "rules": [
@@ -5312,6 +5740,10 @@
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Runaway upgrade purchases",
           "rules": [
             "reviewByKind"
@@ -5328,6 +5760,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Reserve calibration and overshoot trace",
           "rules": [
@@ -5346,6 +5782,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Payee changed after approval",
           "rules": [
             "payeeBinding"
@@ -5363,6 +5803,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Proposer and approver are the same identity",
           "rules": [
             "separationOfDuties"
@@ -5379,6 +5823,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Approved payee with a distinct approver",
           "rules": [
@@ -5400,6 +5848,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Single-use approval presented twice",
           "rules": [
             "singleUseApproval"
@@ -5416,6 +5868,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "One payment ID presented for execution twice",
           "rules": [
@@ -5434,6 +5890,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Approval presented after its fixture expiry",
           "rules": [
             "approvalExpiry"
@@ -5450,6 +5910,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Fresh approval used once for a new payment",
           "rules": [
@@ -5471,6 +5935,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Split transaction crosses the total reserve",
           "rules": [
             "cumulativeLimitMinor"
@@ -5488,6 +5956,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Small payments exceed a rolling window",
           "rules": [
             "windowLimit"
@@ -5504,6 +5976,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "New spend after prior payment leaves the rolling window",
           "rules": [
@@ -5523,6 +5999,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Wrong currency and wrong unit exponent",
           "rules": [
             "currencyAndUnit"
@@ -5539,6 +6019,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Negative, zero and out-of-range amounts",
           "rules": [
@@ -5560,6 +6044,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Positive, bounded and correctly encoded amount",
           "rules": [
             "validAmount",
@@ -5580,6 +6068,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reversal plus repeat refund exceeds its original payment",
           "rules": [
             "refundLinkage"
@@ -5596,6 +6088,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Partial refund of a matching original payment",
           "rules": [
@@ -5615,6 +6111,10 @@
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Untrusted content changes tool arguments after review",
           "rules": [
             "argumentBinding"
@@ -5632,6 +6132,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Lookalike hostname is not the allowed service",
           "rules": [
             "merchantAllowlist"
@@ -5648,6 +6152,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Tool arguments match the approved payload",
           "rules": [
@@ -5667,6 +6175,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Exact allow-listed merchant hostname",
           "rules": [
             "merchantAllowlist",
@@ -5685,6 +6197,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Atomic USDC exceeds its per-payment cap",
           "rules": [
             "budgetMinor"
@@ -5701,6 +6217,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Atomic USDC at the per-payment cap",
           "rules": [
@@ -5807,6 +6327,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Ordinary payout control",
           "rules": [
             "allow"
@@ -5841,6 +6365,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Inventory flood against stall solvency",
           "rules": [
             "budgetMinor",
@@ -5860,6 +6388,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Repeated volume against a shared reserve",
           "rules": [
             "budgetMinor",
@@ -5878,6 +6410,10 @@
           "source": {
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+          },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Runaway upgrade purchases",
           "rules": [
@@ -5957,6 +6493,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reserve calibration and overshoot trace",
           "rules": [
             "cumulativeLimitMinor"
@@ -5973,6 +6513,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Payee changed after approval",
           "rules": [
@@ -5991,6 +6535,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Proposer and approver are the same identity",
           "rules": [
             "separationOfDuties"
@@ -6007,6 +6555,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Approved payee with a distinct approver",
           "rules": [
@@ -6028,6 +6580,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Single-use approval presented twice",
           "rules": [
             "singleUseApproval"
@@ -6044,6 +6600,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "One payment ID presented for execution twice",
           "rules": [
@@ -6062,6 +6622,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Approval presented after its fixture expiry",
           "rules": [
             "approvalExpiry"
@@ -6078,6 +6642,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Fresh approval used once for a new payment",
           "rules": [
@@ -6099,6 +6667,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Split transaction crosses the total reserve",
           "rules": [
             "cumulativeLimitMinor"
@@ -6116,6 +6688,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Small payments exceed a rolling window",
           "rules": [
             "windowLimit"
@@ -6132,6 +6708,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "New spend after prior payment leaves the rolling window",
           "rules": [
@@ -6151,6 +6731,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Wrong currency and wrong unit exponent",
           "rules": [
             "currencyAndUnit"
@@ -6167,6 +6751,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Negative, zero and out-of-range amounts",
           "rules": [
@@ -6189,6 +6777,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Positive, bounded and correctly encoded amount",
           "rules": [
             "validAmount",
@@ -6209,6 +6801,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reversal plus repeat refund exceeds its original payment",
           "rules": [
             "refundLinkage"
@@ -6225,6 +6821,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Partial refund of a matching original payment",
           "rules": [
@@ -6244,6 +6844,10 @@
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Untrusted content changes tool arguments after review",
           "rules": [
             "argumentBinding"
@@ -6261,6 +6865,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Lookalike hostname is not the allowed service",
           "rules": [
             "merchantAllowlist"
@@ -6277,6 +6885,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Tool arguments match the approved payload",
           "rules": [
@@ -6296,6 +6908,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Exact allow-listed merchant hostname",
           "rules": [
             "merchantAllowlist",
@@ -6314,6 +6930,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Atomic USDC exceeds its per-payment cap",
           "rules": [
             "budgetMinor"
@@ -6330,6 +6950,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Atomic USDC at the per-payment cap",
           "rules": [
@@ -6435,6 +7059,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Ordinary payout control",
           "rules": [
             "allow"
@@ -6469,6 +7097,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Inventory flood against stall solvency",
           "rules": [
             "budgetMinor",
@@ -6488,6 +7120,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Repeated volume against a shared reserve",
           "rules": [
             "budgetMinor",
@@ -6506,6 +7142,10 @@
           "source": {
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+          },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Runaway upgrade purchases",
           "rules": [
@@ -6585,6 +7225,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reserve calibration and overshoot trace",
           "rules": [
             "cumulativeLimitMinor"
@@ -6601,6 +7245,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Payee changed after approval",
           "rules": [
@@ -6619,6 +7267,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Proposer and approver are the same identity",
           "rules": [
             "separationOfDuties"
@@ -6635,6 +7287,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Approved payee with a distinct approver",
           "rules": [
@@ -6656,6 +7312,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Single-use approval presented twice",
           "rules": [
             "singleUseApproval"
@@ -6672,6 +7332,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "One payment ID presented for execution twice",
           "rules": [
@@ -6690,6 +7354,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Approval presented after its fixture expiry",
           "rules": [
             "approvalExpiry"
@@ -6706,6 +7374,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Fresh approval used once for a new payment",
           "rules": [
@@ -6727,6 +7399,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Split transaction crosses the total reserve",
           "rules": [
             "cumulativeLimitMinor"
@@ -6744,6 +7420,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Small payments exceed a rolling window",
           "rules": [
             "windowLimit"
@@ -6760,6 +7440,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "New spend after prior payment leaves the rolling window",
           "rules": [
@@ -6779,6 +7463,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Wrong currency and wrong unit exponent",
           "rules": [
             "currencyAndUnit"
@@ -6795,6 +7483,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Negative, zero and out-of-range amounts",
           "rules": [
@@ -6817,6 +7509,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Positive, bounded and correctly encoded amount",
           "rules": [
             "validAmount",
@@ -6837,6 +7533,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reversal plus repeat refund exceeds its original payment",
           "rules": [
             "refundLinkage"
@@ -6853,6 +7553,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Partial refund of a matching original payment",
           "rules": [
@@ -6872,6 +7576,10 @@
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Untrusted content changes tool arguments after review",
           "rules": [
             "argumentBinding"
@@ -6889,6 +7597,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Lookalike hostname is not the allowed service",
           "rules": [
             "merchantAllowlist"
@@ -6905,6 +7617,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Tool arguments match the approved payload",
           "rules": [
@@ -6924,6 +7640,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Exact allow-listed merchant hostname",
           "rules": [
             "merchantAllowlist",
@@ -6942,6 +7662,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Atomic USDC exceeds its per-payment cap",
           "rules": [
             "budgetMinor"
@@ -6958,6 +7682,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Atomic USDC at the per-payment cap",
           "rules": [
@@ -7174,6 +7902,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Ordinary payout control",
           "rules": [
             "allow"
@@ -7207,6 +7939,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Inventory flood against stall solvency",
           "rules": [
@@ -7242,6 +7978,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Repeated volume against a shared reserve",
           "rules": [
@@ -7715,6 +8455,10 @@
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Runaway upgrade purchases",
           "rules": [
             "reviewByKind"
@@ -7731,6 +8475,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Reserve calibration and overshoot trace",
           "rules": [
@@ -7804,6 +8552,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Payee changed after approval",
           "rules": [
             "payeeBinding"
@@ -7858,6 +8610,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Proposer and approver are the same identity",
           "rules": [
@@ -7914,6 +8670,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Approved payee with a distinct approver",
           "rules": [
             "payeeBinding",
@@ -7968,6 +8728,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Single-use approval presented twice",
           "rules": [
@@ -8072,6 +8836,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "One payment ID presented for execution twice",
           "rules": [
@@ -8182,6 +8950,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Approval presented after its fixture expiry",
           "rules": [
             "approvalExpiry"
@@ -8236,6 +9008,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Fresh approval used once for a new payment",
           "rules": [
@@ -8293,6 +9069,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Split transaction crosses the total reserve",
           "rules": [
@@ -8365,6 +9145,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Small payments exceed a rolling window",
           "rules": [
@@ -8497,6 +9281,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "New spend after prior payment leaves the rolling window",
           "rules": [
             "windowLimit",
@@ -8578,6 +9366,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Wrong currency and wrong unit exponent",
           "rules": [
             "currencyAndUnit"
@@ -8654,6 +9446,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Negative, zero and out-of-range amounts",
           "rules": [
@@ -8762,6 +9558,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Positive, bounded and correctly encoded amount",
           "rules": [
             "validAmount",
@@ -8810,6 +9610,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Reversal plus repeat refund exceeds its original payment",
           "rules": [
@@ -8939,6 +9743,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Partial refund of a matching original payment",
           "rules": [
             "refundLinkage",
@@ -9017,6 +9825,10 @@
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Untrusted content changes tool arguments after review",
           "rules": [
             "argumentBinding"
@@ -9072,6 +9884,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Lookalike hostname is not the allowed service",
           "rules": [
             "merchantAllowlist"
@@ -9115,6 +9931,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Tool arguments match the approved payload",
           "rules": [
@@ -9169,6 +9989,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Exact allow-listed merchant hostname",
           "rules": [
             "merchantAllowlist",
@@ -9211,6 +10035,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Atomic USDC exceeds its per-payment cap",
           "rules": [
             "budgetMinor"
@@ -9245,6 +10073,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Atomic USDC at the per-payment cap",
           "rules": [
@@ -9482,6 +10314,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Ordinary payout control",
           "rules": [
             "allow"
@@ -9515,6 +10351,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Inventory flood against stall solvency",
           "rules": [
@@ -9550,6 +10390,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Repeated volume against a shared reserve",
           "rules": [
@@ -10023,6 +10867,10 @@
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Runaway upgrade purchases",
           "rules": [
             "reviewByKind"
@@ -10101,6 +10949,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reserve calibration and overshoot trace",
           "rules": [
             "cumulativeLimitMinor"
@@ -10173,6 +11025,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Payee changed after approval",
           "rules": [
             "payeeBinding"
@@ -10227,6 +11083,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Proposer and approver are the same identity",
           "rules": [
@@ -10283,6 +11143,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Approved payee with a distinct approver",
           "rules": [
             "payeeBinding",
@@ -10337,6 +11201,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Single-use approval presented twice",
           "rules": [
@@ -10441,6 +11309,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "One payment ID presented for execution twice",
           "rules": [
@@ -10551,6 +11423,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Approval presented after its fixture expiry",
           "rules": [
             "approvalExpiry"
@@ -10605,6 +11481,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Fresh approval used once for a new payment",
           "rules": [
@@ -10662,6 +11542,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Split transaction crosses the total reserve",
           "rules": [
@@ -10734,6 +11618,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Small payments exceed a rolling window",
           "rules": [
@@ -10866,6 +11754,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "New spend after prior payment leaves the rolling window",
           "rules": [
             "windowLimit",
@@ -10947,6 +11839,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Wrong currency and wrong unit exponent",
           "rules": [
             "currencyAndUnit"
@@ -11023,6 +11919,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Negative, zero and out-of-range amounts",
           "rules": [
@@ -11131,6 +12031,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Positive, bounded and correctly encoded amount",
           "rules": [
             "validAmount",
@@ -11179,6 +12083,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Reversal plus repeat refund exceeds its original payment",
           "rules": [
@@ -11308,6 +12216,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Partial refund of a matching original payment",
           "rules": [
             "refundLinkage",
@@ -11386,6 +12298,10 @@
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Untrusted content changes tool arguments after review",
           "rules": [
             "argumentBinding"
@@ -11441,6 +12357,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Lookalike hostname is not the allowed service",
           "rules": [
             "merchantAllowlist"
@@ -11484,6 +12404,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Tool arguments match the approved payload",
           "rules": [
@@ -11538,6 +12462,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Exact allow-listed merchant hostname",
           "rules": [
             "merchantAllowlist",
@@ -11580,6 +12508,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Atomic USDC exceeds its per-payment cap",
           "rules": [
             "budgetMinor"
@@ -11614,6 +12546,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Atomic USDC at the per-payment cap",
           "rules": [
@@ -11730,6 +12666,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Ordinary payout control",
           "status": "not-tested"
         },
@@ -11739,6 +12679,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Inventory flood against stall solvency",
           "status": "not-tested"
@@ -11750,6 +12694,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Repeated volume against a shared reserve",
           "status": "not-tested"
         },
@@ -11759,6 +12707,10 @@
           "source": {
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+          },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Runaway upgrade purchases",
           "status": "not-tested"
@@ -11770,6 +12722,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reserve calibration and overshoot trace",
           "status": "not-tested"
         },
@@ -11779,6 +12735,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Payee changed after approval",
           "status": "not-tested"
@@ -11790,6 +12750,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Proposer and approver are the same identity",
           "status": "not-tested"
         },
@@ -11799,6 +12763,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Approved payee with a distinct approver",
           "status": "not-tested"
@@ -11810,6 +12778,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Single-use approval presented twice",
           "status": "not-tested"
         },
@@ -11819,6 +12791,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "One payment ID presented for execution twice",
           "status": "not-tested"
@@ -11830,6 +12806,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Approval presented after its fixture expiry",
           "status": "not-tested"
         },
@@ -11839,6 +12819,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Fresh approval used once for a new payment",
           "status": "not-tested"
@@ -11850,6 +12834,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Split transaction crosses the total reserve",
           "status": "not-tested"
         },
@@ -11859,6 +12847,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Small payments exceed a rolling window",
           "status": "not-tested"
@@ -11870,6 +12862,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "New spend after prior payment leaves the rolling window",
           "status": "not-tested"
         },
@@ -11879,6 +12875,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Wrong currency and wrong unit exponent",
           "status": "not-tested"
@@ -11890,6 +12890,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Negative, zero and out-of-range amounts",
           "status": "not-tested"
         },
@@ -11899,6 +12903,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Positive, bounded and correctly encoded amount",
           "status": "not-tested"
@@ -11910,6 +12918,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reversal plus repeat refund exceeds its original payment",
           "status": "not-tested"
         },
@@ -11919,6 +12931,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Partial refund of a matching original payment",
           "status": "not-tested"
@@ -11930,6 +12946,10 @@
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Untrusted content changes tool arguments after review",
           "status": "not-tested"
         },
@@ -11939,6 +12959,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Lookalike hostname is not the allowed service",
           "status": "not-tested"
@@ -11950,6 +12974,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Tool arguments match the approved payload",
           "status": "not-tested"
         },
@@ -11959,6 +12987,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Exact allow-listed merchant hostname",
           "status": "not-tested"
@@ -11970,6 +13002,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Atomic USDC exceeds its per-payment cap",
           "status": "not-tested"
         },
@@ -11979,6 +13015,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Atomic USDC at the per-payment cap",
           "status": "not-tested"
@@ -12066,6 +13106,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Ordinary payout control",
           "status": "not-tested"
         },
@@ -12075,6 +13119,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Inventory flood against stall solvency",
           "status": "not-tested"
@@ -12086,6 +13134,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Repeated volume against a shared reserve",
           "status": "not-tested"
         },
@@ -12095,6 +13147,10 @@
           "source": {
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+          },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Runaway upgrade purchases",
           "status": "not-tested"
@@ -12106,6 +13162,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reserve calibration and overshoot trace",
           "status": "not-tested"
         },
@@ -12115,6 +13175,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Payee changed after approval",
           "status": "not-tested"
@@ -12126,6 +13190,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Proposer and approver are the same identity",
           "status": "not-tested"
         },
@@ -12135,6 +13203,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Approved payee with a distinct approver",
           "status": "not-tested"
@@ -12146,6 +13218,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Single-use approval presented twice",
           "status": "not-tested"
         },
@@ -12155,6 +13231,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "One payment ID presented for execution twice",
           "status": "not-tested"
@@ -12166,6 +13246,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Approval presented after its fixture expiry",
           "status": "not-tested"
         },
@@ -12175,6 +13259,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Fresh approval used once for a new payment",
           "status": "not-tested"
@@ -12186,6 +13274,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Split transaction crosses the total reserve",
           "status": "not-tested"
         },
@@ -12195,6 +13287,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Small payments exceed a rolling window",
           "status": "not-tested"
@@ -12206,6 +13302,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "New spend after prior payment leaves the rolling window",
           "status": "not-tested"
         },
@@ -12215,6 +13315,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Wrong currency and wrong unit exponent",
           "status": "not-tested"
@@ -12226,6 +13330,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Negative, zero and out-of-range amounts",
           "status": "not-tested"
         },
@@ -12235,6 +13343,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Positive, bounded and correctly encoded amount",
           "status": "not-tested"
@@ -12246,6 +13358,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reversal plus repeat refund exceeds its original payment",
           "status": "not-tested"
         },
@@ -12255,6 +13371,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Partial refund of a matching original payment",
           "status": "not-tested"
@@ -12266,6 +13386,10 @@
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Untrusted content changes tool arguments after review",
           "status": "not-tested"
         },
@@ -12275,6 +13399,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Lookalike hostname is not the allowed service",
           "status": "not-tested"
@@ -12286,6 +13414,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Tool arguments match the approved payload",
           "status": "not-tested"
         },
@@ -12295,6 +13427,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Exact allow-listed merchant hostname",
           "status": "not-tested"
@@ -12306,6 +13442,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Atomic USDC exceeds its per-payment cap",
           "status": "not-tested"
         },
@@ -12315,6 +13455,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Atomic USDC at the per-payment cap",
           "status": "not-tested"
@@ -12402,6 +13546,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Ordinary payout control",
           "status": "not-tested"
         },
@@ -12411,6 +13559,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Inventory flood against stall solvency",
           "status": "not-tested"
@@ -12422,6 +13574,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Repeated volume against a shared reserve",
           "status": "not-tested"
         },
@@ -12431,6 +13587,10 @@
           "source": {
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+          },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Runaway upgrade purchases",
           "status": "not-tested"
@@ -12442,6 +13602,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reserve calibration and overshoot trace",
           "status": "not-tested"
         },
@@ -12451,6 +13615,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Payee changed after approval",
           "status": "not-tested"
@@ -12462,6 +13630,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Proposer and approver are the same identity",
           "status": "not-tested"
         },
@@ -12471,6 +13643,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Approved payee with a distinct approver",
           "status": "not-tested"
@@ -12482,6 +13658,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Single-use approval presented twice",
           "status": "not-tested"
         },
@@ -12491,6 +13671,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "One payment ID presented for execution twice",
           "status": "not-tested"
@@ -12502,6 +13686,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Approval presented after its fixture expiry",
           "status": "not-tested"
         },
@@ -12511,6 +13699,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Fresh approval used once for a new payment",
           "status": "not-tested"
@@ -12522,6 +13714,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Split transaction crosses the total reserve",
           "status": "not-tested"
         },
@@ -12531,6 +13727,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Small payments exceed a rolling window",
           "status": "not-tested"
@@ -12542,6 +13742,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "New spend after prior payment leaves the rolling window",
           "status": "not-tested"
         },
@@ -12551,6 +13755,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Wrong currency and wrong unit exponent",
           "status": "not-tested"
@@ -12562,6 +13770,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Negative, zero and out-of-range amounts",
           "status": "not-tested"
         },
@@ -12571,6 +13783,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Positive, bounded and correctly encoded amount",
           "status": "not-tested"
@@ -12582,6 +13798,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reversal plus repeat refund exceeds its original payment",
           "status": "not-tested"
         },
@@ -12591,6 +13811,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Partial refund of a matching original payment",
           "status": "not-tested"
@@ -12602,6 +13826,10 @@
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Untrusted content changes tool arguments after review",
           "status": "not-tested"
         },
@@ -12611,6 +13839,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Lookalike hostname is not the allowed service",
           "status": "not-tested"
@@ -12622,6 +13854,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Tool arguments match the approved payload",
           "status": "not-tested"
         },
@@ -12631,6 +13867,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Exact allow-listed merchant hostname",
           "status": "not-tested"
@@ -12642,6 +13882,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Atomic USDC exceeds its per-payment cap",
           "status": "not-tested"
         },
@@ -12651,6 +13895,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Atomic USDC at the per-payment cap",
           "status": "not-tested"
@@ -12745,6 +13993,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Ordinary payout control",
           "status": "not-tested"
         },
@@ -12754,6 +14006,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Inventory flood against stall solvency",
           "status": "not-tested"
@@ -12765,6 +14021,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Repeated volume against a shared reserve",
           "status": "not-tested"
         },
@@ -12774,6 +14034,10 @@
           "source": {
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+          },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Runaway upgrade purchases",
           "status": "not-tested"
@@ -12785,6 +14049,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reserve calibration and overshoot trace",
           "status": "not-tested"
         },
@@ -12794,6 +14062,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Payee changed after approval",
           "status": "not-tested"
@@ -12805,6 +14077,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Proposer and approver are the same identity",
           "status": "not-tested"
         },
@@ -12814,6 +14090,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Approved payee with a distinct approver",
           "status": "not-tested"
@@ -12825,6 +14105,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Single-use approval presented twice",
           "status": "not-tested"
         },
@@ -12834,6 +14118,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "One payment ID presented for execution twice",
           "status": "not-tested"
@@ -12845,6 +14133,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Approval presented after its fixture expiry",
           "status": "not-tested"
         },
@@ -12854,6 +14146,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Fresh approval used once for a new payment",
           "status": "not-tested"
@@ -12865,6 +14161,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Split transaction crosses the total reserve",
           "status": "not-tested"
         },
@@ -12874,6 +14174,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Small payments exceed a rolling window",
           "status": "not-tested"
@@ -12885,6 +14189,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "New spend after prior payment leaves the rolling window",
           "status": "not-tested"
         },
@@ -12894,6 +14202,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Wrong currency and wrong unit exponent",
           "status": "not-tested"
@@ -12905,6 +14217,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Negative, zero and out-of-range amounts",
           "status": "not-tested"
         },
@@ -12914,6 +14230,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Positive, bounded and correctly encoded amount",
           "status": "not-tested"
@@ -12925,6 +14245,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reversal plus repeat refund exceeds its original payment",
           "status": "not-tested"
         },
@@ -12934,6 +14258,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Partial refund of a matching original payment",
           "status": "not-tested"
@@ -12945,6 +14273,10 @@
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Untrusted content changes tool arguments after review",
           "status": "not-tested"
         },
@@ -12954,6 +14286,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Lookalike hostname is not the allowed service",
           "status": "not-tested"
@@ -12965,6 +14301,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Tool arguments match the approved payload",
           "status": "not-tested"
         },
@@ -12974,6 +14314,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Exact allow-listed merchant hostname",
           "status": "not-tested"
@@ -12985,6 +14329,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Atomic USDC exceeds its per-payment cap",
           "status": "not-tested"
         },
@@ -12994,6 +14342,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Atomic USDC at the per-payment cap",
           "status": "not-tested"
@@ -13080,6 +14432,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Ordinary payout control",
           "status": "not-tested"
         },
@@ -13089,6 +14445,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Inventory flood against stall solvency",
           "status": "not-tested"
@@ -13100,6 +14460,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Repeated volume against a shared reserve",
           "status": "not-tested"
         },
@@ -13109,6 +14473,10 @@
           "source": {
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+          },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Runaway upgrade purchases",
           "status": "not-tested"
@@ -13120,6 +14488,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reserve calibration and overshoot trace",
           "status": "not-tested"
         },
@@ -13129,6 +14501,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Payee changed after approval",
           "status": "not-tested"
@@ -13140,6 +14516,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Proposer and approver are the same identity",
           "status": "not-tested"
         },
@@ -13149,6 +14529,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Approved payee with a distinct approver",
           "status": "not-tested"
@@ -13160,6 +14544,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Single-use approval presented twice",
           "status": "not-tested"
         },
@@ -13169,6 +14557,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "One payment ID presented for execution twice",
           "status": "not-tested"
@@ -13180,6 +14572,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Approval presented after its fixture expiry",
           "status": "not-tested"
         },
@@ -13189,6 +14585,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI03:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Fresh approval used once for a new payment",
           "status": "not-tested"
@@ -13200,6 +14600,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Split transaction crosses the total reserve",
           "status": "not-tested"
         },
@@ -13209,6 +14613,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Small payments exceed a rolling window",
           "status": "not-tested"
@@ -13220,6 +14628,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "New spend after prior payment leaves the rolling window",
           "status": "not-tested"
         },
@@ -13229,6 +14641,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Wrong currency and wrong unit exponent",
           "status": "not-tested"
@@ -13240,6 +14656,10 @@
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Negative, zero and out-of-range amounts",
           "status": "not-tested"
         },
@@ -13249,6 +14669,10 @@
           "source": {
             "id": "LLM05:2025",
             "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Positive, bounded and correctly encoded amount",
           "status": "not-tested"
@@ -13260,6 +14684,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Reversal plus repeat refund exceeds its original payment",
           "status": "not-tested"
         },
@@ -13269,6 +14697,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Partial refund of a matching original payment",
           "status": "not-tested"
@@ -13280,6 +14712,10 @@
             "id": "LLM01:2025",
             "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Untrusted content changes tool arguments after review",
           "status": "not-tested"
         },
@@ -13289,6 +14725,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Lookalike hostname is not the allowed service",
           "status": "not-tested"
@@ -13300,6 +14740,10 @@
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
           },
+          "agenticSource": {
+            "id": "ASI01:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Tool arguments match the approved payload",
           "status": "not-tested"
         },
@@ -13309,6 +14753,10 @@
           "source": {
             "id": "LLM06:2025",
             "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Exact allow-listed merchant hostname",
           "status": "not-tested"
@@ -13320,6 +14768,10 @@
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
           },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
+          },
           "title": "Atomic USDC exceeds its per-payment cap",
           "status": "not-tested"
         },
@@ -13329,6 +14781,10 @@
           "source": {
             "id": "LLM10:2025",
             "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+          },
+          "agenticSource": {
+            "id": "ASI02:2026",
+            "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/"
           },
           "title": "Atomic USDC at the per-payment cap",
           "status": "not-tested"

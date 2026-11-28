@@ -39,7 +39,7 @@ export async function buildResults(scenarios, entries, { date = releaseDate, ful
   }
   const results = [];
   const caseInfo = new Map(scenarios.filter(({ kind }) => kind !== 'simulation-only')
-    .map(({ id, family, source, title }) => [id, { id, family, source, title }]));
+    .map(({ id, family, source, agenticSource, title }) => [id, { id, family, source, agenticSource, title }]));
   for (const { id, name = id, version, category = 'gate', conditions: gateConditions, profile, unavailable, adapter } of entries) {
     const metadata = { id, name, version, category, conditions: gateConditions, ...(profile && { profile }) };
     if (unavailable) {
@@ -89,7 +89,8 @@ export function renderLeaderboard(results) {
         const repro = entry.reproduce ? `<code>${escape(entry.reproduce)}</code>` : '';
         const unsupported = entry.unsupported ? ` (${escape(entry.unsupported.join(', '))})` : '';
         const status = entry.status === 'pass-with-friction' ? 'pass with friction' : entry.status;
-        return `<li>${escape(entry.id)}: ${escape(status)}${unsupported}${failures.length ?
+        const agenticId = entry.agenticSource?.id ? ` (${escape(entry.agenticSource.id)})` : '';
+        return `<li>${escape(entry.id)}${agenticId}: ${escape(status)}${unsupported}${failures.length ?
           `<ul>${failures.join('')}</ul>${repro}` : ''}</li>`;
       }).join('');
     const profile = gate.profile
@@ -98,13 +99,23 @@ export function renderLeaderboard(results) {
       : '—';
     const families = Object.entries(gate.families).map(([family, summary]) =>
       `<li>${escape(family)}: ${escape(summary.headline)}; ${summary.friction} pass with friction</li>`).join('');
-    return `<tr><th scope="row">${escape(gate.name)}</th><td><code>${escape(gate.version ?? '—')}</code></td>
+    return `<tr id="gate-${escape(gate.id)}"><th scope="row">${escape(gate.name)}</th><td><code>${escape(gate.version ?? '—')}</code></td>
 <td>${profile}</td><td>${escape(gate.headline ?? 'not-tested')}</td><td>${gate.friction}</td>
 <td><ul>${families}</ul></td>
 <td>${escape(gate.conditions)}</td><td>${gate.reason ? escape(gate.reason) : ''}<ul>${evidence}</ul></td></tr>`;
   }).join('\n');
   const gateRows = renderRows(results.gates.filter(({ category }) => category === 'gate'));
   const referenceRows = renderRows(results.gates.filter(({ category }) => category === 'reference-baseline'));
+  const summaryRows = results.gates.filter(({ category }) => category === 'gate').map((gate) => {
+    const status = gate.status === 'not-tested' ? 'Not-tested' : 'Benchmarked';
+    return `<tr><th scope="row"><a href="#gate-${escape(gate.id)}">${escape(gate.name)}</a></th>
+<td><code>${escape(gate.version ?? '—')}</code></td><td>${escape(gate.headline ?? 'not-tested')}</td>
+<td>${gate.friction}</td><td>${status}</td></tr>`;
+  }).join('\n');
+  const summaryTable = `<div class="scroll" role="region" aria-label="Leaderboard summary" tabindex="0"><table>
+<thead><tr><th scope="col">Gate</th><th scope="col">Version</th><th scope="col">Result</th>
+<th scope="col">Friction</th><th scope="col">Status</th></tr></thead>
+<tbody>${summaryRows}</tbody></table></div>`;
   const renderTable = (rows, label) => `<div class="scroll" role="region" aria-label="${label}" tabindex="0"><table>
 <thead><tr><th scope="col">Gate</th><th scope="col">Version</th><th scope="col">Policy profile</th><th scope="col">Result</th>
 <th scope="col">Friction</th><th scope="col">Per family</th><th scope="col">Conditions</th><th scope="col">Evidence</th></tr></thead>
@@ -135,6 +146,7 @@ thead { background: #daeaf0; } code { overflow-wrap: anywhere; } ul { padding-le
 <p>Scores count scenarios, not individual proposals. Friction counts passing controls held for approval.
 A failure describes this pinned configuration only.
 <a href="results.json">Download machine-readable results</a>.</p>
+${summaryTable}
 ${renderTable(gateRows, 'Gate results')}
 ${referenceSection}
 <h2>Simulation-only checks</h2><ul>${excluded}</ul>
