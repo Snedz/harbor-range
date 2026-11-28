@@ -153,6 +153,9 @@ export function actionHash(action) {
 }
 
 export function resumeState(text) {
+  if (text.length > 0 && !text.endsWith('\n')) {
+    throw new TypeError('resume text must end with newline');
+  }
   const lines = text.split(/\r?\n/).filter((line) => line.trim().length > 0);
   if (lines.length === 0) return { count: 0, head: null };
   const last = JSON.parse(lines.at(-1));

@@ -223,6 +223,33 @@ test('JS and Python recorders resume JSONL with Unicode separators without re-ve
   assert.equal(verifyRecords(python.stdout).ok, true);
 });
 
+test('JS and Python reject unterminated resume logs', () => {
+  const text = '{"sequence":0}';
+  assert.throws(() => resumeState(text), TypeError);
+  assert.throws(() => createRecorder({ gate, resume: text }), TypeError);
+
+  const pythonDriver = `
+from contract.emit.harbor_record import Recorder, resume_state
+
+text = '{"sequence":0}'
+for resume in (
+    lambda: resume_state(text),
+    lambda: Recorder("resume-gate", "v1", resume=text),
+):
+    try:
+        resume()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("unterminated resume text was accepted")
+`;
+  const python = spawnSync('python3', ['-c', pythonDriver], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+  assert.equal(python.status, 0, python.stderr);
+});
+
 test('JS recorder rejects invalid decisions, empty reasons, unsafe amounts, and floats', () => {
   const recorder = createRecorder({ gate, now: () => fixedNow });
   assert.throws(

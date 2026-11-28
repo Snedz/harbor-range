@@ -251,6 +251,8 @@ def action_hash(action):
 
 
 def resume_state(text):
+    if text and not text.endswith("\n"):
+        raise ValueError("resume text must end with newline")
     lines = [line for line in text.split("\n") if line.strip()]
     if not lines:
         return {"count": 0, "head": None}
