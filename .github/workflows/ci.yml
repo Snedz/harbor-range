@@ -31,5 +31,6 @@ jobs:
       - run: npm ci
       - run: npm run leaderboard:setup
       - run: node --test --test-name-pattern='AP2 enforces an exact cumulative cap' test/harbor_benchmark.test.js
+      - run: node --test test/harbor_policy_engines.test.js
       - run: npm run leaderboard
       - run: git diff --exit-code -- leaderboard/results.json leaderboard/index.html docs/leaderboard/results.json docs/leaderboard/index.html

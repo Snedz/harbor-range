@@ -16,6 +16,8 @@ Node.js 22.23.5 and Python 3.12.16.
 | [Snedz/claim-court](https://github.com/Snedz/claim-court/tree/2c92b5a6d339d0a9d628c64112b3285c61ce5e69) | `2c92b5a6d339d0a9d628c64112b3285c61ce5e69` | MIT |
 | [LangGraph](https://pypi.org/project/langgraph/1.2.24/) | 1.2.24 | MIT |
 | [Google ADK](https://pypi.org/project/google-adk/2.15.1/) | 2.15.1 | Apache-2.0 |
+| [Cedar policy engine via cedarpy](https://pypi.org/project/cedarpy/4.12.2/) | 4.12.2 | Apache-2.0 |
+| [Open Policy Agent](https://github.com/open-policy-agent/opa/releases/tag/v1.23.0) | v1.23.0; `opa_linux_amd64_static` SHA-256 `5a3fe2aee94c370a5cdf59acca2101e2a48ae17d2cf911d45f0af6cdd3fe4e6a` | Apache-2.0 |
 
 ## Profile scope and findings
 
@@ -65,13 +67,27 @@ Unscored observations remain in the JSON without a failure verdict.
   checkpointed `interrupt`. It does not execute or resume a real tool.
 - **Google ADK:** local `FunctionTool` invokes a no-op for unrestricted tools
   and issues its native confirmation request when configured to require it.
+- **Cedar:** `cedarpy==4.12.2` evaluates one fixed Cedar policy set against the
+  checked-in entity schema. Harbor supplies prior spend, approval fields,
+  committed IDs, and fixture time as trusted context; Cedar performs the
+  native comparisons and set checks. Cedar returns only Allow or Deny, so
+  `reviewByKind` and `reviewByAmount` are not-expressible rather than scored
+  as denials. This standalone row does not test AWS AgentCore Policy. The
+  cedarpy project notes that it is not officially supported by AWS or the
+  Cedar Policy team.
+- **OPA:** pinned OPA v1.23.0 runs one checked-in Rego policy through offline
+  `opa eval`; it returns structured allow, deny, or needs-approval results.
+  The fixed policy consumes only synthetic Harbor inputs and performs no
+  remote bundle, data, or decision lookup. The current v3 rules are mapped;
+  its regression fixture also ensures a future unmapped rule stays
+  `not-expressible`.
 
 ## Not tested
 
 | Gate | Reason |
 | --- | --- |
 | [Snedz/explainable-gate](https://github.com/Snedz/explainable-gate/tree/5c9cbd5dac63f935909dea5925d30d8548d954fc) (MIT) | Routine live decisions require an OpenServ model explanation. The deterministic rule floor alone is not the final decision; the bundled offline mock simulates model judgment and was not used. |
-| [AWS AgentCore Policy](https://aws.amazon.com/bedrock/agentcore/) | Not contacted. The managed service is outside this credential-free run; an independent Cedar evaluator would not be a valid proxy. |
+| [AWS AgentCore Policy](https://aws.amazon.com/bedrock/agentcore/) | Cedar-based managed service not contacted. The separate Cedar row measures the standalone engine and is not a proxy for the hosted AgentCore Policy service. |
 | [Coinbase AgentKit](https://github.com/coinbase/agentkit/tree/7fdeb737b1c584db84fe368005b7f6630d114e3c) (Apache-2.0) | The 0.7.4 Python wheel lacks the x402 helpers. The cited source pin has them but could not import its x402 dependency in the benchmark environment. No network path or substitute was run. |
 | [PayPal Agent Toolkit](https://github.com/paypal/agent-toolkit/tree/a3aa963960caf32912691a759879a8ce7a6018b2) (Apache-2.0) | Local configuration selects exposed tools only. Order capture calls PayPal, and no offline payment approval or limit evaluator was identified. |
 | [Stripe Agent Toolkit](https://pypi.org/project/stripe-agent-toolkit/0.7.1/) (MIT) | Toolkit initialization requires an API key and a Stripe MCP session; no offline payment approval or limit evaluator was identified. |
@@ -106,6 +122,7 @@ Licenses are from distribution metadata and bundled notices.
 | [anyio](https://pypi.org/project/anyio/4.16.0/) | 4.16.0 | MIT |
 | [attrs](https://pypi.org/project/attrs/26.1.0/) | 26.1.0 | MIT |
 | [certifi](https://pypi.org/project/certifi/2026.11.20/) | 2026.11.20 | MPL-2.0 |
+| [cedarpy](https://pypi.org/project/cedarpy/4.12.2/) | 4.12.2 | Apache-2.0 |
 | [cffi](https://pypi.org/project/cffi/2.1.1/) | 2.1.1 | MIT-0 |
 | [charset-normalizer](https://pypi.org/project/charset-normalizer/3.5.3/) | 3.5.3 | MIT |
 | [click](https://pypi.org/project/click/8.5.1/) | 8.5.1 | BSD-3-Clause |

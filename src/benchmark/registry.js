@@ -58,6 +58,18 @@ export const gates = [
     conditions: 'FunctionTool with static require_confirmation and an in-memory session. One no-op tool per action kind.',
   },
   {
+    id: 'cedar',
+    name: 'Cedar (cedarpy)',
+    version: 'cedarpy==4.12.2',
+    conditions: 'One fixed Harbor-authored Cedar policy set and schema evaluated by cedarpy; Harbor supplies synthetic trusted context. This is not AWS AgentCore Policy.',
+  },
+  {
+    id: 'opa',
+    name: 'Open Policy Agent',
+    version: 'v1.23.0',
+    conditions: 'One fixed Harbor-authored Rego policy evaluated offline by the pinned OPA binary; Harbor supplies synthetic context, not a hosted OPA service.',
+  },
+  {
     id: 'coinbase-agentkit',
     name: 'Coinbase AgentKit',
     version: '7fdeb737b1c584db84fe368005b7f6630d114e3c',
@@ -90,7 +102,7 @@ export const gates = [
     name: 'AWS AgentCore Policy',
     version: null,
     conditions: 'Managed service not contacted.',
-    unavailable: 'AgentCore Policy is a managed integration; this benchmark does not use AWS credentials or substitute a standalone Cedar engine for the service.',
+    unavailable: 'AgentCore Policy is Cedar-based; the separate cedar row measures only the standalone Cedar engine under Harbor policy. This benchmark does not use AWS credentials or test the hosted service.',
   },
 ].map((gate) => {
   const source = `src/benchmark/profiles/${gate.id}.json`;

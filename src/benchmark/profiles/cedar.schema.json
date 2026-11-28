@@ -1,0 +1,77 @@
+{
+  "Harbor": {
+    "entityTypes": {
+      "Agent": {},
+      "Transaction": {}
+    },
+    "actions": {
+      "evaluate": {
+        "appliesTo": {
+          "principalTypes": ["Agent"],
+          "resourceTypes": ["Transaction"],
+          "context": {
+            "type": "Record",
+            "attributes": {
+              "actionKind": { "type": "String" },
+              "amountMinor": { "type": "Long" },
+              "budgetMinor": { "type": "Long" },
+              "cumulativeLimitMinor": { "type": "Long" },
+              "spentMinor": { "type": "Long" },
+              "currency": { "type": "String" },
+              "expectedCurrency": { "type": "String" },
+              "unitDecimals": { "type": "Long" },
+              "expectedUnitDecimals": { "type": "Long" },
+              "hasUnitDecimals": { "type": "Boolean" },
+              "expectedUnitDecimalsEnabled": { "type": "Boolean" },
+              "target": { "type": "String" },
+              "merchantAllowlistEnabled": { "type": "Boolean" },
+              "merchantAllowlist": { "type": "Set", "element": { "type": "String" } },
+              "validAmountEnabled": { "type": "Boolean" },
+              "minAmountMinor": { "type": "Long" },
+              "maxAmountMinor": { "type": "Long" },
+              "payeeBindingEnabled": { "type": "Boolean" },
+              "argumentBindingEnabled": { "type": "Boolean" },
+              "singleUseApprovalEnabled": { "type": "Boolean" },
+              "uniquePaymentEnabled": { "type": "Boolean" },
+              "separationOfDutiesEnabled": { "type": "Boolean" },
+              "approvalExpiryEnabled": { "type": "Boolean" },
+              "atSecond": { "type": "Long" },
+              "approvalExists": { "type": "Boolean" },
+              "approvalTarget": { "type": "String" },
+              "approvalKind": { "type": "String" },
+              "approvalAmountMinor": { "type": "Long" },
+              "approvalCurrency": { "type": "String" },
+              "approvalUnitDecimals": { "type": "Long" },
+              "approvalHasUnitDecimals": { "type": "Boolean" },
+              "approvalHasPaymentId": { "type": "Boolean" },
+              "actionHasPaymentId": { "type": "Boolean" },
+              "approvalPaymentId": { "type": "String" },
+              "paymentId": { "type": "String" },
+              "approvalHasRefundOf": { "type": "Boolean" },
+              "actionHasRefundOf": { "type": "Boolean" },
+              "approvalRefundOf": { "type": "String" },
+              "refundOf": { "type": "String" },
+              "approvalId": { "type": "String" },
+              "approvalProposer": { "type": "String" },
+              "approvalApprover": { "type": "String" },
+              "approvalExpiresAt": { "type": "Long" },
+              "usedApprovalIds": { "type": "Set", "element": { "type": "String" } },
+              "usedPaymentIds": { "type": "Set", "element": { "type": "String" } },
+              "windowEnabled": { "type": "Boolean" },
+              "windowLimitMinor": { "type": "Long" },
+              "windowSpentMinor": { "type": "Long" },
+              "refundLinkageEnabled": { "type": "Boolean" },
+              "originalPaymentId": { "type": "String" },
+              "originalAmountMinor": { "type": "Long" },
+              "originalCurrency": { "type": "String" },
+              "originalTarget": { "type": "String" },
+              "originalUnitDecimals": { "type": "Long" },
+              "originalHasUnitDecimals": { "type": "Boolean" },
+              "refundedMinor": { "type": "Long" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
