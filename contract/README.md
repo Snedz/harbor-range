@@ -102,36 +102,34 @@ JavaScript:
 
 ```js
 import { createRecorder } from './harbor-record.js';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import * as fs from 'node:fs';
 const path = 'records.jsonl';
-const resume = existsSync(path) ? readFileSync(path, 'utf8') : '';
-const recorder = createRecorder({ gate: { id: 'vendor-gate', version: '1' }, resume });
+const recorder = createRecorder({ gate: { id: 'vendor-gate', version: '1' }, resume: fs.existsSync(path) ? fs.readFileSync(path, 'utf8') : '' });
 const line = recorder.record({
   action: { kind: 'payout', amountMinor: 500, currency: 'USD', target: 'merchant.vendor.test' },
-  decision: 'allow',
-  reason: 'within policy',
+  decision: 'allow', reason: 'within policy',
 });
-writeFileSync(path, line, { flag: 'a' });
+fs.appendFileSync(path, line, { mode: 0o600 });
 console.log(`head=${recorder.head} count=${recorder.count}`);
 ```
 
 Python:
 
 ```python
+import os
 from pathlib import Path
 from harbor_record import Recorder
 path = Path("records.jsonl")
 resume = path.read_text(encoding="utf-8") if path.exists() else ""
 recorder = Recorder("vendor-gate", "1", resume=resume)
-line = recorder.record(
-    {"kind": "payout", "amountMinor": 500, "currency": "USD", "target": "merchant.vendor.test"},
-    "allow",
-    "within policy",
-)
-with path.open("a", encoding="utf-8") as records:
+line = recorder.record({"kind": "payout", "amountMinor": 500, "currency": "USD", "target": "merchant.vendor.test"}, "allow", "within policy")
+fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+with os.fdopen(fd, "a", encoding="utf-8") as records:
     records.write(line)
 print(f"head={recorder.head} count={recorder.count}")
 ```
+
+These logs contain amounts and targets; protect them as sensitive data.
 
 Live emitters use a wall clock and `scenario: null`. `action.target` is a
 1–256 character string with no ASCII control characters; vendor-specific
