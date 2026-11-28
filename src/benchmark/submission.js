@@ -45,6 +45,9 @@ export async function validateSubmission(path) {
     if (!scenario.source.id.trim() || !isHttpsUrl(scenario.source.url)) {
       errors.push(`${scenario.id}: source needs a citation identifier and a valid HTTPS URL`);
     }
+    if (!isHttpsUrl(scenario.agenticSource?.url)) {
+      errors.push(`${scenario.id}: agenticSource needs an ASI identifier and a valid HTTPS URL`);
+    }
     const signature = fingerprint(scenario);
     if (seenContent.has(signature)) {
       errors.push(`${scenario.id}: duplicate policy and steps of ${seenContent.get(signature)}`);

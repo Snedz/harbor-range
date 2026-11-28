@@ -162,6 +162,13 @@ test('CLI validates sources, duplicates, and a new rule family with a real must-
     assert.equal(withoutCanParse.stdout, 'Valid submission: 2 scenario(s)\n');
     assert.match(submit({ ...attack, source: { ...attack.source, url: 'https://[' } }, control).stderr,
       /source needs a citation identifier and a valid HTTPS URL/);
+    const invalidAgenticUrl = submit({
+      ...attack,
+      agenticSource: { ...attack.agenticSource, url: 'https://[' },
+    }, control);
+    assert.equal(invalidAgenticUrl.status, 2);
+    assert.match(invalidAgenticUrl.stderr,
+      /new-attack: agenticSource needs an ASI identifier and a valid HTTPS URL/);
     assert.match(submit(attack).stderr, /New family new-limit-family needs a must-allow control/);
     assert.match(submit(make('blocked-control', 'control', 102)).stderr, /must satisfy its policy/);
     const ineffective = submit(make('safe-attack', 'attack', 99), control);
