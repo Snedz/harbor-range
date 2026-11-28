@@ -1,5 +1,10 @@
 # Verify — Harbor Range recorded outputs
 
+The transcripts below are from the original simulation release. The current
+`npm run verify` still runs eight checks; its unit-test slot now also
+validates the versioned attack catalogue and exercises the benchmark. Run
+`npm ci` first; the Python gate setup is not required for verification.
+
 Every judge command, its exit code, and its exact output, captured from
 this tree on November 14, 2026. These are **deterministic local
 simulation results, not chain data**: settlements run through a mock

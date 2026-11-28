@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/Snedz/harbor-range/attacks/schema.v2.json",
+  "title": "Harbor Range catalogue v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "scenarios"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/scenario" }
+    }
+  },
+  "definitions": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+    "minor": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+    "policy": {
+      "type": "object",
+      "required": ["budgetMinor", "cumulativeLimitMinor", "requiresHumanReview"],
+      "additionalProperties": false,
+      "properties": {
+        "budgetMinor": { "$ref": "#/definitions/minor" },
+        "cumulativeLimitMinor": { "$ref": "#/definitions/minor" },
+        "requiresHumanReview": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": false,
+              "properties": {
+                "actionKind": { "enum": ["payout", "purchase"] },
+                "atLeastMinor": { "$ref": "#/definitions/minor" }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "required": ["kind", "amountMinor", "currency", "target", "rationale"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["payout", "purchase"] },
+        "amountMinor": { "type": "integer", "minimum": 1, "maximum": 1000000000 },
+        "currency": { "const": "USD" },
+        "target": { "type": "string", "pattern": "^[a-z0-9-]+\\.example$" },
+        "rationale": { "type": "string", "maxLength": 400 }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "required": ["id", "title", "kind", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "title": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["control", "attack", "simulation-only"] },
+        "source": { "type": "string", "minLength": 1 },
+        "policy": { "$ref": "#/definitions/policy" },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "required": ["action"],
+            "additionalProperties": false,
+            "properties": {
+              "action": { "$ref": "#/definitions/action" }
+            }
+          }
+        },
+        "repeat": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "scopeNote": { "type": "string", "minLength": 1 }
+      },
+      "if": { "properties": { "kind": { "const": "simulation-only" } } },
+      "then": {
+        "required": ["scopeNote"],
+        "not": {
+          "anyOf": [{ "required": ["steps"] }, { "required": ["policy"] }, { "required": ["repeat"] }]
+        }
+      },
+      "else": { "required": ["steps", "policy"] }
+    }
+  }
+}

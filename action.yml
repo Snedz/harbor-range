@@ -1,0 +1,26 @@
+name: Harbor-tested gate check
+description: Run the Harbor Range reference policy suite with a trusted adapter
+
+inputs:
+  adapter:
+    description: Adapter module path relative to the caller's workspace
+    required: true
+  output:
+    description: Results JSON path relative to the caller's workspace (parent directory must exist)
+    default: harbor-tested.json
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - run: npm ci
+      shell: bash
+      working-directory: ${{ github.action_path }}
+    - run: npm run harbor:gate:check -- "$GITHUB_WORKSPACE/$HARBOR_ADAPTER" --output "$GITHUB_WORKSPACE/$HARBOR_OUTPUT"
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      env:
+        HARBOR_ADAPTER: ${{ inputs.adapter }}
+        HARBOR_OUTPUT: ${{ inputs.output }}

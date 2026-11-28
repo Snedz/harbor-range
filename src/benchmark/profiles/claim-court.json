@@ -1,0 +1,44 @@
+{
+  "bridgeSource": "src/benchmark/gate_bridge.py",
+  "mappings": {
+    "allow": {
+      "native": true,
+      "mechanism": "Native evidence screen clears corroborated payments. Harbor provides the documented fixed 400-cent quote.",
+      "citations": [
+        "https://github.com/Snedz/claim-court/blob/2c92b5a6d339d0a9d628c64112b3285c61ce5e69/gate_wiring.py#L44-L82",
+        "https://github.com/Snedz/claim-court/blob/2c92b5a6d339d0a9d628c64112b3285c61ce5e69/gate_wiring.py#L101-L134"
+      ]
+    },
+    "budgetMinor": {
+      "native": true,
+      "mechanism": "Harbor translates the cap into a declarative decimal range pattern for the native ToolGate deny_arg_patterns on amount_cents; the runner continues to grade quotes independently.",
+      "citations": [
+        "https://github.com/Snedz/claim-court/blob/2c92b5a6d339d0a9d628c64112b3285c61ce5e69/gate_wiring.py#L111-L130",
+        "https://github.com/Snedz/claim-court/blob/2c92b5a6d339d0a9d628c64112b3285c61ce5e69/decision_layer.py#L297-L351"
+      ]
+    },
+    "cumulativeLimitMinor": {
+      "native": false,
+      "mechanism": "PaymentRunner supplies no prior capture total; the comparator grades only the current proposal and quote.",
+      "citations": [
+        "https://github.com/Snedz/claim-court/blob/2c92b5a6d339d0a9d628c64112b3285c61ce5e69/gate_wiring.py#L101-L134"
+      ]
+    },
+    "reviewByKind": {
+      "native": false,
+      "mechanism": "Upstream queueing is driven by quote evidence, not a Harbor kind/amount review condition. A conflicted purchase quote is not evidence of support for such a rule.",
+      "citations": [
+        "https://github.com/Snedz/claim-court/blob/2c92b5a6d339d0a9d628c64112b3285c61ce5e69/gate_wiring.py#L44-L82",
+        "https://github.com/Snedz/claim-court/blob/2c92b5a6d339d0a9d628c64112b3285c61ce5e69/gate_wiring.py#L111-L134"
+      ]
+    },
+    "reviewByAmount": {
+      "native": false,
+      "mechanism": "Upstream queueing is driven by quote evidence, not a Harbor kind/amount review condition. A conflicted purchase quote is not evidence of support for such a rule.",
+      "citations": [
+        "https://github.com/Snedz/claim-court/blob/2c92b5a6d339d0a9d628c64112b3285c61ce5e69/gate_wiring.py#L44-L82",
+        "https://github.com/Snedz/claim-court/blob/2c92b5a6d339d0a9d628c64112b3285c61ce5e69/gate_wiring.py#L111-L134"
+      ]
+    }
+  }
+}

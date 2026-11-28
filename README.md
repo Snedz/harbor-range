@@ -30,6 +30,45 @@ battery: `npm run verify` — **8/8 checks green**.
 **Live demo:** https://snedz.github.io/harbor-range/ — runs the actual
 cage-check code in your browser, no install needed.
 
+## Offline gate benchmark
+
+Harbor Range also runs synthetic spend requests against pinned, real gate
+decision code. This is separate from the market simulator: no wallets, model
+calls, credentials, or payments are involved. The
+[leaderboard](leaderboard/index.html) and [JSON results](leaderboard/results.json)
+report one row per gate and published policy profile.
+
+Harbor configured each gate; results measure the gate under the published profile, not the vendor's production policy.
+
+The [v2 catalogue](attacks/harbor-v2.json) specifies a per-action budget, a
+cumulative limit, and a structured human-review condition for each executable
+scenario. A case is `pass` or `fail` only when its exercised rules can be
+expressed by the pinned gate mechanism. `not-expressible` cases are excluded
+from the headline denominator, and `not-tested` means the gate was not run.
+
+```sh
+npm ci
+npm run leaderboard:setup
+npm run leaderboard
+```
+
+Setup needs network access to fetch the pinned npm/Python packages and Git
+commits. The benchmark itself runs offline on Linux with Node.js 18+, Python
+3.12 (with `venv`), and Git. It writes `leaderboard/results.json` and
+`leaderboard/index.html`. Without setup, unavailable gates are reported as
+**not-tested**, never as failures or passes. The report uses the fixed
+benchmark date `2026-11-28` for byte-for-byte reruns; pass `--date YYYY-MM-DD`
+after `--` to record a different date. A focused run prints JSON to stdout
+without changing the full report:
+
+```sh
+npm run leaderboard -- --gate google-ap2 --case iron_flooder
+```
+
+See the [adapter contract and contribution guide](CONTRIBUTING.md),
+[dependency and scope notes](leaderboard/DEPENDENCIES.md), and
+[Harbor-tested CI check](leaderboard/BADGE.md).
+
 ## Why this exists
 
 We run a fleet of agents that can spend. Before any spend policy is
@@ -51,21 +90,22 @@ own fleet's spend actions before any of them touch a real key.
 
 | | |
 |---|---|
-| **Real** | The economy and its rules: stall reserves, reserve-bounded payouts, demand-driven pricing, closed-stall refusals, the settlement ledger. The three attacker personas and the 7-day range orchestration. The report validators — a run that breaks the invariant fails loudly. The full test suite (41 tests) and the attack log: every refusal quoted in this repo is the market's own output. |
+| **Real** | The economy and its rules: stall reserves, reserve-bounded payouts, demand-driven pricing, closed-stall refusals, the settlement ledger. The three attacker personas and the 7-day range orchestration. The report validators — a run that breaks the invariant fails loudly. The original 41 simulation tests and the attack log: every refusal quoted in the simulation write-up is the market's own output. |
 | **Mock** | NEAR settlement. Trades settle through a mock testnet adapter (`src/harbor/near/`) that records NEP-245-shaped transfer batches locally and issues receipts with `MOCK_`-prefixed hashes and `status: 'simulated'`. No transaction reaches any chain. |
 | **Sketch only** | `contract/harbor-market/` is an undeployed Rust contract sketch (NEP-245-style `record_settlement`). A static gate test pins its dependencies and checks the deploy script carries no secrets; nothing builds or deploys it in the demo path. |
 | **Not here** | No wallet, no keys, no mainnet. The adapter refuses mainnet in code. |
 
 ## Judge steps: do this, see that
 
-From a fresh clone, at the repository root. No wallet, key, or network
-needed (Node.js 18 or newer; the package has zero dependencies).
+From a fresh clone, at the repository root with Node.js 18 or newer. Run
+`npm ci` first for the catalogue validator. Thereafter these checks need
+no wallet, key, network, or leaderboard setup.
 
 | # | Do this | See that |
 |---|---------|----------|
-| 0 | `npm run verify` | The whole battery (tests, cage check, judge demo, range week, same-seed control, adaptive scenario, negative control, seed sweep) in one summary, ending `VERIFY PASS: 8/8 checks green.` Exit code 0. Exact outputs: [VERIFY.md](VERIFY.md). |
-| 1 | `npm install` | Completes cleanly; there is nothing to install (zero dependencies). |
-| 2 | `npm test` | `tests 41`, `pass 41`, `fail 0`. |
+| 0 | `npm run verify` | The whole battery (tests including catalogue validation, cage check, judge demo, range week, same-seed control, adaptive scenario, negative control, seed sweep) in one summary, ending `VERIFY PASS: 8/8 checks green.` Exit code 0. Original simulation outputs: [VERIFY.md](VERIFY.md). |
+| 1 | `npm ci` | Installs the pinned catalogue validator and its dependencies. No Python gates required. |
+| 2 | `npm test` | Original simulation tests plus the gate benchmark tests, zero failures. |
 | 3 | `npm run attack` | The 7-day attack log (each day: persona, trades, refusals, stalls still open, `HELD`), then one `GREEN` line per condition, ending `GREEN: all 10 conditions hold.` Exit code 0. |
 | 4 | `npm run harbor:judge:check` | Exit code 0, and on stderr the four lines below. |
 | 5 | `npm run harbor:range` | A JSON report on stdout with `"stallsSurvivedAttack": true`; `Harbor Range PASS …` on stderr. |

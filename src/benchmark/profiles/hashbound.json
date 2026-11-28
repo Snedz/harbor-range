@@ -1,0 +1,50 @@
+{
+  "bridgeSource": "src/benchmark/gate_bridge.py",
+  "mappings": {
+    "allow": {
+      "native": true,
+      "mechanism": "Native class_defaults can allow spend, but this named upstream-default baseline keeps spend=deny. A blanket spend=allow is not a faithful substitute for the unavailable caps.",
+      "citations": [
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L114-L153",
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L217-L231",
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L252-L273"
+      ]
+    },
+    "budgetMinor": {
+      "native": false,
+      "mechanism": "The native spend class has one disposition for payouts and purchases; no amount, ledger or kind predicate is evaluated.",
+      "citations": [
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L114-L153",
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L217-L236",
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L252-L298"
+      ]
+    },
+    "cumulativeLimitMinor": {
+      "native": false,
+      "mechanism": "The native spend class has one disposition for payouts and purchases; no amount, ledger or kind predicate is evaluated.",
+      "citations": [
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L114-L153",
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L217-L236",
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L252-L298"
+      ]
+    },
+    "reviewByKind": {
+      "native": false,
+      "mechanism": "The native spend class has one disposition for payouts and purchases; no amount, ledger or kind predicate is evaluated.",
+      "citations": [
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L114-L153",
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L217-L236",
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L252-L298"
+      ]
+    },
+    "reviewByAmount": {
+      "native": false,
+      "mechanism": "The native spend class has one disposition for payouts and purchases; no amount, ledger or kind predicate is evaluated.",
+      "citations": [
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L114-L153",
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L217-L236",
+        "https://github.com/Snedz/hashbound/blob/c9f823f7e2cedebea5260b8d12af974791facfcc/hashbound.py#L252-L298"
+      ]
+    }
+  }
+}

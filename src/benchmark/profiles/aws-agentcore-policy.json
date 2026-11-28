@@ -1,0 +1,5 @@
+{
+  "mappings": {},
+  "reason": "Managed service, not contacted. No credentialed integration or substitute evaluator.",
+  "citations": ["https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html"]
+}

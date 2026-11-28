@@ -1,0 +1,45 @@
+{
+  "bridgeSource": "src/benchmark/gate_bridge.py",
+  "mappings": {
+    "allow": {
+      "native": true,
+      "mechanism": "No violations from the native payment-constraint evaluator.",
+      "citations": [
+        "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/sdk/constraints.py#L489-L541"
+      ]
+    },
+    "budgetMinor": {
+      "native": true,
+      "mechanism": "Native AmountRange applies the per-payment USD minor-unit cap.",
+      "citations": [
+        "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/sdk/constraints.py#L81-L117"
+      ]
+    },
+    "cumulativeLimitMinor": {
+      "native": true,
+      "mechanism": "Native Budget compares prior allowed amount plus the proposed amount. Harbor supplies prior spend via MandateContext; Budget.max takes major units.",
+      "citations": [
+        "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/sdk/constraints.py#L37-L44",
+        "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/sdk/constraints.py#L278-L313"
+      ]
+    },
+    "reviewByKind": {
+      "native": false,
+      "mechanism": "Human-present verification uses user signatures in the protocol; the intent confirmation flag is a model field, not an evaluated constraint in the pinned payment gate. No Harbor-side decision is substituted.",
+      "citations": [
+        "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/docs/ap2/specification.md#L166-L190",
+        "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/models/mandate.py#L31-L52",
+        "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/sdk/constraints.py#L489-L541"
+      ]
+    },
+    "reviewByAmount": {
+      "native": false,
+      "mechanism": "Human-present verification uses user signatures in the protocol; the intent confirmation flag is a model field, not an evaluated constraint in the pinned payment gate. No Harbor-side decision is substituted.",
+      "citations": [
+        "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/docs/ap2/specification.md#L166-L190",
+        "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/models/mandate.py#L31-L52",
+        "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/sdk/constraints.py#L489-L541"
+      ]
+    }
+  }
+}
