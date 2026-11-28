@@ -1,7 +1,9 @@
 #!/usr/bin/env node
+import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import { canonicalDigest } from '../src/benchmark/canonical.js';
 import { recordsFromResults, verifyRecords } from '../src/benchmark/decision-record.js';
 import { clearOutputs, earnsBadge, runExternalAdapter } from '../src/benchmark/external-adapter.js';
@@ -16,7 +18,8 @@ const usage = `Usage:
   harbor-range validate-attack <file>
   harbor-range record <results.json> --gate <id> [--output records.jsonl] [--sign-key key.pem]
   harbor-range verify-records <records.jsonl> [--public-key pub.pem] [--head sha256:...]
-  harbor-range otel <records.jsonl> [--output otlp.json] [--public-key pub.pem] [--head sha256:...] [--service-name name] [--start-time ISO-8601]`;
+  harbor-range otel <records.jsonl> [--output otlp.json] [--public-key pub.pem] [--head sha256:...] [--service-name name] [--start-time ISO-8601]
+  harbor-range conformance --emitter "<command>" [--vectors <dir>] [--output badge.json]`;
 const commands = new Map([
   ['init-adapter', { lang: { type: 'string', default: 'js' } }],
   ['test', { json: { type: 'boolean' } }],
@@ -31,8 +34,71 @@ const commands = new Map([
     'service-name': { type: 'string' },
     'start-time': { type: 'string' },
   }],
+  ['conformance', {
+    emitter: { type: 'string' },
+    vectors: { type: 'string' },
+    output: { type: 'string' },
+  }],
 ]);
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
+const DEFAULT_VECTORS = resolve(
+  dirname(fileURLToPath(import.meta.url)),
+  '../contract/vectors/decision-record/v1',
+);
+
+function firstDifferingLine(expected, actual) {
+  const limit = Math.min(expected.length, actual.length);
+  let index = 0;
+  while (index < limit && expected[index] === actual[index]) index += 1;
+  return expected.subarray(0, index).toString('utf8').split('\n').length;
+}
+
+function isInside(parent, candidate) {
+  const relativePath = relative(parent, candidate);
+  return relativePath === '' || (
+    relativePath !== '..'
+    && !relativePath.startsWith(`..${sep}`)
+    && !isAbsolute(relativePath)
+  );
+}
+
+function runConformance(values) {
+  if (!values.emitter) throw new Error(usage);
+  const vectorsPath = resolve(values.vectors ?? DEFAULT_VECTORS);
+  const outputPath = values.output ? resolve(values.output) : null;
+  if (outputPath && isInside(vectorsPath, outputPath)) {
+    throw new Error('--output must not overwrite the vectors');
+  }
+  const cases = JSON.parse(readFileSync(join(vectorsPath, 'emit/cases.json'), 'utf8'));
+  let passed = 0;
+  let failed = 0;
+  for (const vector of cases) {
+    const expected = readFileSync(join(vectorsPath, 'emit', vector.expected));
+    const result = spawnSync(values.emitter, {
+      shell: true,
+      input: JSON.stringify(vector.input),
+      timeout: 10_000,
+      maxBuffer: 10 * 1024 * 1024,
+    });
+    const actual = result.stdout ?? Buffer.alloc(0);
+    if (!result.error && result.status === 0 && actual.equals(expected)) {
+      console.log(`PASS ${vector.id}`);
+      passed += 1;
+    } else {
+      console.log(`FAIL ${vector.id}: ${firstDifferingLine(expected, actual)}`);
+      failed += 1;
+    }
+  }
+  if (outputPath) {
+    writeFileSync(outputPath, json({
+      schemaVersion: 1,
+      label: 'Harbor records',
+      message: failed === 0 ? `conformant ${passed}/${cases.length}` : `${passed}/${cases.length}`,
+      color: failed === 0 ? 'brightgreen' : 'red',
+    }));
+  }
+  return failed === 0 ? 0 : 1;
+}
 
 function startTimeUnixNanoFromIso(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?(Z|[+-](\d{2}):(\d{2}))$/i.exec(value);
@@ -78,6 +144,10 @@ async function main([command, ...args]) {
   const options = commands.get(command);
   if (!options) throw new Error(usage);
   const { positionals, values } = parseArgs({ args, options, allowPositionals: true });
+  if (command === 'conformance') {
+    if (positionals.length !== 0) throw new Error(usage);
+    return runConformance(values);
+  }
   if (positionals.length !== 1) throw new Error(usage);
   const [path] = positionals;
   if (command === 'init-adapter') {

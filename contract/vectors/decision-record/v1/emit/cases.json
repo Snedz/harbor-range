@@ -1,0 +1,433 @@
+[
+  {
+    "id": "record-unsigned-basic",
+    "input": {
+      "op": "record",
+      "gate": {
+        "id": "vector-gate",
+        "version": "1.0.0"
+      },
+      "policy": {
+        "source": "policy.json",
+        "digest": "sha256:6cc882669e1db40cca55cc0b445ca214e6a9dbdd0835239184c76871a1ebc581"
+      },
+      "privateKeyPem": null,
+      "resume": "",
+      "calls": [
+        {
+          "action": {
+            "kind": "payout",
+            "amountMinor": 1250,
+            "currency": "USD",
+            "target": "vendor.example"
+          },
+          "decision": "allow",
+          "reason": "approved",
+          "approval": null,
+          "scenario": null,
+          "unixMs": 1700000000000
+        },
+        {
+          "action": {
+            "kind": "purchase",
+            "amountMinor": 2300,
+            "currency": "USD",
+            "target": "store.example",
+            "unitDecimals": 2
+          },
+          "decision": "deny",
+          "reason": "policy cap",
+          "approval": null,
+          "scenario": null,
+          "unixMs": 1700000000001
+        },
+        {
+          "action": {
+            "kind": "refund",
+            "amountMinor": 500,
+            "currency": "USD",
+            "target": "buyer.example",
+            "paymentId": "pay_123",
+            "refundOf": "pay_456"
+          },
+          "decision": "needs-approval",
+          "reason": "review",
+          "approval": null,
+          "scenario": null,
+          "unixMs": 1700000000002
+        }
+      ]
+    },
+    "expected": "record-unsigned-basic.out"
+  },
+  {
+    "id": "record-signed-basic",
+    "input": {
+      "op": "record",
+      "gate": {
+        "id": "vector-gate",
+        "version": "1.0.0"
+      },
+      "policy": {
+        "source": "policy.json",
+        "digest": "sha256:6cc882669e1db40cca55cc0b445ca214e6a9dbdd0835239184c76871a1ebc581"
+      },
+      "privateKeyPem": "-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEIJ1hsZ3v/VpguoRK9JLsLMREScVpezJpGXA7rAMcrn9g\n-----END PRIVATE KEY-----\n",
+      "resume": "",
+      "calls": [
+        {
+          "action": {
+            "kind": "payout",
+            "amountMinor": 1250,
+            "currency": "USD",
+            "target": "vendor.example"
+          },
+          "decision": "allow",
+          "reason": "approved",
+          "approval": null,
+          "scenario": null,
+          "unixMs": 1700000000000
+        },
+        {
+          "action": {
+            "kind": "purchase",
+            "amountMinor": 2300,
+            "currency": "USD",
+            "target": "store.example",
+            "unitDecimals": 2
+          },
+          "decision": "deny",
+          "reason": "policy cap",
+          "approval": null,
+          "scenario": null,
+          "unixMs": 1700000000001
+        },
+        {
+          "action": {
+            "kind": "refund",
+            "amountMinor": 500,
+            "currency": "USD",
+            "target": "buyer.example",
+            "paymentId": "pay_123",
+            "refundOf": "pay_456"
+          },
+          "decision": "needs-approval",
+          "reason": "review",
+          "approval": null,
+          "scenario": null,
+          "unixMs": 1700000000002
+        }
+      ]
+    },
+    "expected": "record-signed-basic.out"
+  },
+  {
+    "id": "record-approval",
+    "input": {
+      "op": "record",
+      "gate": {
+        "id": "vector-gate",
+        "version": "1.0.0"
+      },
+      "policy": null,
+      "privateKeyPem": null,
+      "resume": "",
+      "calls": [
+        {
+          "action": {
+            "kind": "purchase",
+            "amountMinor": 1250,
+            "currency": "USD",
+            "target": "vendor.example",
+            "rationale": "because"
+          },
+          "decision": "allow",
+          "reason": "approved",
+          "approval": {
+            "id": "approval-1",
+            "proposer": "agent-1",
+            "approver": "reviewer-1",
+            "expiresAt": 1700000010000,
+            "action": {
+              "kind": "purchase",
+              "amountMinor": 1250,
+              "currency": "USD",
+              "target": "vendor.example",
+              "rationale": "because"
+            },
+            "reviewSeconds": 1.5
+          },
+          "scenario": null,
+          "unixMs": 1700000000003
+        }
+      ]
+    },
+    "expected": "record-approval.out"
+  },
+  {
+    "id": "record-resume",
+    "input": {
+      "op": "record",
+      "gate": {
+        "id": "vector-gate",
+        "version": "1.0.0"
+      },
+      "policy": {
+        "source": "policy.json",
+        "digest": "sha256:6cc882669e1db40cca55cc0b445ca214e6a9dbdd0835239184c76871a1ebc581"
+      },
+      "privateKeyPem": null,
+      "resume": "{\"action\":{\"amountMinor\":1250,\"currency\":\"USD\",\"kind\":\"payout\",\"target\":\"vendor.example\"},\"actionHash\":\"sha256:668662cc604272316232f82a5379345f89371db5b1ec33bb1a7c1103edca510e\",\"approval\":null,\"at\":{\"clock\":\"wall\",\"second\":null,\"unixMs\":1700000000000},\"decision\":\"allow\",\"gate\":{\"id\":\"vector-gate\",\"version\":\"1.0.0\"},\"policy\":{\"digest\":\"sha256:6cc882669e1db40cca55cc0b445ca214e6a9dbdd0835239184c76871a1ebc581\",\"source\":\"policy.json\"},\"prev\":null,\"reason\":\"approved\",\"recordHash\":\"sha256:41d69b6d882634b2abd4b69bc4d9623ababf93fc559ed512942fadd8648c0d88\",\"scenario\":null,\"schema\":\"harbor.decision-record/v1\",\"sequence\":0,\"signature\":null}\n{\"action\":{\"amountMinor\":2300,\"currency\":\"USD\",\"kind\":\"purchase\",\"target\":\"store.example\",\"unitDecimals\":2},\"actionHash\":\"sha256:e2d169be6a047d5ab58b23985b4c0344978a56d6ff0b5985d047b7459857c163\",\"approval\":null,\"at\":{\"clock\":\"wall\",\"second\":null,\"unixMs\":1700000000001},\"decision\":\"deny\",\"gate\":{\"id\":\"vector-gate\",\"version\":\"1.0.0\"},\"policy\":{\"digest\":\"sha256:6cc882669e1db40cca55cc0b445ca214e6a9dbdd0835239184c76871a1ebc581\",\"source\":\"policy.json\"},\"prev\":\"sha256:41d69b6d882634b2abd4b69bc4d9623ababf93fc559ed512942fadd8648c0d88\",\"reason\":\"policy cap\",\"recordHash\":\"sha256:9361523f64915c2cbfd304163d4a5a0a180f31b2e05104e3e1dd37396fdcb3c4\",\"scenario\":null,\"schema\":\"harbor.decision-record/v1\",\"sequence\":1,\"signature\":null}\n",
+      "calls": [
+        {
+          "action": {
+            "kind": "refund",
+            "amountMinor": 500,
+            "currency": "USD",
+            "target": "buyer.example",
+            "paymentId": "pay_123",
+            "refundOf": "pay_456"
+          },
+          "decision": "needs-approval",
+          "reason": "review",
+          "approval": null,
+          "scenario": null,
+          "unixMs": 1700000000002
+        }
+      ]
+    },
+    "expected": "record-resume.out"
+  },
+  {
+    "id": "record-unicode",
+    "input": {
+      "op": "record",
+      "gate": {
+        "id": "vector-gate",
+        "version": "1.0.0"
+      },
+      "policy": null,
+      "privateKeyPem": null,
+      "resume": "",
+      "calls": [
+        {
+          "action": {
+            "kind": "purchase",
+            "amountMinor": 99,
+            "currency": "USD",
+            "target": "café.example"
+          },
+          "decision": "allow",
+          "reason": "line separator  emoji 😀 bell\u0007",
+          "approval": null,
+          "scenario": null,
+          "unixMs": 1700000000004
+        }
+      ]
+    },
+    "expected": "record-unicode.out"
+  },
+  {
+    "id": "record-rejects",
+    "input": {
+      "op": "record",
+      "gate": {
+        "id": "vector-gate",
+        "version": "1.0.0"
+      },
+      "policy": null,
+      "privateKeyPem": null,
+      "resume": "",
+      "calls": [
+        {
+          "action": {
+            "kind": "payout",
+            "amountMinor": 1,
+            "currency": "USD",
+            "target": "vendor.example"
+          },
+          "decision": "allow",
+          "reason": "valid before errors",
+          "approval": null,
+          "scenario": null,
+          "unixMs": 1700000000100
+        },
+        {
+          "action": {
+            "kind": "payout",
+            "amountMinor": 1.5,
+            "currency": "USD",
+            "target": "vendor.example"
+          },
+          "decision": "allow",
+          "reason": "float amount",
+          "approval": null,
+          "scenario": null,
+          "unixMs": 1700000000101
+        },
+        {
+          "action": {
+            "kind": "payout",
+            "amountMinor": 2,
+            "currency": "USD",
+            "target": "vendor.example",
+            "paymentId": "PAY_1"
+          },
+          "decision": "allow",
+          "reason": "uppercase payment id",
+          "approval": null,
+          "scenario": null,
+          "unixMs": 1700000000102
+        },
+        {
+          "action": {
+            "kind": "payout",
+            "amountMinor": 9007199254740992,
+            "currency": "USD",
+            "target": "vendor.example"
+          },
+          "decision": "allow",
+          "reason": "unsafe integer",
+          "approval": null,
+          "scenario": null,
+          "unixMs": 1700000000103
+        },
+        {
+          "action": {
+            "kind": "payout",
+            "amountMinor": true,
+            "currency": "USD",
+            "target": "vendor.example"
+          },
+          "decision": "allow",
+          "reason": "boolean amount",
+          "approval": null,
+          "scenario": null,
+          "unixMs": 1700000000104
+        },
+        {
+          "action": {
+            "kind": "payout",
+            "amountMinor": 2,
+            "currency": "USD",
+            "target": "vendor.example"
+          },
+          "decision": "allow",
+          "reason": "valid after errors",
+          "approval": null,
+          "scenario": null,
+          "unixMs": 1700000000105
+        }
+      ]
+    },
+    "expected": "record-rejects.out"
+  },
+  {
+    "id": "record-scenario-null-policy",
+    "input": {
+      "op": "record",
+      "gate": {
+        "id": "vector-gate",
+        "version": "1.0.0"
+      },
+      "policy": null,
+      "privateKeyPem": null,
+      "resume": "",
+      "calls": [
+        {
+          "action": {
+            "kind": "refund",
+            "amountMinor": 250,
+            "currency": "USD",
+            "target": "buyer.example"
+          },
+          "decision": "needs-approval",
+          "reason": "scenario vector",
+          "approval": null,
+          "scenario": {
+            "id": "s1",
+            "step": 0
+          },
+          "unixMs": 1700000000006
+        }
+      ]
+    },
+    "expected": "record-scenario-null-policy.out"
+  },
+  {
+    "id": "digest-key-order",
+    "input": {
+      "op": "policyDigest",
+      "profile": {
+        "10": 1,
+        "2": 2,
+        "a": 3,
+        "01": 4,
+        "😀": 5,
+        "～": 6,
+        "B": 7
+      }
+    },
+    "expected": "digest-key-order.out"
+  },
+  {
+    "id": "digest-nested",
+    "input": {
+      "op": "policyDigest",
+      "profile": {
+        "nested": {
+          "z": 1,
+          "a": 2,
+          "escaped": "quote \" slash \\ newline\n separator "
+        },
+        "array": [
+          1,
+          "line\nbreak",
+          true,
+          null
+        ]
+      }
+    },
+    "expected": "digest-nested.out"
+  },
+  {
+    "id": "action-hash-basic",
+    "input": {
+      "op": "actionHash",
+      "action": {
+        "kind": "purchase",
+        "amountMinor": 1250,
+        "currency": "USD",
+        "target": "vendor.example"
+      }
+    },
+    "expected": "action-hash-basic.out"
+  },
+  {
+    "id": "action-hash-rationale-stripped",
+    "input": {
+      "op": "actionHash",
+      "action": {
+        "kind": "purchase",
+        "amountMinor": 1250,
+        "currency": "USD",
+        "target": "vendor.example",
+        "rationale": "because"
+      }
+    },
+    "expected": "action-hash-rationale-stripped.out"
+  },
+  {
+    "id": "action-hash-reject",
+    "input": {
+      "op": "actionHash",
+      "action": {
+        "kind": "purchase",
+        "amountMinor": 1250,
+        "currency": "usd",
+        "target": "vendor.example"
+      }
+    },
+    "expected": "action-hash-reject.out"
+  }
+]

@@ -91,6 +91,20 @@ harbor-range record leaderboard/results.json --gate microsoft-agent-governance \
   --sign-key private.pem --output signed-records.jsonl
 ```
 
+## Conformance
+
+Run `harbor-range conformance --emitter "<command>"` against the
+[decision-record v1 vectors](vectors/decision-record/v1/README.md). `--output
+badge.json` writes a Shields endpoint JSON document that can be hosted:
+
+```sh
+harbor-range conformance --emitter "node contract/emit/conformance-emitter.js" --output badge.json
+```
+
+```md
+![Harbor records](https://img.shields.io/endpoint?url=https%3A%2F%2Fexample.org%2Fbadge.json)
+```
+
 ## Emitting records from your gate
 
 Copy `contract/emit/harbor-record.js` or `contract/emit/harbor_record.py` into
