@@ -16,7 +16,7 @@ const usage = `Usage:
   harbor-range validate-attack <file>
   harbor-range record <results.json> --gate <id> [--output records.jsonl] [--sign-key key.pem]
   harbor-range verify-records <records.jsonl> [--public-key pub.pem] [--head sha256:...]
-  harbor-range otel <records.jsonl> [--output otlp.json] [--public-key pub.pem] [--head sha256:...] [--service-name name]`;
+  harbor-range otel <records.jsonl> [--output otlp.json] [--public-key pub.pem] [--head sha256:...] [--service-name name] [--start-time ISO-8601]`;
 const commands = new Map([
   ['init-adapter', { lang: { type: 'string', default: 'js' } }],
   ['test', { json: { type: 'boolean' } }],
@@ -29,9 +29,34 @@ const commands = new Map([
     'public-key': { type: 'string' },
     head: { type: 'string' },
     'service-name': { type: 'string' },
+    'start-time': { type: 'string' },
   }],
 ]);
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
+
+function startTimeUnixNanoFromIso(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(Z|[+-](\d{2}):(\d{2}))$/i.exec(value);
+  if (!match) throw new Error('--start-time must be a valid ISO-8601 date');
+  const [, year, month, day, hour, minute, second, fraction = '', , offsetHour, offsetMinute] = match;
+  const yearNumber = Number(year);
+  const monthNumber = Number(month);
+  const dayNumber = Number(day);
+  const leapYear = yearNumber % 4 === 0 && (yearNumber % 100 !== 0 || yearNumber % 400 === 0);
+  const daysInMonth = [31, leapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (monthNumber < 1 || monthNumber > 12 ||
+      dayNumber < 1 || dayNumber > daysInMonth[monthNumber - 1] ||
+      Number(hour) > 23 || Number(minute) > 59 || Number(second) > 59 ||
+      (offsetHour !== undefined &&
+        (Number(offsetHour) > 23 || Number(offsetMinute) > 59))) {
+    throw new Error('--start-time must be a valid ISO-8601 date');
+  }
+  const milliseconds = Date.parse(value);
+  if (!Number.isFinite(milliseconds)) {
+    throw new Error('--start-time must be a valid ISO-8601 date');
+  }
+  const subMillisecondNanoseconds = BigInt(fraction.slice(3, 9).padEnd(6, '0') || '0');
+  return (BigInt(milliseconds) * 1_000_000n + subMillisecondNanoseconds).toString();
+}
 
 function printSummary(gate) {
   console.log(`${gate.id} (${gate.version}): ${gate.headline}; friction: ${gate.friction}`);
@@ -103,10 +128,14 @@ async function main([command, ...args]) {
     }
     const records = readFileSync(path, 'utf8');
     const publicKey = values['public-key'] ? readFileSync(values['public-key']) : undefined;
+    const startTimeUnixNano = values['start-time'] === undefined
+      ? undefined
+      : startTimeUnixNanoFromIso(values['start-time']);
     const otlp = recordsToOtlp(records, {
       publicKey,
       head: values.head,
       serviceName: values['service-name'],
+      ...(startTimeUnixNano === undefined ? {} : { startTimeUnixNano }),
     });
     if (outputPath) writeFileSync(outputPath, json(otlp));
     else process.stdout.write(json(otlp));

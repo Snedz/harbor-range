@@ -101,6 +101,14 @@ harbor-range otel records.jsonl --head sha256:... --output otlp.json
 curl -X POST -H 'Content-Type: application/json' --data @otlp.json http://localhost:4318/v1/traces
 ```
 
+The default timestamps are both `"0"` for deterministic output. Collectors
+such as Jaeger that search by time need `--start-time`; it accepts an ISO-8601
+date, and each record's span advances by 1,000 nanoseconds from that base:
+
+```sh
+harbor-range otel records.jsonl --head sha256:... --start-time 2026-01-02T03:04:05Z --output otlp.json
+```
+
 The export contains one `execute_tool <action.kind>` internal span per record,
 in sequence order. The mapping is:
 
@@ -124,9 +132,8 @@ Span IDs are the first 16 hex characters of each record hash. Each span after
 sequence zero uses the previous span ID as its parent. The trace ID is the
 first 32 hex characters of SHA-256 over `<gate.id>\n<last recordHash>`, so
 identical records produce an identical trace. Record fixture times contain no
-wall-clock time: both OTLP timestamps are `"0"`, and the fixture offset is
-emitted only as `harbor.at.second`. A deny is a decision, not an error, so the
-OTLP status is unset.
+wall-clock time; the fixture offset is emitted only as `harbor.at.second`. A
+deny is a decision, not an error, so the OTLP status is unset.
 
 Action amount, currency, and target are deliberately omitted from telemetry,
 which may be less protected than the record file; the action hash binds those

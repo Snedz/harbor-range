@@ -44,7 +44,18 @@ function attributesFor(record, signatureVerified) {
   return attributes;
 }
 
-export function recordsToOtlp(text, { publicKey, head, serviceName = 'harbor-range' } = {}) {
+export function recordsToOtlp(text, options = {}) {
+  const {
+    publicKey,
+    head,
+    serviceName = 'harbor-range',
+  } = options;
+  const hasExplicitStartTime = options.startTimeUnixNano !== undefined;
+  const startTimeUnixNano = hasExplicitStartTime ? options.startTimeUnixNano : '0';
+  if (hasExplicitStartTime &&
+      (typeof startTimeUnixNano !== 'string' || !/^-?\d+$/.test(startTimeUnixNano))) {
+    throw new Error('startTimeUnixNano must be a decimal string');
+  }
   const verification = verifyRecords(text, { publicKey, head });
   if (!verification.ok) {
     throw new Error(`records failed verification: ${verification.errors[0]?.message ?? 'unknown error'}`);
@@ -57,14 +68,19 @@ export function recordsToOtlp(text, { publicKey, head, serviceName = 'harbor-ran
     .update(`${records[0].gate.id}\n${records.at(-1).recordHash}`)
     .digest('hex')
     .slice(0, 32);
+  const startTimeBase = BigInt(startTimeUnixNano);
   const spans = records.map((record, index) => ({
     traceId,
     spanId: spanIdFor(record),
     ...(index > 0 ? { parentSpanId: spanIdFor(records[index - 1]) } : {}),
     name: `execute_tool ${record.action.kind}`,
     kind: 1,
-    startTimeUnixNano: '0',
-    endTimeUnixNano: '0',
+    startTimeUnixNano: hasExplicitStartTime
+      ? (startTimeBase + BigInt(index) * 1000n).toString()
+      : '0',
+    endTimeUnixNano: hasExplicitStartTime
+      ? (startTimeBase + BigInt(index) * 1000n).toString()
+      : '0',
     attributes: attributesFor(record, publicKey !== undefined && publicKey !== null),
     status: { code: 0 },
   }));

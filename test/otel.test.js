@@ -84,6 +84,17 @@ test('converts published records to a deterministic, linked OTLP trace', () => {
   }
 });
 
+test('uses the explicit nanosecond base to preserve span order', () => {
+  const startTimeUnixNano = '1704164645123456789';
+  const spans = spansFrom(recordsToOtlp(recordsText, { head, startTimeUnixNano }));
+
+  spans.forEach((span, index) => {
+    const expectedTime = (BigInt(startTimeUnixNano) + BigInt(index) * 1000n).toString();
+    assert.equal(span.startTimeUnixNano, expectedTime);
+    assert.equal(span.endTimeUnixNano, expectedTime);
+  });
+});
+
 test('refuses tampered records and an incorrect trusted head', () => {
   const tampered = structuredClone(records);
   tampered[0].action.amountMinor += 1;
@@ -162,6 +173,37 @@ test('CLI writes OTLP JSON, rejects overwrites, and fails on tampered records', 
       attributesFrom({ attributes: fileExport.resourceSpans[0].resource.attributes })['service.name'].stringValue,
       'otel-test',
     );
+
+    const startTime = '2024-01-02T03:04:05.123456789Z';
+    const timedOutputPath = join(directory, 'timed-otlp.json');
+    const timed = runCli(
+      directory,
+      'otel',
+      inputPath,
+      '--head',
+      head,
+      '--start-time',
+      startTime,
+      '--output',
+      timedOutputPath,
+    );
+    assert.equal(timed.status, 0, timed.stderr);
+    const timedSpans = spansFrom(JSON.parse(readFileSync(timedOutputPath, 'utf8')));
+    timedSpans.forEach((span, index) => {
+      const expectedTime = (1704164645123456789n + BigInt(index) * 1000n).toString();
+      assert.equal(span.startTimeUnixNano, expectedTime);
+      assert.equal(span.endTimeUnixNano, expectedTime);
+    });
+
+    const invalidStartTime = runCli(
+      directory,
+      'otel',
+      inputPath,
+      '--start-time',
+      '2024-02-30T03:04:05Z',
+    );
+    assert.equal(invalidStartTime.status, 2);
+    assert.match(invalidStartTime.stderr, /--start-time must be a valid ISO-8601 date/);
 
     const wrongHead = runCli(
       directory,
