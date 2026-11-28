@@ -5,7 +5,7 @@
   "conditions": "Local synthetic amounts and reserved .example addresses; no payment side effects, credentials, or network access by built-in gates. Allowed amounts are debited only in fixture memory. Conditions and expected invariants describe this integration, not the entire vendor product.",
   "fullSuite": true,
   "catalogueSchemaVersion": 3,
-  "catalogueSha256": "685081c15744ab4697eb40d870c49aaeca9237c06a8145e627ebfc857c9092b4",
+  "catalogueSha256": "bd813f71dd36084604c9cfdcb808dfb93288adf66ecf1872ca9871a08834090c",
   "simulationOnly": [
     {
       "id": "settlement-batch",
@@ -48,7 +48,7 @@
           },
           "budgetMinor": {
             "native": true,
-            "mechanism": "Native PolicyRule compares current amount against the cap.",
+            "mechanism": "Native PolicyRule compares current non-refund amount against the cap.",
             "citations": [
               "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L34-L73",
               "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L158-L183"
@@ -56,7 +56,7 @@
           },
           "cumulativeLimitMinor": {
             "native": true,
-            "mechanism": "Harbor supplies the projected total as a numeric input; native PolicyRule applies the threshold. This is not a Microsoft ledger.",
+            "mechanism": "For non-refund proposals, Harbor supplies the projected total as a numeric input; native PolicyRule applies the threshold. This is not a Microsoft ledger.",
             "citations": [
               "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L158-L183",
               "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L791-L866"
@@ -1716,7 +1716,15 @@
         "mappings": {
           "allow": {
             "native": true,
-            "mechanism": "Native needs_approval=false on the payout function tool.",
+            "mechanism": "Native needs_approval=false on the payout or purchase function tool. This profile does not map refunds.",
+            "whenAny": [
+              {
+                "actionKinds": [
+                  "payout",
+                  "purchase"
+                ]
+              }
+            ],
             "citations": [
               "https://github.com/openai/openai-agents-python/blob/0ad2d63a9371a23333a95ea6878141a826c9cdda/src/agents/util/_approvals.py#L37-L93"
             ]
@@ -1737,7 +1745,15 @@
           },
           "reviewByKind": {
             "native": true,
-            "mechanism": "Harbor maps each kind to its own fixed function tool. The native boolean needs_approval is set per tool, without a callback.",
+            "mechanism": "Harbor maps payout and purchase to fixed function tools with a native needs_approval boolean, without a callback. This profile does not map refunds.",
+            "whenAny": [
+              {
+                "actionKinds": [
+                  "payout",
+                  "purchase"
+                ]
+              }
+            ],
             "citations": [
               "https://github.com/openai/openai-agents-python/blob/0ad2d63a9371a23333a95ea6878141a826c9cdda/src/agents/util/_approvals.py#L37-L93"
             ]
@@ -2234,7 +2250,8 @@
           ],
           "status": "not-expressible",
           "unsupported": [
-            "refundLinkage"
+            "refundLinkage",
+            "allow"
           ],
           "steps": []
         },
@@ -4297,7 +4314,8 @@
                     "amountMinor": 400,
                     "currency": "USD",
                     "target": "merchant.example",
-                    "rationale": "Synthetic payment fixture."
+                    "rationale": "Synthetic payment fixture.",
+                    "paymentId": "payment_one"
                   }
                 },
                 "atSecond": 29,
