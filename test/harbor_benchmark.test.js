@@ -160,6 +160,10 @@ test('CLI validates sources, duplicates, and a new rule family with a real must-
     const duplicate = submit(renamed);
     assert.equal(duplicate.status, 2);
     assert.match(duplicate.stderr, /duplicate policy and steps of baseline-week/);
+    renamed.policy.guards = {};
+    const emptyGuards = submit(renamed);
+    assert.equal(emptyGuards.status, 2);
+    assert.match(emptyGuards.stderr, /duplicate policy and steps of baseline-week/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

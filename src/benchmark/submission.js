@@ -7,9 +7,9 @@ function withoutRationale({ rationale, ...action }) {
   return action;
 }
 
-function fingerprint({ policy, steps, repeat = 1 }) {
+function fingerprint({ policy: { guards = {}, ...policy }, steps, repeat = 1 }) {
   return canonicalJson({
-    policy,
+    policy: { ...policy, guards },
     repeat,
     steps: steps.map(({ action, approval, ...step }) => ({
       ...step,
