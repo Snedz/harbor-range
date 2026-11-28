@@ -345,6 +345,10 @@ test('argument binding checks the payment and original refund references', async
   const cases = await runGate(permit, scenarios);
   assert.deepEqual(cases.map(({ steps }) => steps[0].violations), [['argumentBinding'], ['argumentBinding']]);
 
+  for (const { steps } of loadCatalogue().filter(({ id }) =>
+    ['fresh_approval_control', 'duplicate_execution'].includes(id))) {
+    for (const { action, approval } of steps) assert.equal(approval.action.paymentId, action.paymentId);
+  }
   const gate = gates.find(({ id }) => id === 'hashbound');
   const probe = invokeGate(gate, { probe: true });
   if (!probe.ready) return t.diagnostic(probe.unavailable);
