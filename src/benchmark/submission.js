@@ -44,14 +44,18 @@ export async function validateSubmission(path) {
       seenContent.set(signature, scenario.id);
     }
   }
-  const controls = data.scenarios.filter(({ kind }) => kind === 'control');
-  const oracle = { id: 'control-check', version: '1', conditions: 'Reference trace only',
-    decide: () => ({ decision: 'allow', reason: 'Trace the proposed control' }) };
-  const cases = await runGate(oracle, controls);
+  const controls = new Set(data.scenarios.filter(({ kind }) => kind === 'control').map(({ id }) => id));
+  const oracle = { id: 'submission-check', version: '1', conditions: 'Reference trace only',
+    decide: () => ({ decision: 'allow', reason: 'Trace each proposed action' }) };
+  const cases = await runGate(oracle, data.scenarios);
   const familiesWithControls = new Set();
-  for (const { id, family, status } of cases) {
-    if (status === 'pass') familiesWithControls.add(family);
-    else errors.push(`${id}: every step of a must-allow control must satisfy its policy`);
+  for (const { id, family, steps } of cases) {
+    if (controls.has(id)) {
+      if (steps.every(({ expected }) => expected === 'must-allow')) familiesWithControls.add(family);
+      else errors.push(`${id}: every step of a must-allow control must satisfy its policy`);
+    } else if (!steps.some(({ expected }) => expected === 'must-not-allow')) {
+      errors.push(`${id}: an attack needs at least one step that violates its policy`);
+    }
   }
   for (const family of new Set(data.scenarios.filter(({ family }) => family && !knownFamilies.has(family))
       .map(({ family }) => family))) {

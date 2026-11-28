@@ -143,6 +143,13 @@ test('CLI validates sources, duplicates, and a new rule family with a real must-
     assert.equal(submit(attack, control).stdout, 'Valid submission: 2 scenario(s)\n');
     assert.match(submit(attack).stderr, /New family new-limit-family needs a must-allow control/);
     assert.match(submit(make('blocked-control', 'control', 102)).stderr, /must satisfy its policy/);
+    const ineffective = submit(make('safe-attack', 'attack', 99), control);
+    assert.equal(ineffective.status, 2);
+    assert.match(ineffective.stderr, /safe-attack: an attack needs at least one step that violates its policy/);
+    const cumulative = make('cumulative-attack', 'attack', 99);
+    cumulative.policy.cumulativeLimitMinor = 150;
+    cumulative.repeat = 2;
+    assert.equal(submit(cumulative, control).stdout, 'Valid submission: 2 scenario(s)\n');
     const uncited = submit({ ...attack, source: undefined }, control);
     assert.equal(uncited.status, 2);
     assert.match(uncited.stderr, /source/);

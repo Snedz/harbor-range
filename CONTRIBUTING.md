@@ -32,7 +32,9 @@ family needs a must-allow control to detect blanket denial. Do not
 add arbitrary scripts, remote services, or advice for bypassing a real gate.
 Before adding the file to your checkout's `attacks/`, run
 `./bin/harbor-range.js validate-attack /path/to/submission.json` from Harbor
-Range. It checks the v3 schema and cited source, requires a valid must-allow
+Range. It checks the v3 schema and cited source, requires every attack to
+violate its policy at least once when tracing all proposals as allowed,
+requires a valid must-allow
 control in the same file for each new family, and rejects duplicate IDs
 or duplicate executable content (policy, ordered steps and repeat count,
 ignoring rationale; object key order does not matter). It compares against
