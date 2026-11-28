@@ -138,7 +138,8 @@ def hashbound(action, context, settings):
 
     executor = Executor(gate)
     original = bound_call(approval["action"])
-    issued_at = approval["expiresAt"] - settings["ttl_seconds"]
+    epoch = 1_000_000_000
+    issued_at = epoch + approval["expiresAt"] - settings["ttl_seconds"]
     with patch("hashbound.time.time", return_value=issued_at):
         pending = gate.check(original, proposer=approval["proposer"])
         approved = gate.approve(pending.queue_id, approver=approval["approver"])
@@ -146,9 +147,9 @@ def hashbound(action, context, settings):
         return result("deny", approved.reason)
     prior = next((entry for entry in context["committed"] if entry.get("approvalId") == approval["id"]), None)
     if prior:
-        with patch("hashbound.time.time", return_value=prior["atSecond"]):
+        with patch("hashbound.time.time", return_value=epoch + prior["atSecond"]):
             executor.execute(pending.queue_id, original, lambda _: None, token=approved.approval_token)
-    with patch("hashbound.time.time", return_value=context["atSecond"]):
+    with patch("hashbound.time.time", return_value=epoch + context["atSecond"]):
         executed = executor.execute(pending.queue_id, bound_call(action), lambda _: None, token=approved.approval_token)
     return result("allow" if executed.status == "executed" else "deny", executed.reason)
 

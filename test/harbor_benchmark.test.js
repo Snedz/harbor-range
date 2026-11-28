@@ -487,6 +487,15 @@ test('pinned HashBound uses spend=gate for an unapproved proposal and an approve
     context: { approval: control.approval, committed: [], atSecond: 0 } });
   assert.equal(executed.decision, 'allow');
   assert.match(executed.reason, /hash verified at approval AND at execution/);
+
+  const approval = { ...control.approval, expiresAt: 0 };
+  const atBoundary = invokeGate(gate, { action: control.action,
+    context: { approval, committed: [], atSecond: 0 } });
+  assert.equal(atBoundary.decision, 'allow');
+  const afterBoundary = invokeGate(gate, { action: control.action,
+    context: { approval, committed: [], atSecond: 1 } });
+  assert.equal(afterBoundary.decision, 'deny');
+  assert.match(afterBoundary.reason, /approval window has expired/);
 });
 
 test('adapter interface rejects invalid outcomes and missing reasons', async () => {
