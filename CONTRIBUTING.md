@@ -11,8 +11,9 @@ and one or more `steps` (each with a proposed `action`). If the same sequence
 repeats, use `repeat`. The ledger and approvals carry across passes. Explicit
 `atSecond` values are offsets from the start of each pass; a pass starts one
 second after the latest timestamp of the previous pass. Untimed steps advance
-one second from the latest timestamp so far. Approval expiry stays on the
-scenario clock.
+one second from the latest timestamp so far. Explicit timestamps may coincide
+but cannot move backward, including after untimed steps. Approval expiry
+stays on the scenario clock.
 Use integer minor units (declare `unitDecimals` for unit-sensitive cases),
 fictional `.example` targets, and no real
 authorization data, credentials, or executable code.

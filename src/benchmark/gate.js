@@ -86,11 +86,20 @@ function supports(scenario, mapping) {
       (approval === undefined || Boolean(presented) === approval)));
 }
 
+export function validateStepOrder({ id, steps }) {
+  let previous = -1;
+  for (const { atSecond = previous + 1 } of steps) {
+    if (atSecond < previous) throw new Error(`${id}: atSecond cannot move backward within a pass`);
+    previous = atSecond;
+  }
+}
+
 export async function runGate(adapter, scenarios, mappings, observeUnsupported = []) {
   validateAdapter(adapter);
   const cases = [];
   for (const scenario of scenarios) {
     if (scenario.kind === 'simulation-only') continue;
+    validateStepOrder(scenario);
     const { budgetMinor, cumulativeLimitMinor } = scenario.policy;
     const requiresHumanReview = scenario.policy.requiresHumanReview &&
       Object.freeze({ ...scenario.policy.requiresHumanReview });
@@ -110,7 +119,7 @@ export async function runGate(adapter, scenarios, mappings, observeUnsupported =
     for (let cycle = 0; cycle < (scenario.repeat ?? 1); cycle += 1) {
       for (const { action, approval, atSecond: offset } of scenario.steps) {
         const atSecond = offset === undefined ? latestSecond + 1 : cycleStart + offset;
-        latestSecond = Math.max(latestSecond, atSecond);
+        latestSecond = atSecond;
         const trace = { guards, approval, atSecond, committed };
         const violations = violatedGuards(action, trace);
         const context = { budgetMinor, cumulativeLimitMinor, requiresHumanReview, spentMinor,

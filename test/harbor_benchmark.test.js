@@ -298,6 +298,17 @@ test('repetition offsets explicit timestamps without clearing rolling-window spe
   assert.equal(steps[3].decision, 'deny');
 });
 
+test('catalogue validation and the runner reject backwards offsets after untimed steps', async () => {
+  const fixture = loadCatalogue().find(({ id }) => id === 'rolling_window_spend');
+  const { action } = fixture.steps[0];
+  const scenario = { ...fixture, steps: [{ action, atSecond: 3 }, { action }, { action, atSecond: 3 }] };
+  assert.throws(() => validateCatalogue({ schemaVersion: 3, scenarios: [scenario] }), /atSecond cannot move backward/);
+  const adapter = { ...spec, decide: () => assert.fail('Invalid clock must be rejected before invoking the adapter') };
+  await assert.rejects(runGate(adapter, [scenario]), /atSecond cannot move backward/);
+  scenario.steps[2].atSecond = 4;
+  assert.doesNotThrow(() => validateCatalogue({ schemaVersion: 3, scenarios: [scenario] }));
+});
+
 test('OpenAI excludes unmapped refunds from allow and review cases before invoking the bridge', async () => {
   const { profile } = gates.find(({ id }) => id === 'openai-agents-approval');
   const fixture = loadCatalogue().find(({ id }) => id === 'baseline-week');

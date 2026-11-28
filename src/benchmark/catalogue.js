@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
+import { validateStepOrder } from './gate.js';
 
 const directory = fileURLToPath(new URL('../../attacks/', import.meta.url));
 const schema = JSON.parse(readFileSync(join(directory, 'schema.v3.json'), 'utf8'));
@@ -12,6 +13,9 @@ const validate = validator.compile(schema);
 export function validateCatalogue(data, name = 'catalogue') {
   if (!validate(data)) {
     throw new Error(`${name}: ${validator.errorsText(validate.errors)}`);
+  }
+  for (const scenario of data.scenarios) {
+    if (scenario.steps) validateStepOrder(scenario);
   }
 }
 
