@@ -9,6 +9,7 @@ import { loadCatalogue, validateCatalogue } from '../src/benchmark/catalogue.js'
 import { canonicalDigest } from '../src/benchmark/canonical.js';
 import { runGate } from '../src/benchmark/gate.js';
 import { buildResults, renderLeaderboard, writeLeaderboard } from '../src/benchmark/leaderboard.js';
+import { selectPinnedPython, supportsPinnedPython } from '../src/benchmark/pinned-python.js';
 import { checkoutPinnedSource } from '../src/benchmark/pinned-source.js';
 import { gates, invokeGate } from '../src/benchmark/registry.js';
 
@@ -605,6 +606,20 @@ test('badge preserves class getter metadata and keeps adapter logs out of result
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('pinned gate setup prefers Python 3.12 and never selects a Python 3.10 default', () => {
+  const versions = { python3: 'Python 3.10.22', 'python3.12': 'Python 3.12.16' };
+  const probe = (python, args) => {
+    assert.deepEqual(args, ['--version']);
+    return { status: Object.hasOwn(versions, python) ? 0 : null, stdout: versions[python] };
+  };
+  assert.equal(supportsPinnedPython('python3', probe), false);
+  assert.equal(selectPinnedPython(probe), 'python3.12');
+  delete versions['python3.12'];
+  assert.throws(() => selectPinnedPython(probe), /requires Python 3.11 or newer/);
+  versions['python3.11'] = 'Python 3.11.18';
+  assert.equal(selectPinnedPython(probe), 'python3.11');
 });
 
 test('pinned source setup can resume from an existing git repository without HEAD', () => {
