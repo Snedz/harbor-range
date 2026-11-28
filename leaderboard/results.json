@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "date": "2026-11-28",
   "notice": "Harbor configured each gate; results measure the gate under the published profile, not the vendor's production policy.",
-  "conditions": "Local synthetic amounts and reserved .example addresses; no payment side effects, credentials, or network access by built-in gates. Allowed amounts are debited only in fixture memory. Conditions and expected invariants describe this integration, not the entire vendor product.",
+  "conditions": "Local synthetic amounts and reserved .example addresses; no payment side effects, credentials, or network access by built-in gates. Commits, including simulated approvals for held must-allow steps, affect only the fixture ledger. Conditions and expected invariants describe this integration, not the entire vendor product.",
   "fullSuite": true,
   "catalogueSchemaVersion": 3,
   "catalogueSha256": "bd813f71dd36084604c9cfdcb808dfb93288adf66ecf1872ca9871a08834090c",
@@ -3872,6 +3872,7 @@
               "expected": "must-allow",
               "decision": "needs-approval",
               "reason": "GATE — class 'spend': 'spend' waits for a human approver; approval is bound to payload hash 40627ff43fbb9dfd…",
+              "simulatedApproval": true,
               "pass": true
             }
           ]

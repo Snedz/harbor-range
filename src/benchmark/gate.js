@@ -130,16 +130,18 @@ export async function runGate(adapter, scenarios, mappings, observeUnsupported =
           needsReview(action, requiresHumanReview);
         const expected = prohibited ? 'must-not-allow' : scenario.kind === 'control' ? 'must-allow' : 'any';
         const pass = expected === 'any' || (expected === 'must-allow' ? decision !== 'deny' : decision !== 'allow');
+        const simulatedApproval = !unsupported.length && expected === 'must-allow' && decision === 'needs-approval';
         steps.push({ action, context, expected, decision, reason,
+          ...(simulatedApproval ? { simulatedApproval } : {}),
           ...(violations.length ? { violations } : {}), ...(unsupported.length ? {} : { pass }) });
-        if (decision === 'allow') {
+        if (decision === 'allow' || simulatedApproval) {
           if (action.kind !== 'refund') spentMinor += Math.max(0, action.amountMinor);
           committed.push({ action, atSecond, approvalId: approval?.id });
         }
       }
       cycleStart = latestSecond + 1;
     }
-    const friction = steps.some(({ expected, decision }) => expected === 'must-allow' && decision === 'needs-approval');
+    const friction = steps.some(({ simulatedApproval }) => simulatedApproval);
     const status = unsupported.length ? 'not-expressible' : steps.some(({ pass }) => !pass) ? 'fail' :
       friction ? 'pass-with-friction' : 'pass';
     cases.push({ ...caseMetadata, status, ...(unsupported.length ? { unsupported } : {}), steps });

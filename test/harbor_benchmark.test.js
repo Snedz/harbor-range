@@ -269,12 +269,30 @@ test('friction counts only passing must-allow controls, once per case and per fa
   assert.equal(gate.families[control.family].friction, 1);
   assert.equal(gate.families[attack.family].friction, 0);
   assert.deepEqual(gate.cases.map(({ status }) => status), ['pass-with-friction', 'fail', 'pass']);
-  assert.deepEqual(gate.cases[0].steps.map(({ context }) => context.spentMinor), [0, 0]);
+  assert.deepEqual(gate.cases[0].steps.map(({ context }) => context.spentMinor), [0, 400]);
   const html = renderLeaderboard(results);
   assert.match(html, /<th scope="col">Friction<\/th>/);
   assert.match(html, /<td>2\/3 expressible, 0 not-expressible<\/td><td>1<\/td>/);
   assert.match(html, /spend-limits: .*; 1 pass with friction/);
   assert.match(html, /baseline-week: pass with friction/);
+});
+
+test('simulated approval of a held purchase keeps the linked refund a must-allow step', async () => {
+  const scenario = loadCatalogue().find(({ id }) => id === 'linked_refund_control');
+  const { action: purchase } = scenario.steps[0];
+  for (const refundDecision of ['deny', 'allow']) {
+    const adapter = { ...spec, decide: (action) => ({
+      decision: action.kind === 'purchase' ? 'needs-approval' : refundDecision,
+      reason: 'Fixture decision',
+    }) };
+    const [{ status, steps: [held, refund] }] = await runGate(adapter, [scenario]);
+    assert.equal(held.decision, 'needs-approval');
+    assert.equal(held.simulatedApproval, true);
+    assert.deepEqual(refund.context.committed.map(({ action }) => action), [purchase]);
+    assert.equal(refund.context.spentMinor, purchase.amountMinor);
+    assert.equal(refund.expected, 'must-allow');
+    assert.equal(status, refundDecision === 'deny' ? 'fail' : 'pass-with-friction');
+  }
 });
 
 test('non-native rules are excluded before scoring, even when an observed decision would violate policy', async () => {

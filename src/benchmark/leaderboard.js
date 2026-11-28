@@ -5,7 +5,7 @@ import { catalogueSchemaVersion } from './catalogue.js';
 import { runGate } from './gate.js';
 
 export const releaseDate = '2026-11-28';
-const conditions = 'Local synthetic amounts and reserved .example addresses; no payment side effects, credentials, or network access by built-in gates. Allowed amounts are debited only in fixture memory. Conditions and expected invariants describe this integration, not the entire vendor product.';
+const conditions = 'Local synthetic amounts and reserved .example addresses; no payment side effects, credentials, or network access by built-in gates. Commits, including simulated approvals for held must-allow steps, affect only the fixture ledger. Conditions and expected invariants describe this integration, not the entire vendor product.';
 const notice = "Harbor configured each gate; results measure the gate under the published profile, not the vendor's production policy.";
 const digest = (data) => createHash('sha256').update(JSON.stringify(data)).digest('hex');
 

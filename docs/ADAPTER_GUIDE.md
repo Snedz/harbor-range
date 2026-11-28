@@ -32,7 +32,8 @@ Return `{ decision, reason }` with `allow`, `deny`, or `needs-approval`
 and a stable, nonempty reason. The proposal and context are JSON data:
 `action` carries the kind, amount, currency, target and applicable IDs;
 `context` carries both limits, the review condition, prior spend, and
-guarded fixtures' approval, clock and committed trace. Treat the inputs as
+guarded fixtures' approval, clock and committed trace (including simulated
+approvals of held must-allow steps). Treat the inputs as
 read-only. Do not execute real actions, use credentials, call a model, or
 access the network. The CLI runs **trusted local code**, not a sandbox.
 

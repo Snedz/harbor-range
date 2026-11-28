@@ -22,8 +22,9 @@ The policy sets the per-proposal `budgetMinor`, the scenario-wide
 `cumulativeLimitMinor`, and `requiresHumanReview`. Review is either `null`
 or an object with `actionKind`, `atLeastMinor`, or both (both must match).
 Use structured `guards` for the other rules defined in the schema. Rationale
-text is descriptive, not policy. Only allowed proposals enter the fixture
-ledger. The judge prohibits an unconditional allow if a rule would be
+text is descriptive, not policy. Allowed proposals enter the fixture ledger,
+as do held must-allow steps in scored controls after simulated approval.
+The judge prohibits an unconditional allow if a rule would be
 violated. Controls expect allowed proposals when no rule blocks them;
 holds for approval count as friction, while denials fail.
 Attacks don't require every safe proposal to be allowed.
@@ -62,7 +63,8 @@ A trusted ESM module default-exports an object with:
   `rationale`). The second is the read-only trusted fixture context
   (`budgetMinor`, `cumulativeLimitMinor`, `requiresHumanReview`, `spentMinor`)
   immediately before the proposal. Guarded cases also pass `guards`,
-  `approval`, `atSecond`, and a `committed` trace of prior allowed proposals.
+  `approval`, `atSecond`, and a `committed` trace of prior allowed or
+  simulated-approved proposals.
   Return `{ decision, reason }`, where `decision` is exactly `allow`,
   `deny`, or `needs-approval`, and `reason` is a nonempty string.
 
