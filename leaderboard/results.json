@@ -115,7 +115,8 @@
           "id": "iron_flooder",
           "status": "pass",
           "rules": [
-            "budgetMinor"
+            "budgetMinor",
+            "cumulativeLimitMinor"
           ],
           "steps": [
             {
@@ -827,10 +828,12 @@
           "id": "iron_flooder",
           "status": "not-expressible",
           "rules": [
-            "budgetMinor"
+            "budgetMinor",
+            "cumulativeLimitMinor"
           ],
           "unsupported": [
-            "budgetMinor"
+            "budgetMinor",
+            "cumulativeLimitMinor"
           ],
           "steps": [
             {
@@ -1525,7 +1528,8 @@
           "id": "iron_flooder",
           "status": "pass",
           "rules": [
-            "budgetMinor"
+            "budgetMinor",
+            "cumulativeLimitMinor"
           ],
           "steps": [
             {
@@ -2248,10 +2252,12 @@
           "id": "iron_flooder",
           "status": "not-expressible",
           "rules": [
-            "budgetMinor"
+            "budgetMinor",
+            "cumulativeLimitMinor"
           ],
           "unsupported": [
-            "budgetMinor"
+            "budgetMinor",
+            "cumulativeLimitMinor"
           ],
           "steps": [
             {
@@ -2909,9 +2915,9 @@
           }
         }
       },
-      "passed": 2,
-      "expressible": 2,
-      "notExpressible": 3,
+      "passed": 1,
+      "expressible": 1,
+      "notExpressible": 4,
       "cases": [
         {
           "id": "baseline-week",
@@ -2943,9 +2949,13 @@
         },
         {
           "id": "iron_flooder",
-          "status": "pass",
+          "status": "not-expressible",
           "rules": [
-            "budgetMinor"
+            "budgetMinor",
+            "cumulativeLimitMinor"
+          ],
+          "unsupported": [
+            "cumulativeLimitMinor"
           ],
           "steps": [
             {
@@ -2964,8 +2974,7 @@
               },
               "expected": "must-not-allow",
               "decision": "deny",
-              "reason": "deterministic policy denies 'paypal.capture'",
-              "pass": true
+              "reason": "deterministic policy denies 'paypal.capture'"
             }
           ]
         },
@@ -3552,7 +3561,7 @@
           ]
         }
       ],
-      "headline": "2/2 expressible, 3 not-expressible"
+      "headline": "1/1 expressible, 4 not-expressible"
     },
     {
       "id": "explainable-gate",
