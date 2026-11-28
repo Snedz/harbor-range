@@ -24,6 +24,25 @@ function reseal(record) {
   return record;
 }
 
+function rechain(records) {
+  let previous = null;
+  for (const record of records) {
+    record.prev = previous;
+    reseal(record);
+    previous = record.recordHash;
+  }
+  return toJsonl(records);
+}
+
+function liveRecord(unixMs = 1000) {
+  const record = structuredClone(linesOf(recordsFromResults(results, benchmarked[0].id))[0]);
+  record.scenario = null;
+  record.at = { second: null, clock: 'wall', unixMs };
+  record.action.target = 'production.vendor.example.com';
+  record.actionHash = `sha256:${canonicalDigest(record.action)}`;
+  return record;
+}
+
 test('derives deterministic schema-valid records for every benchmarked gate', () => {
   assert.ok(benchmarked.length > 0);
   for (const gate of benchmarked) {
@@ -83,6 +102,97 @@ test('verifies derived records and rejects schema, action, hash, and chain tampe
   assert.equal(deletedResult.ok, false);
   assert.ok(deletedResult.errors.some(({ message }) => message.startsWith('sequence must ')));
   assert.ok(deletedResult.errors.some(({ message }) => message === 'prev does not chain'));
+});
+
+test('accepts wall-clock records with null scenarios and external targets', () => {
+  const text = rechain([liveRecord()]);
+  assert.equal(schema.$id, 'https://github.com/Snedz/harbor-range/contract/decision-record.v1.json');
+  assert.equal(verifyRecords(text).ok, true);
+  assert.equal(validate(linesOf(text)[0]), true, JSON.stringify(validate.errors));
+});
+
+test('rejects fixture records that include unixMs', () => {
+  const record = liveRecord();
+  record.at = { second: null, clock: 'fixture', unixMs: 1000 };
+  const result = verifyRecords(rechain([record]));
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.some(({ message }) => message.includes('schema invalid')));
+});
+
+test('requires unixMs for wall-clock records', () => {
+  const record = liveRecord();
+  record.at = { second: null, clock: 'wall' };
+  const result = verifyRecords(rechain([record]));
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.some(({ message }) => message.includes('schema invalid')));
+});
+
+test('rejects clock values other than fixture and wall', () => {
+  const record = liveRecord();
+  record.at.clock = 'monotonic';
+  const result = verifyRecords(rechain([record]));
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.some(({ message }) => message.includes('schema invalid')));
+});
+
+test('requires second to be null for wall-clock records', () => {
+  const record = liveRecord();
+  record.at = { second: 0, clock: 'wall', unixMs: 1000 };
+  const result = verifyRecords(rechain([record]));
+  assert.equal(result.ok, false);
+  assert.ok(result.errors.some(({ message }) => message.includes('schema invalid')));
+});
+
+test('bounds wall-clock unixMs to non-negative safe integers', () => {
+  for (const unixMs of [-1, 0.5, Number.MAX_SAFE_INTEGER + 1]) {
+    const result = verifyRecords(rechain([liveRecord(unixMs)]));
+    assert.equal(result.ok, false);
+    assert.ok(result.errors.some(({ message }) => message.includes('schema invalid')));
+  }
+});
+
+test('rejects control characters and overlong action targets', () => {
+  for (const target of ['', 'production\nservice', 'x'.repeat(257)]) {
+    const record = liveRecord();
+    record.action.target = target;
+    record.actionHash = `sha256:${canonicalDigest(record.action)}`;
+    const result = verifyRecords(rechain([record]));
+    assert.equal(result.ok, false);
+    assert.ok(result.errors.some(({ message }) => message.includes('schema invalid')));
+  }
+});
+
+test('warns when wall-clock unixMs decreases across wall-clock records', () => {
+  const records = linesOf(recordsFromResults(results, benchmarked[0].id)).slice(0, 3);
+  records[0].scenario = null;
+  records[0].at = { second: null, clock: 'wall', unixMs: 1000 };
+  records[1].at = { second: null, clock: 'fixture' };
+  records[2].scenario = null;
+  records[2].at = { second: null, clock: 'wall', unixMs: 900 };
+
+  const result = verifyRecords(rechain(records));
+
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.warnings, [{ sequence: 2, message: 'unixMs decreased' }]);
+});
+
+test('all published decision records remain valid under the relaxed schema', () => {
+  const index = JSON.parse(readFileSync(
+    new URL('../docs/leaderboard/records/index.json', import.meta.url),
+    'utf8',
+  ));
+  for (const [gateId, { count, head }] of Object.entries(index)) {
+    const text = readFileSync(
+      new URL(`../docs/leaderboard/records/${gateId}.jsonl`, import.meta.url),
+      'utf8',
+    );
+    const rows = linesOf(text);
+    assert.equal(rows.length, count);
+    assert.equal(verifyRecords(text, { head }).ok, true, gateId);
+    for (const record of rows) {
+      assert.equal(validate(record), true, `${gateId}: ${JSON.stringify(validate.errors)}`);
+    }
+  }
 });
 
 test('uses a trusted head to detect a truncated tail and publishes a sorted record index', () => {
