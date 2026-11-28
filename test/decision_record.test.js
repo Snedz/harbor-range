@@ -114,6 +114,14 @@ test('uses a trusted head to detect a truncated tail and publishes a sorted reco
   }
 });
 
+test('rejects empty record input', () => {
+  for (const text of ['', '\n \n']) {
+    const result = verifyRecords(text);
+    assert.equal(result.ok, false);
+    assert.ok(result.errors.some(({ message }) => message === 'no records'));
+  }
+});
+
 test('signs with Ed25519 and requires valid signatures when a public key is supplied', () => {
   const gate = benchmarked[0];
   const { privateKey, publicKey } = generateKeyPairSync('ed25519');

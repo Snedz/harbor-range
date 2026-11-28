@@ -102,6 +102,7 @@ export function verifyRecords(text, { publicKey, head } = {}) {
     return { ok: false, errors: [recordError(0, 'input must be JSONL text')], warnings };
   }
   const lines = text.split(/\r?\n/).filter((line) => line.trim().length > 0);
+  if (!lines.length) errors.push(recordError(0, 'no records'));
   const records = [];
   for (let index = 0; index < lines.length; index += 1) {
     let record;
