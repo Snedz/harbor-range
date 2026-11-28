@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { gateEnvironments, gateHome, gatePython, gates, invokeGate, root } from '../src/benchmark/registry.js';
+import { opaAsset } from './opa_asset.js';
 import { checkoutPinnedSource } from '../src/benchmark/pinned-source.js';
 import { selectPinnedPython, supportsPinnedPython } from '../src/benchmark/pinned-python.js';
 
@@ -34,11 +35,16 @@ function installPinnedEnvironment(environment, lockFile) {
 }
 
 function installOpa() {
-  if (process.platform !== 'linux' || process.arch !== 'x64') {
-    throw new Error('The pinned OPA binary is currently available for Linux x86-64 only.');
+  const asset = opaAsset(process.platform, process.arch);
+  if (!asset) {
+    console.log(`OPA skipped: no pinned binary for ${process.platform}-${process.arch}`);
+    return;
   }
   const gate = gates.find(({ id }) => id === 'opa');
-  const { url, sha256 } = gate.profile.binary;
+  const { asset: pinnedAsset, url, sha256 } = gate.profile.binary;
+  if (asset !== pinnedAsset) {
+    throw new Error(`No pinned OPA URL is configured for ${asset}.`);
+  }
   const directory = join(gateHome, 'opa');
   const executable = join(directory, 'opa');
   const download = `${executable}.download`;
@@ -62,14 +68,20 @@ try {
   for (const [environment, lockFile] of Object.entries(gateEnvironments)) {
     installPinnedEnvironment(environment, lockFile);
   }
-  installOpa();
   for (const gate of gates) {
     if (!gate.repo) continue;
     checkoutPinnedSource(join(gateHome, gate.id), gate.repo, gate.version);
   }
+  installOpa();
   for (const gate of gates.filter(({ unavailable }) => !unavailable)) {
     const probe = invokeGate(gate, { probe: true });
-    if (!probe.ready) throw new Error(`${gate.id}: ${probe.unavailable}`);
+    if (!probe.ready) {
+      if (gate.id === 'opa' && probe.unavailable?.includes('OPA binary is missing')) {
+        console.log(`OPA skipped: ${probe.unavailable}`);
+        continue;
+      }
+      throw new Error(`${gate.id}: ${probe.unavailable}`);
+    }
     console.log(`Ready: ${gate.id} (${gate.version})`);
   }
 } catch (error) {

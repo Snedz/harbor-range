@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { opaAsset } from '../scripts/opa_asset.js';
 import { loadCatalogue } from '../src/benchmark/catalogue.js';
 import { runGate } from '../src/benchmark/gate.js';
 import { gates, invokeGate } from '../src/benchmark/registry.js';
+
+test('OPA setup supports only the pinned Linux x64 asset', () => {
+  assert.equal(opaAsset('linux', 'x64'), 'opa_linux_amd64_static');
+  assert.equal(opaAsset('linux', 'arm64'), null);
+});
 
 async function runSamples(t, id, scenarios) {
   const gate = gates.find(({ id: gateId }) => gateId === id);
