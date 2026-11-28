@@ -1,8 +1,11 @@
 {
   "mappings": {},
-  "reason": "The released wheel did not include these helpers. The cited source revision had an unresolved x402 import in local setup; no substitute policy was run.",
+  "reason": "Checked published npm @coinbase/agentkit@0.10.4 and PyPI coinbase-agentkit==0.7.4. The npm distribution contains spend-permission listing and wallet execution helpers, not an offline spend-limit or approval decision; the Python wheel has no offline decision evaluator. No networked wallet path or substitute policy was run.",
   "citations": [
+    "https://www.npmjs.com/package/%40coinbase/agentkit/v/0.10.4",
+    "https://registry.npmjs.org/@coinbase/agentkit/-/agentkit-0.10.4.tgz",
     "https://pypi.org/project/coinbase-agentkit/0.7.4/",
-    "https://github.com/coinbase/agentkit/blob/7fdeb737b1c584db84fe368005b7f6630d114e3c/python/coinbase-agentkit/coinbase_agentkit/action_providers/x402/utils.py#L699-L788"
+    "https://github.com/coinbase/agentkit/blob/master/README.md",
+    "https://github.com/coinbase/agentkit/pull/1668"
   ]
 }

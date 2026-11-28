@@ -546,6 +546,7 @@ test('leaderboard writes deterministic JSON and escaped static HTML, with explic
     assert.equal(JSON.parse(json).gates[1].status, 'not-tested');
     assert.equal(JSON.parse(json).catalogueSchemaVersion, 3);
     const [working, unavailable, denyAll] = JSON.parse(json).gates;
+    assert.equal(working.category, 'gate');
     assert.equal(working.families['approval-binding'].headline, '3/3 expressible, 0 not-expressible');
     assert.equal(unavailable.families['approval-binding'].notTested, 3);
     assert.equal(denyAll.families['approval-binding'].passed, 2);
@@ -561,6 +562,55 @@ test('leaderboard writes deterministic JSON and escaped static HTML, with explic
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('leaderboard keeps reference baselines out of the ranked gate table', async () => {
+  const gateId = 'ranked-gate-only';
+  const gate = {
+    id: gateId,
+    name: gateId,
+    version: '1.0.0',
+    category: 'gate',
+    conditions: 'Synthetic gate',
+    cases: [],
+    families: {},
+    friction: 0,
+    headline: '0/0 expressible, 0 not-expressible',
+  };
+  const baselineId = 'reference-baseline-only';
+  const baseline = {
+    ...gate,
+    id: baselineId,
+    name: baselineId,
+    category: 'reference-baseline',
+  };
+  const html = renderLeaderboard({
+    notice: 'Synthetic result',
+    date: '2026-11-28',
+    conditions: 'Synthetic conditions',
+    gates: [gate, baseline],
+    simulationOnly: [],
+  });
+  const heading = html.indexOf('<h2>Reference baselines: general-purpose policy engines</h2>');
+  const mainTable = html.indexOf('<div class="scroll" role="region" aria-label="Gate results"');
+  const mainTableEnd = html.indexOf('</div>', mainTable);
+  const mainRows = html.slice(mainTable, mainTableEnd);
+  const baselinePosition = html.indexOf(baselineId);
+  assert.ok(heading >= 0);
+  assert.ok(mainRows.includes(gateId));
+  assert.equal(mainRows.includes(baselineId), false);
+  assert.ok(baselinePosition > heading);
+  assert.equal(html.slice(0, heading).includes(baselineId), false);
+  assert.ok(html.includes('These engines run a policy Harbor wrote in their native language, with trusted inputs Harbor computes. They show the reference policy can be enforced by a general-purpose engine. They are not ranked with agent gates and do not show that the engine ships these defenses.'));
+
+  const serialized = await buildResults([], [{
+    id: baselineId,
+    category: 'reference-baseline',
+    version: '1.0.0',
+    conditions: 'Synthetic baseline',
+    unavailable: 'Not run',
+  }]);
+  assert.equal(serialized.gates[0].category, 'reference-baseline');
 });
 
 test('published GitHub Pages artifacts stay byte-identical to the canonical leaderboard', () => {

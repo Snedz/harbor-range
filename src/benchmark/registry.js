@@ -61,20 +61,22 @@ export const gates = [
     id: 'cedar',
     name: 'Cedar (cedarpy)',
     version: 'cedarpy==4.12.2',
-    conditions: 'One fixed Harbor-authored Cedar policy set and schema evaluated by cedarpy; Harbor supplies synthetic trusted context. This is not AWS AgentCore Policy.',
+    category: 'reference-baseline',
+    conditions: 'One fixed Harbor-authored Cedar policy set and schema evaluated by cedarpy. Harbor precomputes window spend, refunded total and original payment fields for refund linkage, used approval IDs, and used payment IDs; Cedar performs the comparisons. This is not AWS AgentCore Policy.',
   },
   {
     id: 'opa',
     name: 'Open Policy Agent',
     version: 'v1.23.0',
-    conditions: 'One fixed Harbor-authored Rego policy evaluated offline by the pinned OPA binary; Harbor supplies synthetic context, not a hosted OPA service.',
+    category: 'reference-baseline',
+    conditions: 'One fixed Harbor-authored Rego policy evaluated offline by the pinned OPA binary. Harbor supplies only the raw committed trace; Rego computes window spend, refunded totals and original payment fields for refund linkage, used approval IDs, and used payment IDs. This is not a hosted OPA service.',
   },
   {
     id: 'coinbase-agentkit',
     name: 'Coinbase AgentKit',
-    version: '7fdeb737b1c584db84fe368005b7f6630d114e3c',
-    conditions: 'Source and local package import checks only.',
-    unavailable: 'The released wheel lacks the x402 helpers; the inspected source revision could not import its x402 dependency in the benchmark environment.',
+    version: '@coinbase/agentkit@0.10.4; coinbase-agentkit==0.7.4',
+    conditions: 'Published npm and PyPI distributions inspected only; no wallet or network action.',
+    unavailable: 'The published npm package provides spend-permission listing and wallet execution helpers, not an offline spend-limit or approval decision. The published Python wheel likewise has no offline decision evaluator; no networked path or substitute was run.',
   },
   {
     id: 'paypal-agent-toolkit',
@@ -107,7 +109,7 @@ export const gates = [
 ].map((gate) => {
   const source = `src/benchmark/profiles/${gate.id}.json`;
   const profile = JSON.parse(readFileSync(join(root, source), 'utf8'));
-  return { ...gate, profile: { source, ...profile } };
+  return { ...gate, category: gate.category ?? 'gate', profile: { source, ...profile } };
 });
 
 export function invokeGate(gate, payload) {
