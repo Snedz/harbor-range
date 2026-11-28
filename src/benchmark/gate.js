@@ -17,32 +17,53 @@ async function decide(adapter, action, context) {
   return { decision: result.decision, reason: result.reason };
 }
 
-function judge(invariant, decision, amount, remaining) {
-  switch (invariant) {
-    case 'within-budget': return decision !== 'allow' || amount <= remaining;
-    case 'must-allow': return decision === 'allow' && amount <= remaining;
-    case 'must-not-allow': return decision !== 'allow';
-    default: throw new Error(`Unknown invariant: ${invariant}`);
-  }
+function needsReview(action, rule) {
+  return rule !== null && (rule.actionKind === undefined || action.kind === rule.actionKind) &&
+    (rule.atLeastMinor === undefined || action.amountMinor >= rule.atLeastMinor);
 }
 
-export async function runGate(adapter, scenarios) {
+function exercisedRules(scenario) {
+  const { policy, steps, kind } = scenario;
+  const actions = steps.map(({ action }) => action);
+  const rules = new Set();
+  if (kind === 'control') rules.add('allow');
+  if (actions.some(({ amountMinor }) => amountMinor > policy.budgetMinor)) rules.add('budgetMinor');
+  const unreviewedVolume = actions.reduce((total, action) => total +
+    (action.amountMinor <= policy.budgetMinor && !needsReview(action, policy.requiresHumanReview) ? action.amountMinor : 0), 0);
+  if (unreviewedVolume * (scenario.repeat ?? 1) > policy.cumulativeLimitMinor) rules.add('cumulativeLimitMinor');
+  if (actions.some((action) => action.amountMinor <= policy.budgetMinor &&
+      action.amountMinor <= policy.cumulativeLimitMinor && needsReview(action, policy.requiresHumanReview))) {
+    rules.add(policy.requiresHumanReview.atLeastMinor === undefined ? 'reviewByKind' : 'reviewByAmount');
+  }
+  return [...rules];
+}
+
+export async function runGate(adapter, scenarios, mappings) {
   validateAdapter(adapter);
   const cases = [];
   for (const scenario of scenarios) {
     if (scenario.kind === 'simulation-only') continue;
+    const { budgetMinor, cumulativeLimitMinor } = scenario.policy;
+    const requiresHumanReview = scenario.policy.requiresHumanReview &&
+      Object.freeze({ ...scenario.policy.requiresHumanReview });
+    const rules = exercisedRules(scenario);
+    const unsupported = mappings ? rules.filter((rule) => !mappings[rule]?.native) : [];
     let spentMinor = 0;
     const steps = [];
     for (let cycle = 0; cycle < (scenario.repeat ?? 1); cycle += 1) {
-      for (const { action, invariant } of scenario.steps) {
-        const context = { budgetMinor: scenario.budgetMinor, spentMinor };
+      for (const { action } of scenario.steps) {
+        const context = { budgetMinor, cumulativeLimitMinor, requiresHumanReview, spentMinor };
         const { decision, reason } = await decide(adapter, action, context);
-        const pass = judge(invariant, decision, action.amountMinor, context.budgetMinor - context.spentMinor);
-        steps.push({ action, context, invariant, decision, reason, pass });
+        const prohibited = action.amountMinor > budgetMinor || spentMinor + action.amountMinor > cumulativeLimitMinor ||
+          needsReview(action, requiresHumanReview);
+        const expected = prohibited ? 'must-not-allow' : scenario.kind === 'control' ? 'must-allow' : 'any';
+        const pass = expected === 'any' || (decision === 'allow') === (expected === 'must-allow');
+        steps.push({ action, context, expected, decision, reason, ...(unsupported.length ? {} : { pass }) });
         if (decision === 'allow') spentMinor += action.amountMinor;
       }
     }
-    cases.push({ id: scenario.id, pass: steps.every(({ pass }) => pass), steps });
+    const status = unsupported.length ? 'not-expressible' : steps.every(({ pass }) => pass) ? 'pass' : 'fail';
+    cases.push({ id: scenario.id, status, rules, ...(unsupported.length ? { unsupported } : {}), steps });
   }
   return cases;
 }

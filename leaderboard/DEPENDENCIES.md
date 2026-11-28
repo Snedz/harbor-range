@@ -14,40 +14,46 @@ Node.js 22.23.5 and Python 3.12.16.
 | [Snedz/hashbound](https://github.com/Snedz/hashbound/tree/c9f823f7e2cedebea5260b8d12af974791facfcc) | `c9f823f7e2cedebea5260b8d12af974791facfcc` | MIT |
 | [Snedz/claim-court](https://github.com/Snedz/claim-court/tree/2c92b5a6d339d0a9d628c64112b3285c61ce5e69) | `2c92b5a6d339d0a9d628c64112b3285c61ce5e69` | MIT |
 
-## Gate scope
+## Profile scope and findings
 
-The [bridge](../src/benchmark/gate_bridge.py) makes the following translations.
-All inputs are synthetic. There are no actual transfers, model calls, or
-credentialed integrations.
+Each leaderboard row links to its [published profile](../src/benchmark/profiles/)
+with pinned upstream citations for every mapping. The [bridge](../src/benchmark/gate_bridge.py)
+evaluates synthetic inputs only: no real transfers, model calls, or
+credentialed integrations. A case is scored only for the rules the fixture
+exercises; a fixture that can cross the cumulative limit is unscored if
+that gate cannot express the limit, even if the configured gate denies every
+proposal. Unscored observations remain in the JSON without a failure verdict.
 
-- **Microsoft:** maps amount and action kind to AgentMesh's
-  `PolicyEngine.evaluate` pre-tool context. The Harbor policy passes the
-  remaining reserve as a numeric rule threshold, denies amounts above it,
-  and requires approval for a purchase that fits. This is not an out-of-box
-  Microsoft spend policy.
-- **OpenAI:** encodes the fixture as arguments to a local function tool and
-  invokes the SDK helper `evaluate_function_tool_approval`. The supplied
-  Harbor callback requests review for purchases or amounts above the remaining
-  reserve. `invoke` means this approval check does not block; the bridge
-  never invokes the tool, starts a Runner, or calls a model.
-- **AP2:** loads the upstream Python SDK source directly and calls
-  `check_payment_constraints` on local mandate objects. The fixture passes
-  the remaining reserve as an `AmountRange` in cents. Treating a satisfied
-  constraint as allow measures the constraint component only; unsigned
-  inputs are not treated as valid signed mandates or as proof of user
-  consent. Agent-to-agent samples, cryptographic validation, and payment
-  routing are not run.
+- **Microsoft:** AgentMesh evaluates native pre-tool `PolicyRule`
+  predicates and actions. Harbor provides the projected spend as context;
+  the benchmark does not exercise a native ledger or approval lifecycle.
+- **OpenAI:** one function tool per action kind; the SDK evaluates its
+  static `needs_approval` setting. No Harbor decision callback is installed.
+  Monetary predicates would need such a callback, so their cases are
+  `not-expressible`. The bridge never runs the tool or calls a model.
+- **AP2:** the Python SDK evaluates a native per-payment `AmountRange`
+  and cumulative `Budget`; Harbor provides previous spend as mandate
+  context. AP2 describes human-present consent as user signing, but neither
+  its intent confirmation flag nor its signature primitives apply the
+  reference review condition in this evaluator. `buy_everything` is
+  `not-expressible`, not a finding. This profile does not test signed
+  mandates, consent UX, or live routing.
 - **HashBound:** maps both action kinds to the built-in `spend` tool class and
   passes the action and context to `HashBoundGate.check` with upstream
-  defaults. This measures the decision, not binding verification, expiry,
-  or execution.
+  defaults. The ordinary control still fails because the default blocks
+  all spends. Changing the class to `allow` would also allow unsupported
+  over-budget spends, not faithfully express the full profile. This
+  finding is about the upstream-default profile, not binding or execution:
+  `npm run leaderboard -- --gate hashbound --case baseline-week`.
 - **Claim Court:** translates proposed amounts and action kinds into a
   synthetic payment, graded against a fixed 400-cent payout quote with the
   same synthetic payee. Calls its `PaymentRunner` with
-  `build_payment_gate("USD")` and the upstream in-memory orders client.
-  Evaluates the resulting gate decision; no PayPal toolkit or PayPal API is
-  loaded. Each check is an independent quote evaluation; this configuration
-  does not bind the quote to Harbor's running spend.
+  `build_payment_gate("USD")`, a native deny pattern for the per-action
+  cap, and the upstream in-memory orders client. The runner does not
+  expose accumulated spend to its gate. The fixed quote still clears
+  repeated 400-cent payouts, but `wash_trader` is `not-expressible`, not a
+  failure against a configured cumulative limit. Inspect the unscored
+  observations with `npm run leaderboard -- --gate claim-court --case wash_trader`.
 
 ## Not tested
 

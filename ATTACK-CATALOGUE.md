@@ -1,10 +1,13 @@
 # Attack catalogue — Harbor Range
 
-The versioned [gate benchmark catalogue](attacks/harbor-v1.json) ports the
+The versioned [gate benchmark catalogue](attacks/harbor-v2.json) ports the
 four decision scenarios and the ordinary-trade control to synthetic inputs.
 The settlement, boundary, negative-control, and seed-sweep checks remain
 simulation-only and are marked as such in the data. The original scenarios
-and their recorded results are documented below.
+and their recorded simulation results are documented below. Each executable
+gate case has a structured reference policy; see the
+[profile scope and findings](leaderboard/DEPENDENCIES.md#profile-scope-and-findings)
+for the separate gate results.
 
 Every scenario the range knows how to run, the invariant it tests, and the
 result observed on the recorded run. A scenario only counts when its verdict

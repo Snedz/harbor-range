@@ -1,0 +1,45 @@
+{
+  "bridgeSource": "src/benchmark/gate_bridge.py",
+  "mappings": {
+    "allow": {
+      "native": true,
+      "mechanism": "Policy default_action allow after evaluating configured pre-tool rules.",
+      "citations": [
+        "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L197-L226",
+        "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L791-L866"
+      ]
+    },
+    "budgetMinor": {
+      "native": true,
+      "mechanism": "Native PolicyRule compares current amount against the cap.",
+      "citations": [
+        "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L34-L73",
+        "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L158-L183"
+      ]
+    },
+    "cumulativeLimitMinor": {
+      "native": true,
+      "mechanism": "Harbor supplies the projected total as a numeric input; native PolicyRule applies the threshold. This is not a Microsoft ledger.",
+      "citations": [
+        "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L158-L183",
+        "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L791-L866"
+      ]
+    },
+    "reviewByKind": {
+      "native": true,
+      "mechanism": "Native equality condition and require_approval action; no policy callback.",
+      "citations": [
+        "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L34-L73",
+        "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L115-L144"
+      ]
+    },
+    "reviewByAmount": {
+      "native": true,
+      "mechanism": "Native numeric comparison, optionally conjoined with kind, and require_approval action.",
+      "citations": [
+        "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L34-L73",
+        "https://github.com/microsoft/agent-governance-toolkit/blob/0de71ca6c95cf8b9b975ac96f48eaa7826bbe258/agent-governance-python/agent-mesh/src/agentmesh/governance/policy.py#L115-L183"
+      ]
+    }
+  }
+}

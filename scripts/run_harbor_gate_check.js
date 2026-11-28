@@ -23,8 +23,8 @@ try {
     process.stdout.write = write;
   }
   const [gate] = results.gates;
-  if (gate.status !== 'tested') throw new Error('A not-tested result cannot earn the badge');
-  const passed = gate.total > 0 && gate.total === gate.passed;
+  if (gate.status === 'not-tested') throw new Error('A not-tested result cannot earn the badge');
+  const passed = gate.cases.length > 0 && gate.cases.every(({ status }) => status === 'pass');
   const json = `${JSON.stringify({ ...results, badge: { name: 'Harbor-tested', status: passed ? 'pass' : 'fail' } }, null, 2)}\n`;
   if (values.output) writeFileSync(resolve(values.output), json);
   else process.stdout.write(json);

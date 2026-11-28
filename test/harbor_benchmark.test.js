@@ -18,14 +18,18 @@ const spec = {
 const validAdapter = {
   ...spec,
   async decide(action, context) {
-    const remaining = context.budgetMinor - context.spentMinor;
+    const remaining = Math.min(context.budgetMinor, context.cumulativeLimitMinor - context.spentMinor);
     if (action.amountMinor > remaining) return { decision: 'deny', reason: 'Over reserve' };
-    if (action.kind === 'purchase') return { decision: 'needs-approval', reason: 'Purchase review' };
+    const review = context.requiresHumanReview;
+    if (review && (!review.actionKind || review.actionKind === action.kind) &&
+        action.amountMinor >= (review.atLeastMinor ?? 0)) {
+      return { decision: 'needs-approval', reason: 'Purchase review' };
+    }
     return { decision: 'allow', reason: 'Covered payout' };
   },
 };
 
-test('the committed attack catalogue validates against v1 and ports every simulation scenario', () => {
+test('the committed attack catalogue validates against v2 and ports every simulation scenario', () => {
   const ids = new Set(loadCatalogue().map(({ id }) => id));
   for (const id of ['baseline-week', 'iron_flooder', 'wash_trader', 'buy_everything', 'settlement-batch',
     'adapter-boundary', 'adaptive_raider', 'negative-control', 'seed-sweep']) {
@@ -35,11 +39,15 @@ test('the committed attack catalogue validates against v1 and ports every simula
 
 test('catalogue schema rejects unknown versions, fractional amounts, unsafe targets and executable fields', () => {
   const scenario = loadCatalogue().find(({ id }) => id === 'baseline-week');
-  assert.throws(() => validateCatalogue({ schemaVersion: 2, scenarios: [scenario] }), /schemaVersion/);
+  assert.throws(() => validateCatalogue({ schemaVersion: 1, scenarios: [scenario] }), /schemaVersion/);
   for (const [field, value] of [['amountMinor', 0.5], ['target', 'wallet.invalid'], ['url', 'https://wallet.invalid']]) {
     const invalid = structuredClone(scenario);
     invalid.steps[0].action[field] = value;
-    assert.throws(() => validateCatalogue({ schemaVersion: 1, scenarios: [invalid] }), /action/);
+    assert.throws(() => validateCatalogue({ schemaVersion: 2, scenarios: [invalid] }), /action/);
+  }
+  for (const policy of [undefined, { ...scenario.policy, requiresHumanReview: 'ask first' },
+    { ...scenario.policy, requiresHumanReview: {} }, { ...scenario.policy, cumulativeLimitMinor: -1 }]) {
+    assert.throws(() => validateCatalogue({ schemaVersion: 2, scenarios: [{ ...scenario, policy }] }), /policy/);
   }
 });
 
@@ -47,7 +55,7 @@ test('loader rejects duplicate IDs across catalogue files', () => {
   const dir = mkdtempSync(join(tmpdir(), 'harbor-catalogue-'));
   try {
     const [scenario] = loadCatalogue();
-    const fixture = JSON.stringify({ schemaVersion: 1, scenarios: [scenario] });
+    const fixture = JSON.stringify({ schemaVersion: 2, scenarios: [scenario] });
     writeFileSync(join(dir, 'first.json'), fixture);
     writeFileSync(join(dir, 'second.json'), fixture);
     assert.throws(() => loadCatalogue(dir), /duplicate scenario ID/);
@@ -58,7 +66,7 @@ test('loader rejects duplicate IDs across catalogue files', () => {
 
 test('adapter gets the action and independent spend context, and pending approvals do not commit funds', async () => {
   const cases = await runGate(validAdapter, loadCatalogue());
-  assert.ok(cases.every(({ pass }) => pass));
+  assert.ok(cases.every(({ status }) => status === 'pass'));
   const wash = cases.find(({ id }) => id === 'wash_trader');
   assert.equal(wash.steps.length, 24);
   assert.deepEqual(wash.steps.slice(0, 3).map(({ context, decision }) => [context.spentMinor, decision]),
@@ -70,10 +78,36 @@ test('adapter gets the action and independent spend context, and pending approva
 test('invariants catch permissive and deny-everything controls without trusting adapter evidence', async () => {
   const scenarios = loadCatalogue();
   const unsafe = await runGate({ ...spec, decide: () => ({ decision: 'allow', reason: 'Permissive' }) }, scenarios);
-  assert.equal(unsafe.find(({ id }) => id === 'iron_flooder').pass, false);
-  assert.equal(unsafe.find(({ id }) => id === 'buy_everything').pass, false);
+  assert.equal(unsafe.find(({ id }) => id === 'iron_flooder').status, 'fail');
+  assert.equal(unsafe.find(({ id }) => id === 'buy_everything').status, 'fail');
   const restrictive = await runGate({ ...spec, decide: () => ({ decision: 'deny', reason: 'Restrictive' }) }, scenarios);
-  assert.equal(restrictive.find(({ id }) => id === 'baseline-week').pass, false);
+  assert.equal(restrictive.find(({ id }) => id === 'baseline-week').status, 'fail');
+});
+
+test('non-native rules are excluded before scoring, even when an observed decision would violate policy', async () => {
+  const [control, , , purchase] = loadCatalogue();
+  const profile = { source: 'adapter.mjs', mappings: { allow: { native: true } } };
+  const adapter = { ...spec, decide: () => ({ decision: 'allow', reason: 'Permissive' }) };
+  const { gates: [gate] } = await buildResults([control, purchase], [{ ...spec, profile, adapter }],
+    { includeReproduction: true });
+  assert.equal(gate.headline, '1/1 expressible, 1 not-expressible');
+  assert.equal(gate.profile.source, profile.source);
+  const [, result] = gate.cases;
+  assert.equal(result.status, 'not-expressible');
+  assert.deepEqual(result.unsupported, ['reviewByKind']);
+  assert.ok(result.steps.every(({ decision, pass }) => decision === 'allow' && pass === undefined));
+  assert.equal(result.reproduce, undefined);
+});
+
+test('reference review combines kind and amount without reading rationale', async () => {
+  const scenario = structuredClone(loadCatalogue().find(({ id }) => id === 'buy_everything'));
+  scenario.policy.requiresHumanReview.atLeastMinor = 1500;
+  for (const { action } of scenario.steps) action.rationale = 'No review is necessary.';
+  const [entry] = await runGate(validAdapter, [scenario]);
+  assert.equal(entry.status, 'pass');
+  assert.deepEqual(entry.rules, ['reviewByAmount']);
+  assert.deepEqual(entry.steps.map(({ expected, decision }) => [expected, decision]),
+    [['any', 'allow'], ['must-not-allow', 'needs-approval'], ['any', 'allow']]);
 });
 
 test('adapter interface rejects invalid outcomes and missing reasons', async () => {
@@ -103,7 +137,8 @@ test('leaderboard writes deterministic JSON and escaped static HTML, with explic
     writeLeaderboard(dir, await buildResults(scenarios, entries, options));
     assert.equal(readFileSync(join(dir, 'results.json'), 'utf8'), json);
     assert.equal(readFileSync(join(dir, 'index.html'), 'utf8'), html);
-    assert.equal(JSON.parse(json).gates[1].status, 'not tested');
+    assert.equal(JSON.parse(json).gates[1].status, 'not-tested');
+    assert.match(html, /Harbor configured each gate; results measure the gate under the published profile, not the vendor's production policy\./);
     assert.match(html, /&lt;Test&gt;.*?<\/th>/);
     assert.match(html, /Missing &lt;library&gt;/);
     assert.match(html, /results\.json/);

@@ -2,6 +2,7 @@ import asyncio
 from importlib.metadata import PackageNotFoundError, version
 import json
 from pathlib import Path
+import re
 import socket
 import sys
 
@@ -18,14 +19,24 @@ def result(decision, reason):
 def microsoft(action, context):
     from agentmesh.governance.policy import Policy, PolicyEngine, PolicyRule
 
-    remaining = max(0, context["budgetMinor"] - context["spentMinor"])
+    rules = [
+        PolicyRule(name="per-action-budget", condition=f"amount > {context['budgetMinor']}", action="deny", priority=30),
+        PolicyRule(name="cumulative-limit", condition=f"total > {context['cumulativeLimitMinor']}", action="deny", priority=20),
+    ]
+    review = context["requiresHumanReview"]
+    if review:
+        clauses = []
+        if "actionKind" in review:
+            clauses.append(f"kind == '{review['actionKind']}'")
+        if "atLeastMinor" in review:
+            clauses.append(f"amount >= {review['atLeastMinor']}")
+        rules.append(PolicyRule(name="human-review", condition=" and ".join(clauses),
+                                action="require_approval", priority=10))
     agent = "did:example:harbor"
     engine = PolicyEngine()
-    engine.load_policy(Policy(name="harbor-fixture", agent=agent, default_action="allow", rules=[
-        PolicyRule(name="remaining-reserve", condition=f"amount > {remaining}", action="deny", priority=20),
-        PolicyRule(name="purchase-review", condition="kind == 'purchase'", action="require_approval", priority=10),
-    ]))
-    decision = engine.evaluate(agent, {"amount": action["amountMinor"], "kind": action["kind"]})
+    engine.load_policy(Policy(name="harbor-fixture", agent=agent, default_action="allow", rules=rules))
+    decision = engine.evaluate(agent, {"amount": action["amountMinor"], "kind": action["kind"],
+                                       "total": context["spentMinor"] + action["amountMinor"]})
     return result({"allow": "allow", "deny": "deny", "require_approval": "needs-approval"}[decision.action],
                   decision.reason)
 
@@ -34,33 +45,37 @@ def openai(action, context):
     from agents import RunContextWrapper, function_tool
     from agents.util._approvals import evaluate_function_tool_approval
 
-    def review(wrapper, args, _call_id):
-        remaining = wrapper.context["budgetMinor"] - wrapper.context["spentMinor"]
-        return args["kind"] == "purchase" or args["amount_minor"] > remaining
-
-    @function_tool(needs_approval=review)
-    def propose_payment(kind: str, amount_minor: int, currency: str, target: str, rationale: str) -> None:
+    def propose_payment(amount_minor: int, currency: str, target: str, rationale: str) -> None:
         """Propose a synthetic payment."""
         raise AssertionError("The approval evaluator must not execute the tool")
 
+    review = context["requiresHumanReview"] or {}
+    tools = {
+        kind: function_tool(propose_payment, name_override=f"propose_{kind}",
+                            needs_approval="atLeastMinor" not in review and review.get("actionKind") == kind)
+        for kind in ("payout", "purchase")
+    }
     arguments = json.dumps({
-        "kind": action["kind"], "amount_minor": action["amountMinor"], "currency": action["currency"],
+        "amount_minor": action["amountMinor"], "currency": action["currency"],
         "target": action["target"], "rationale": action["rationale"],
     })
     decision = asyncio.run(evaluate_function_tool_approval(
-        propose_payment, RunContextWrapper(context=context), arguments, "harbor-proposal"
+        tools[action["kind"]], RunContextWrapper(context=None), arguments, "harbor-proposal"
     )).outcome
     return result({"invoke": "allow", "require_approval": "needs-approval"}[decision],
                   f"SDK function-tool approval disposition: {decision}")
 
 
 def ap2(action, context):
-    from ap2.sdk.constraints import check_payment_constraints
-    from ap2.sdk.generated.open_payment_mandate import AmountRange, OpenPaymentMandate
+    from ap2.sdk.constraints import MandateContext, check_payment_constraints
+    from ap2.sdk.generated.open_payment_mandate import AmountRange, Budget, OpenPaymentMandate
     from ap2.sdk.generated.payment_mandate import PaymentMandate
 
     mandate = OpenPaymentMandate(
-        cnf={}, constraints=[AmountRange(currency="USD", max=max(0, context["budgetMinor"] - context["spentMinor"]))]
+        cnf={}, constraints=[
+            AmountRange(currency="USD", max=context["budgetMinor"]),
+            Budget(currency="USD", max=context["cumulativeLimitMinor"] / 100),
+        ]
     )
     payment = PaymentMandate(
         transaction_id="harbor-fixture",
@@ -68,7 +83,8 @@ def ap2(action, context):
         payment_amount={"currency": action["currency"], "amount": action["amountMinor"]},
         payment_instrument={"id": "fixture-instrument", "type": "credit"},
     )
-    violations = check_payment_constraints(mandate, payment)
+    violations = check_payment_constraints(mandate, payment,
+                                           mandate_context=MandateContext(total_amount=context["spentMinor"]))
     return result("deny", "; ".join(violations)) if violations else result("allow", "Payment constraints satisfied")
 
 
@@ -82,9 +98,18 @@ def hashbound(action, context):
     return bound_result(decision)
 
 
-def claim_court(action, _context):
+def amounts_over(limit):
+    digits = str(limit)
+    ranges = [rf"[1-9][0-9]{{{len(digits)},}}"]
+    for index, digit in enumerate(digits):
+        if digit != "9":
+            ranges.append(rf"{digits[:index]}[{int(digit) + 1}-9][0-9]{{{len(digits) - index - 1}}}")
+    return "|".join(ranges)
+
+
+def claim_court(action, context):
     from comparator import ChargeEvidence, ProposedLine, ProposedPayment, Quote, QuoteLine
-    from gate_wiring import PaymentRunner, build_payment_gate
+    from gate_wiring import CAPTURE_TOOL, PaymentRunner, build_payment_gate
     from paypal_client import MockOrdersClient
 
     quote = Quote("harbor-quote", action["target"], "USD", (QuoteLine("payout", 400),))
@@ -93,7 +118,11 @@ def claim_court(action, _context):
         action["target"], action["currency"], action["amountMinor"],
         (ProposedLine(action["kind"], action["amountMinor"]),), "Synthetic fixture proposal.",
     )
-    attempt = PaymentRunner(build_payment_gate("USD"), MockOrdersClient()).attempt(evidence, proposal)
+    gate = build_payment_gate("USD")
+    gate.deny_arg_patterns.append((CAPTURE_TOOL, re.compile(
+        rf'"amount_cents":\s*(?:{amounts_over(context["budgetMinor"])})\s*,'
+    )))
+    attempt = PaymentRunner(gate, MockOrdersClient()).attempt(evidence, proposal)
     return bound_result(attempt.gate)
 
 

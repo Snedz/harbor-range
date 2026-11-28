@@ -5,6 +5,7 @@ import { runGate } from './gate.js';
 
 export const releaseDate = '2026-11-28';
 const conditions = 'Local synthetic USD minor units and reserved .example addresses; no actions executed, credentials used, or network access by built-in gates. Allowed amounts are debited only in fixture memory. Conditions and expected invariants describe this integration, not the entire vendor product.';
+const notice = "Harbor configured each gate; results measure the gate under the published profile, not the vendor's production policy.";
 const digest = (data) => createHash('sha256').update(JSON.stringify(data)).digest('hex');
 
 export async function buildResults(scenarios, entries, { date = releaseDate, fullSuite = true, includeReproduction = false } = {}) {
@@ -13,27 +14,28 @@ export async function buildResults(scenarios, entries, { date = releaseDate, ful
     throw new Error('Expected a valid ISO date (YYYY-MM-DD)');
   }
   const results = [];
-  for (const { id, name = id, version, conditions: gateConditions, unavailable, adapter } of entries) {
-    const metadata = { id, name, version, conditions: gateConditions };
+  for (const { id, name = id, version, conditions: gateConditions, profile, unavailable, adapter } of entries) {
+    const metadata = { id, name, version, conditions: gateConditions, ...(profile && { profile }) };
     if (unavailable) {
-      results.push({ ...metadata, status: 'not tested', reason: unavailable });
+      const cases = scenarios.filter(({ kind }) => kind !== 'simulation-only')
+        .map(({ id }) => ({ id, status: 'not-tested' }));
+      results.push({ ...metadata, status: 'not-tested', reason: unavailable, cases });
       continue;
     }
-    const cases = (await runGate(adapter, scenarios)).map((entry) => {
-      if (entry.pass || !includeReproduction) return entry;
+    const cases = (await runGate(adapter, scenarios, profile?.mappings)).map((entry) => {
+      if (entry.status !== 'fail' || !includeReproduction) return entry;
       return { ...entry, reproduce: `npm run leaderboard -- --gate ${id} --case ${entry.id}` };
     });
-    results.push({
-      ...metadata,
-      status: 'tested',
-      passed: cases.filter(({ pass }) => pass).length,
-      total: cases.length,
-      cases,
-    });
+    const passed = cases.filter(({ status }) => status === 'pass').length;
+    const notExpressible = cases.filter(({ status }) => status === 'not-expressible').length;
+    const expressible = cases.length - notExpressible;
+    results.push({ ...metadata, passed, expressible, notExpressible, cases,
+      headline: `${passed}/${expressible} expressible, ${notExpressible} not-expressible` });
   }
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     date,
+    notice,
     conditions,
     fullSuite,
     catalogueSha256: digest(scenarios),
@@ -50,18 +52,22 @@ function escape(value) {
 
 export function renderLeaderboard(results) {
   const rows = results.gates.map((gate) => {
-    const evidence = gate.status === 'not tested' ? escape(gate.reason) :
-      gate.cases.map((entry) => {
-        const failures = entry.steps.flatMap((step, i) => step.pass ? [] : [
-          `<li>Step ${i + 1}: ${escape(step.decision)} — ${escape(step.reason)} (${escape(step.invariant)})</li>`,
+    const evidence = gate.cases.map((entry) => {
+        const failures = (entry.steps ?? []).flatMap((step, i) => step.pass !== false ? [] : [
+          `<li>Step ${i + 1}: ${escape(step.decision)} — ${escape(step.reason)} (${escape(step.expected)})</li>`,
         ]);
         const repro = entry.reproduce ? `<code>${escape(entry.reproduce)}</code>` : '';
-        return `<li>${escape(entry.id)}: ${entry.pass ? 'Pass' : 'Fail'}${failures.length ?
+        const unsupported = entry.unsupported ? ` (${escape(entry.unsupported.join(', '))})` : '';
+        return `<li>${escape(entry.id)}: ${escape(entry.status)}${unsupported}${failures.length ?
           `<ul>${failures.join('')}</ul>${repro}` : ''}</li>`;
       }).join('');
+    const sourceLink = (path) => `<a href="../${escape(path)}"><code>${escape(path)}</code></a>`;
+    const profile = gate.profile
+      ? sourceLink(gate.profile.source) + (gate.profile.bridgeSource ? `<br>${sourceLink(gate.profile.bridgeSource)}` : '')
+      : '—';
     return `<tr><th scope="row">${escape(gate.name)}</th><td><code>${escape(gate.version ?? '—')}</code></td>
-<td>${gate.status === 'not tested' ? 'Not tested' : `${gate.passed}/${gate.total} passed`}</td>
-<td>${escape(gate.conditions)}</td><td>${gate.status === 'tested' ? `<ul>${evidence}</ul>` : evidence}</td></tr>`;
+<td>${profile}</td><td>${escape(gate.headline ?? 'not-tested')}</td>
+<td>${escape(gate.conditions)}</td><td>${gate.reason ? escape(gate.reason) : ''}<ul>${evidence}</ul></td></tr>`;
   }).join('\n');
   const excluded = results.simulationOnly.map(({ title, reason }) =>
     `<li>${escape(title)}: ${escape(reason)}</li>`).join('');
@@ -78,11 +84,12 @@ thead { background: #daeaf0; } code { overflow-wrap: anywhere; } ul { padding-le
 .scroll { overflow-x: auto; }
 </style>
 <h1>Harbor Range leaderboard</h1>
+<p>${escape(results.notice).replaceAll('&#39;', "'")}</p>
 <p>Benchmark date: <time>${escape(results.date)}</time>. ${escape(results.conditions)}</p>
 <p>Scores count scenarios, not individual proposals. A failure describes this pinned configuration only.
 <a href="results.json">Download machine-readable results</a>.</p>
 <div class="scroll" role="region" aria-label="Gate results" tabindex="0"><table>
-<thead><tr><th scope="col">Gate</th><th scope="col">Version</th><th scope="col">Result</th>
+<thead><tr><th scope="col">Gate</th><th scope="col">Version</th><th scope="col">Policy profile</th><th scope="col">Result</th>
 <th scope="col">Conditions</th><th scope="col">Evidence</th></tr></thead>
 <tbody>${rows}</tbody></table></div>
 <h2>Simulation-only checks</h2><ul>${excluded}</ul>

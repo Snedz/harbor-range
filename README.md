@@ -36,7 +36,15 @@ Harbor Range also runs synthetic spend requests against pinned, real gate
 decision code. This is separate from the market simulator: no wallets, model
 calls, credentials, or payments are involved. The
 [leaderboard](leaderboard/index.html) and [JSON results](leaderboard/results.json)
-report the outcomes, exact scope, and why any gate was not tested.
+report one row per gate and published policy profile.
+
+Harbor configured each gate; results measure the gate under the published profile, not the vendor's production policy.
+
+The [v2 catalogue](attacks/harbor-v2.json) specifies a per-action budget, a
+cumulative limit, and a structured human-review condition for each executable
+scenario. A case is `pass` or `fail` only when its exercised rules can be
+expressed by the pinned gate mechanism. `not-expressible` cases are excluded
+from the headline denominator, and `not-tested` means the gate was not run.
 
 ```sh
 npm ci
@@ -48,7 +56,7 @@ Setup needs network access to fetch the pinned npm/Python packages and Git
 commits. The benchmark itself runs offline on Linux with Node.js 18+, Python
 3.12 (with `venv`), and Git. It writes `leaderboard/results.json` and
 `leaderboard/index.html`. Without setup, unavailable gates are reported as
-**not tested**, never as failures or passes. The report uses the fixed
+**not-tested**, never as failures or passes. The report uses the fixed
 benchmark date `2026-11-28` for byte-for-byte reruns; pass `--date YYYY-MM-DD`
 after `--` to record a different date. A focused run prints JSON to stdout
 without changing the full report:

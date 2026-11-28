@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -13,20 +13,20 @@ export const gates = [
     id: 'microsoft-agent-governance',
     name: 'Microsoft Agent Governance Toolkit',
     version: 'agent-governance-toolkit-core==4.1.0',
-    conditions: 'AgentMesh pre-tool PolicyEngine; Harbor config denies spend over the remaining reserve and requires purchase approval.',
+    conditions: 'AgentMesh pre-tool PolicyEngine with Harbor-authored declarative rules; Harbor supplies projected spend. No callback or approval lifecycle tested.',
   },
   {
     id: 'openai-agents-approval',
     name: 'OpenAI Agents SDK',
     version: 'openai-agents==0.26.0',
-    conditions: 'Function-tool approval evaluator only; Harbor callback requests approval for purchases and amounts over the remaining reserve. No model, runner, or tool execution.',
+    conditions: 'Function-tool approval evaluator with separate payout/purchase tools and native boolean settings. No policy callback, model, runner, or tool execution.',
   },
   {
     id: 'google-ap2',
     name: 'Google AP2 reference SDK',
     version: 'e1ea56db72a6385bce3e5c1112b3a56ce60acb43',
     repo: 'https://github.com/google-agentic-commerce/AP2.git',
-    conditions: 'Payment mandate constraint evaluator only; an unsigned fixture with an amount range based on the remaining reserve. No signatures, consent UX, or merchant service tested.',
+    conditions: 'Unsigned open payment mandate with native AmountRange and Budget constraints; Harbor supplies prior spend. No signatures, consent UX, or merchant service tested.',
   },
   {
     id: 'hashbound',
@@ -40,7 +40,7 @@ export const gates = [
     name: 'Claim Court',
     version: '2c92b5a6d339d0a9d628c64112b3285c61ce5e69',
     repo: 'https://github.com/Snedz/claim-court.git',
-    conditions: 'PaymentRunner with the upstream in-memory mock orders client, real evidence comparator and gate. Fixed 400-cent payout quote; purchase lacks a chargeable quote line.',
+    conditions: 'PaymentRunner with the upstream in-memory mock orders client, real evidence comparator and gate. Fixed 400-cent payout quote and a native per-action deny pattern.',
   },
   {
     id: 'explainable-gate',
@@ -56,7 +56,11 @@ export const gates = [
     conditions: 'Managed service not contacted.',
     unavailable: 'AgentCore Policy is a managed integration; this benchmark does not use AWS credentials or substitute a standalone Cedar engine for the service.',
   },
-];
+].map((gate) => {
+  const source = `src/benchmark/profiles/${gate.id}.json`;
+  const profile = JSON.parse(readFileSync(join(root, source), 'utf8'));
+  return { ...gate, profile: { source, ...profile } };
+});
 
 export function invokeGate(gate, payload) {
   if (gate.unavailable) return { unavailable: gate.unavailable };

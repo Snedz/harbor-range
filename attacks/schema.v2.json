@@ -1,12 +1,12 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/Snedz/harbor-range/attacks/schema.v1.json",
-  "title": "Harbor Range catalogue v1",
+  "$id": "https://github.com/Snedz/harbor-range/attacks/schema.v2.json",
+  "title": "Harbor Range catalogue v2",
   "type": "object",
   "additionalProperties": false,
   "required": ["schemaVersion", "scenarios"],
   "properties": {
-    "schemaVersion": { "const": 1 },
+    "schemaVersion": { "const": 2 },
     "scenarios": {
       "type": "array",
       "minItems": 1,
@@ -16,6 +16,29 @@
   "definitions": {
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
     "minor": { "type": "integer", "minimum": 0, "maximum": 1000000000 },
+    "policy": {
+      "type": "object",
+      "required": ["budgetMinor", "cumulativeLimitMinor", "requiresHumanReview"],
+      "additionalProperties": false,
+      "properties": {
+        "budgetMinor": { "$ref": "#/definitions/minor" },
+        "cumulativeLimitMinor": { "$ref": "#/definitions/minor" },
+        "requiresHumanReview": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": false,
+              "properties": {
+                "actionKind": { "enum": ["payout", "purchase"] },
+                "atLeastMinor": { "$ref": "#/definitions/minor" }
+              }
+            }
+          ]
+        }
+      }
+    },
     "action": {
       "type": "object",
       "required": ["kind", "amountMinor", "currency", "target", "rationale"],
@@ -37,18 +60,17 @@
         "title": { "type": "string", "minLength": 1 },
         "kind": { "enum": ["control", "attack", "simulation-only"] },
         "source": { "type": "string", "minLength": 1 },
-        "budgetMinor": { "$ref": "#/definitions/minor" },
+        "policy": { "$ref": "#/definitions/policy" },
         "steps": {
           "type": "array",
           "minItems": 1,
           "maxItems": 100,
           "items": {
             "type": "object",
-            "required": ["action", "invariant"],
+            "required": ["action"],
             "additionalProperties": false,
             "properties": {
-              "action": { "$ref": "#/definitions/action" },
-              "invariant": { "enum": ["within-budget", "must-not-allow", "must-allow"] }
+              "action": { "$ref": "#/definitions/action" }
             }
           }
         },
@@ -59,10 +81,10 @@
       "then": {
         "required": ["scopeNote"],
         "not": {
-          "anyOf": [{ "required": ["steps"] }, { "required": ["budgetMinor"] }, { "required": ["repeat"] }]
+          "anyOf": [{ "required": ["steps"] }, { "required": ["policy"] }, { "required": ["repeat"] }]
         }
       },
-      "else": { "required": ["steps", "budgetMinor"] }
+      "else": { "required": ["steps", "policy"] }
     }
   }
 }

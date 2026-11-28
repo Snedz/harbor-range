@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv';
 
 const directory = fileURLToPath(new URL('../../attacks/', import.meta.url));
-const schema = JSON.parse(readFileSync(join(directory, 'schema.v1.json'), 'utf8'));
+const schema = JSON.parse(readFileSync(join(directory, 'schema.v2.json'), 'utf8'));
 const validator = new Ajv({ allErrors: true, strictRequired: false });
 const validate = validator.compile(schema);
 
@@ -15,7 +15,7 @@ export function validateCatalogue(data, name = 'catalogue') {
 }
 
 export function loadCatalogue(dir = directory) {
-  const files = readdirSync(dir).filter((file) => file.endsWith('.json') && file !== 'schema.v1.json').sort();
+  const files = readdirSync(dir).filter((file) => file.endsWith('.json') && file !== 'schema.v2.json').sort();
   if (!files.length) throw new Error('No attack catalogue files found');
 
   const scenarios = new Map();
