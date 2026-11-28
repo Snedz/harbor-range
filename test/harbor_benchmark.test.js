@@ -154,6 +154,13 @@ test('CLI validates sources, duplicates, and a new rule family with a real must-
       return runCli(dir, 'validate-attack', 'candidate.json');
     };
     assert.equal(submit(attack, control).stdout, 'Valid submission: 2 scenario(s)\n');
+    const withoutCanParse = spawnSync(process.execPath, ['-e',
+      'delete URL.canParse; import(process.argv[1]);', cli, 'validate-attack', 'candidate.json'],
+    { cwd: dir, encoding: 'utf8' });
+    assert.equal(withoutCanParse.status, 0, withoutCanParse.stderr);
+    assert.equal(withoutCanParse.stdout, 'Valid submission: 2 scenario(s)\n');
+    assert.match(submit({ ...attack, source: { ...attack.source, url: 'https://[' } }, control).stderr,
+      /source needs a citation identifier and a valid HTTPS URL/);
     assert.match(submit(attack).stderr, /New family new-limit-family needs a must-allow control/);
     assert.match(submit(make('blocked-control', 'control', 102)).stderr, /must satisfy its policy/);
     const ineffective = submit(make('safe-attack', 'attack', 99), control);
