@@ -117,6 +117,7 @@ in sequence order. The mapping is:
 | `actionHash`, `recordHash`, non-null `prev` | `harbor.action_hash`, `harbor.record_hash`, `harbor.prev` |
 | Non-null `approval.actionHash` | `harbor.approval.action_hash` |
 | Non-null `signature.keyId` | `harbor.signature.key_id` |
+| Signed record | Boolean `harbor.signature.verified` |
 | Non-null `at.second` | Integer attribute `harbor.at.second` |
 
 Span IDs are the first 16 hex characters of each record hash. Each span after
@@ -131,6 +132,11 @@ Action amount, currency, and target are deliberately omitted from telemetry,
 which may be less protected than the record file; the action hash binds those
 fields and the source record retains them. GenAI semantic conventions are in
 Development status, so the `gen_ai.*` names may change.
+
+The signer key ID is emitted for every signed record, but it is only a claim
+unless a matching `--public-key` is supplied. The `harbor.signature.verified`
+boolean is true when that key verifies the records and false when no key was
+supplied.
 
 ### AP2 interoperability note
 

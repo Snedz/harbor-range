@@ -8,9 +8,10 @@ const packageJson = JSON.parse(
 );
 const stringAttribute = (key, value) => ({ key, value: { stringValue: value } });
 const intAttribute = (key, value) => ({ key, value: { intValue: String(value) } });
+const boolAttribute = (key, value) => ({ key, value: { boolValue: value } });
 const spanIdFor = (record) => record.recordHash.slice('sha256:'.length, 'sha256:'.length + 16);
 
-function attributesFor(record) {
+function attributesFor(record, signatureVerified) {
   const attributes = [
     stringAttribute('gen_ai.operation.name', 'execute_tool'),
     stringAttribute('gen_ai.tool.name', record.action.kind),
@@ -37,6 +38,7 @@ function attributesFor(record) {
   }
   if (record.signature !== null) {
     attributes.push(stringAttribute('harbor.signature.key_id', record.signature.keyId));
+    attributes.push(boolAttribute('harbor.signature.verified', signatureVerified));
   }
   if (record.at.second !== null) attributes.push(intAttribute('harbor.at.second', record.at.second));
   return attributes;
@@ -63,7 +65,7 @@ export function recordsToOtlp(text, { publicKey, head, serviceName = 'harbor-ran
     kind: 1,
     startTimeUnixNano: '0',
     endTimeUnixNano: '0',
-    attributes: attributesFor(record),
+    attributes: attributesFor(record, publicKey !== undefined && publicKey !== null),
     status: { code: 0 },
   }));
 

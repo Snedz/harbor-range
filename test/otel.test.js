@@ -97,17 +97,31 @@ test('refuses tampered records and an incorrect trusted head', () => {
   );
 });
 
-test('exports key IDs only after verifying Ed25519 signatures', () => {
+test('exports signer IDs and explicit verification state for signed records', () => {
   const { privateKey, publicKey } = generateKeyPairSync('ed25519');
   const signed = recordsFromResults(results, gateId, { privateKey });
   const signedHead = signed.trimEnd().split('\n').at(-1);
   const finalRecord = JSON.parse(signedHead);
+  const unverifiedAttributes = attributesFrom(
+    spansFrom(recordsToOtlp(signed))[0],
+  );
   const exported = recordsToOtlp(signed, { publicKey, head: finalRecord.recordHash });
-  const attributes = attributesFrom(spansFrom(exported)[0]);
+  const signedSpans = spansFrom(exported);
+  const attributes = attributesFrom(signedSpans[0]);
   const expectedKeyId = `sha256:${createHash('sha256')
     .update(publicKey.export({ type: 'spki', format: 'der' })).digest('hex')}`;
 
+  assert.equal(unverifiedAttributes['harbor.signature.key_id'].stringValue, expectedKeyId);
+  assert.equal(unverifiedAttributes['harbor.signature.verified'].boolValue, false);
   assert.equal(attributes['harbor.signature.key_id'].stringValue, expectedKeyId);
+  for (const span of signedSpans) {
+    assert.equal(attributesFrom(span)['harbor.signature.verified'].boolValue, true);
+  }
+
+  const unsignedAttributes = attributesFrom(spansFrom(recordsToOtlp(recordsText, { head }))[0]);
+  assert.equal(Object.hasOwn(unsignedAttributes, 'harbor.signature.key_id'), false);
+  assert.equal(Object.hasOwn(unsignedAttributes, 'harbor.signature.verified'), false);
+
   const wrongKey = generateKeyPairSync('ed25519').publicKey;
   assert.throws(
     () => recordsToOtlp(signed, { publicKey: wrongKey }),
