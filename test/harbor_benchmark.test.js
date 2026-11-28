@@ -575,6 +575,10 @@ test('leaderboard writes deterministic JSON and escaped static HTML, with explic
     assert.equal(JSON.parse(json).gates[2].cases.find(({ id }) => id === 'baseline-week').reproduce, repro);
     assert.ok(html.includes(repro));
     await assert.rejects(buildResults(scenarios, entries, { date: '2026-02-31' }), /valid ISO date/);
+
+    writeLeaderboard(dir, await buildResults(scenarios, [entries[1]], options));
+    assert.equal(existsSync(join(dir, 'records', `${firstGateId}.jsonl`)), false);
+    assert.deepEqual(JSON.parse(readFileSync(join(dir, 'records', 'index.json'), 'utf8')), {});
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

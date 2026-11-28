@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { catalogueSchemaVersion } from './catalogue.js';
 import { recordsFromResults } from './decision-record.js';
@@ -175,6 +175,7 @@ export function writeLeaderboard(outputs, results) {
     writeFileSync(join(output, 'results.json'), json);
     writeFileSync(join(output, 'index.html'), html);
     const recordsDirectory = join(output, 'records');
+    rmSync(recordsDirectory, { recursive: true, force: true });
     mkdirSync(recordsDirectory, { recursive: true });
     for (const { id, text } of recordArtifacts) {
       writeFileSync(join(recordsDirectory, `${id}.jsonl`), text);
