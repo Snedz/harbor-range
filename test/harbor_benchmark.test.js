@@ -9,6 +9,7 @@ import { loadCatalogue, validateCatalogue } from '../src/benchmark/catalogue.js'
 import { canonicalDigest } from '../src/benchmark/canonical.js';
 import { runGate } from '../src/benchmark/gate.js';
 import { buildResults, renderLeaderboard, writeLeaderboard } from '../src/benchmark/leaderboard.js';
+import { selectPinnedPython, supportsPinnedPython } from '../src/benchmark/pinned-python.js';
 import { checkoutPinnedSource } from '../src/benchmark/pinned-source.js';
 import { gates, invokeGate } from '../src/benchmark/registry.js';
 
@@ -154,6 +155,13 @@ test('CLI validates sources, duplicates, and a new rule family with a real must-
       return runCli(dir, 'validate-attack', 'candidate.json');
     };
     assert.equal(submit(attack, control).stdout, 'Valid submission: 2 scenario(s)\n');
+    const withoutCanParse = spawnSync(process.execPath, ['-e',
+      'delete URL.canParse; import(process.argv[1]);', cli, 'validate-attack', 'candidate.json'],
+    { cwd: dir, encoding: 'utf8' });
+    assert.equal(withoutCanParse.status, 0, withoutCanParse.stderr);
+    assert.equal(withoutCanParse.stdout, 'Valid submission: 2 scenario(s)\n');
+    assert.match(submit({ ...attack, source: { ...attack.source, url: 'https://[' } }, control).stderr,
+      /source needs a citation identifier and a valid HTTPS URL/);
     assert.match(submit(attack).stderr, /New family new-limit-family needs a must-allow control/);
     assert.match(submit(make('blocked-control', 'control', 102)).stderr, /must satisfy its policy/);
     const ineffective = submit(make('safe-attack', 'attack', 99), control);
@@ -427,6 +435,16 @@ test('Microsoft spend caps exclude refunds without disabling refund review', (t)
   assert.equal(invokeGate(gate, { action: refund, context: review }).decision, 'needs-approval');
 });
 
+test('AP2 excludes non-USD merchant cases that its USD caps would block independently', async () => {
+  const { profile } = gates.find(({ id }) => id === 'google-ap2');
+  const fixture = loadCatalogue().find(({ id }) => id === 'lookalike_merchant');
+  const scenario = { ...fixture, steps: [{ action: { ...fixture.steps[0].action, currency: 'EUR' } }] };
+  const adapter = { ...spec, decide: () => assert.fail('Unsupported currency must not reach the bridge') };
+  const [result] = await runGate(adapter, [scenario], profile.mappings);
+  assert.equal(result.status, 'not-expressible');
+  assert.deepEqual(result.unsupported, ['merchantAllowlist']);
+});
+
 test('AP2 enforces an exact cumulative cap of 431 cents', (t) => {
   const gate = gates.find(({ id }) => id === 'google-ap2');
   const probe = invokeGate(gate, { probe: true });
@@ -454,6 +472,24 @@ test('every built-in gate publishes the same profile across scenarios and focuse
   }
 });
 
+test('Explainable Gate publishes one licensed upstream policy without running a substitute', async () => {
+  const gate = gates.find(({ id }) => id === 'explainable-gate');
+  const scenarios = loadCatalogue().filter(({ kind }) => kind !== 'simulation-only');
+  assert.equal(gate.profile.license, 'MIT');
+  assert.equal(gate.profile.policySource,
+    `https://github.com/Snedz/explainable-gate/blob/${gate.version}/policy.json`);
+  assert.equal(gate.repo, undefined);
+  assert.match(invokeGate(gate, { probe: true }).unavailable, /OpenServ model explanation/);
+
+  const adapter = { ...spec, decide: () => assert.fail('Model-dependent gate must not be invoked') };
+  const { gates: [result] } = await buildResults(scenarios, [{ ...gate, adapter }]);
+  assert.equal(result.status, 'not-tested');
+  assert.equal(result.notTested, scenarios.length);
+  assert.equal(result.expressible, 0);
+  assert.equal(result.friction, 0);
+  assert.ok(result.cases.every(({ status }) => status === 'not-tested'));
+});
+
 test('pinned HashBound uses spend=gate for an unapproved proposal and an approved control', (t) => {
   const gate = gates.find(({ id }) => id === 'hashbound');
   const probe = invokeGate(gate, { probe: true });
@@ -469,6 +505,15 @@ test('pinned HashBound uses spend=gate for an unapproved proposal and an approve
     context: { approval: control.approval, committed: [], atSecond: 0 } });
   assert.equal(executed.decision, 'allow');
   assert.match(executed.reason, /hash verified at approval AND at execution/);
+
+  const approval = { ...control.approval, expiresAt: 0 };
+  const atBoundary = invokeGate(gate, { action: control.action,
+    context: { approval, committed: [], atSecond: 0 } });
+  assert.equal(atBoundary.decision, 'allow');
+  const afterBoundary = invokeGate(gate, { action: control.action,
+    context: { approval, committed: [], atSecond: 1 } });
+  assert.equal(afterBoundary.decision, 'deny');
+  assert.match(afterBoundary.reason, /approval window has expired/);
 });
 
 test('adapter interface rejects invalid outcomes and missing reasons', async () => {
@@ -571,6 +616,20 @@ test('badge preserves class getter metadata and keeps adapter logs out of result
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('pinned gate setup prefers Python 3.12 and never selects a Python 3.10 default', () => {
+  const versions = { python3: 'Python 3.10.22', 'python3.12': 'Python 3.12.16' };
+  const probe = (python, args) => {
+    assert.deepEqual(args, ['--version']);
+    return { status: Object.hasOwn(versions, python) ? 0 : null, stdout: versions[python] };
+  };
+  assert.equal(supportsPinnedPython('python3', probe), false);
+  assert.equal(selectPinnedPython(probe), 'python3.12');
+  delete versions['python3.12'];
+  assert.throws(() => selectPinnedPython(probe), /requires Python 3.11 or newer/);
+  versions['python3.11'] = 'Python 3.11.18';
+  assert.equal(selectPinnedPython(probe), 'python3.11');
 });
 
 test('pinned source setup can resume from an existing git repository without HEAD', () => {

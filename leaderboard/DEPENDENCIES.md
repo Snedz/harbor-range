@@ -70,11 +70,18 @@ Unscored observations remain in the JSON without a failure verdict.
 
 | Gate | Reason |
 | --- | --- |
-| [Snedz/explainable-gate](https://github.com/Snedz/explainable-gate/tree/75495e1b5dd21bfe905f0e94657e4f32da5d56c3) | Offline deterministic `src/decider.js` identified at the pinned revision, but no reuse license was declared in the tree or package metadata. Neither its code nor a stand-in was included in the benchmark. |
+| [Snedz/explainable-gate](https://github.com/Snedz/explainable-gate/tree/5c9cbd5dac63f935909dea5925d30d8548d954fc) (MIT) | Routine live decisions require an OpenServ model explanation. The deterministic rule floor alone is not the final decision; the bundled offline mock simulates model judgment and was not used. |
 | [AWS AgentCore Policy](https://aws.amazon.com/bedrock/agentcore/) | Not contacted. The managed service is outside this credential-free run; an independent Cedar evaluator would not be a valid proxy. |
 | [Coinbase AgentKit](https://github.com/coinbase/agentkit/tree/7fdeb737b1c584db84fe368005b7f6630d114e3c) (Apache-2.0) | The 0.7.4 Python wheel lacks the x402 helpers. The cited source pin has them but could not import its x402 dependency in the benchmark environment. No network path or substitute was run. |
 | [PayPal Agent Toolkit](https://github.com/paypal/agent-toolkit/tree/a3aa963960caf32912691a759879a8ce7a6018b2) (Apache-2.0) | Local configuration selects exposed tools only. Order capture calls PayPal, and no offline payment approval or limit evaluator was identified. |
 | [Stripe Agent Toolkit](https://pypi.org/project/stripe-agent-toolkit/0.7.1/) (MIT) | Toolkit initialization requires an API key and a Stripe MCP session; no offline payment approval or limit evaluator was identified. |
+
+Explainable Gate's license pin, `5c9cbd5dac63f935909dea5925d30d8548d954fc`,
+is on the unmerged upstream branch `devin/1795834567-mit-license`. Its
+[documented profile](../src/benchmark/profiles/explainable-gate.json) points to
+the single unmodified upstream `policy.json` and cites the decision path.
+Harbor does not fetch or install the pin during setup, call OpenServ, or
+score the decider or mock in isolation.
 
 ## Locked npm dependencies
 

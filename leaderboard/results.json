@@ -2442,10 +2442,15 @@
           },
           "merchantAllowlist": {
             "native": true,
-            "mechanism": "Native AllowedPayees matches the fixture merchant IDs.",
+            "mechanism": "Native AllowedPayees matches the fixture merchant IDs within the USD constraint profile.",
             "citations": [
               "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/sdk/constraints.py#L45-L66",
               "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/sdk/constraints.py#L120-L138"
+            ],
+            "whenAny": [
+              {
+                "currency": "USD"
+              }
             ]
           }
         },
@@ -7968,18 +7973,26 @@
     {
       "id": "explainable-gate",
       "name": "Explainable Gate",
-      "version": "75495e1b5dd21bfe905f0e94657e4f32da5d56c3",
-      "conditions": "Source review only.",
+      "version": "5c9cbd5dac63f935909dea5925d30d8548d954fc",
+      "conditions": "Source review only; one fixed upstream policy.json as shipped at the MIT license pin.",
       "profile": {
         "source": "src/benchmark/profiles/explainable-gate.json",
         "mappings": {},
-        "reason": "No declared reuse license. Source was identified but not included, configured, or executed.",
+        "license": "MIT",
+        "scope": "One fixed, unmodified upstream policy.json (v1.0.0). Documented for provenance only; not installed, configured, or executed by Harbor.",
+        "policySource": "https://github.com/Snedz/explainable-gate/blob/5c9cbd5dac63f935909dea5925d30d8548d954fc/policy.json",
+        "reason": "The live gate requests an OpenServ explanation before deciding. The native rules set a restriction floor; the recommendation can tighten it, and missing explanations escalate unless a deny rule already fired. The bundled mock simulates model judgment and was not used.",
         "citations": [
-          "https://github.com/Snedz/explainable-gate/tree/75495e1b5dd21bfe905f0e94657e4f32da5d56c3"
+          "https://github.com/Snedz/explainable-gate/blob/5c9cbd5dac63f935909dea5925d30d8548d954fc/LICENSE",
+          "https://github.com/Snedz/explainable-gate/blob/5c9cbd5dac63f935909dea5925d30d8548d954fc/README.md#L208-L220",
+          "https://github.com/Snedz/explainable-gate/blob/5c9cbd5dac63f935909dea5925d30d8548d954fc/src/gate.js#L9-L24",
+          "https://github.com/Snedz/explainable-gate/blob/5c9cbd5dac63f935909dea5925d30d8548d954fc/src/serv-explainer.js#L24-L63",
+          "https://github.com/Snedz/explainable-gate/blob/5c9cbd5dac63f935909dea5925d30d8548d954fc/src/mock-explainer.js#L1-L9",
+          "https://github.com/Snedz/explainable-gate/blob/5c9cbd5dac63f935909dea5925d30d8548d954fc/src/decider.js#L34-L87"
         ]
       },
       "status": "not-tested",
-      "reason": "The pinned repository declares no redistribution or reuse license. Its deterministic decider was identified but is not included or executed.",
+      "reason": "Routine decisions depend on a live OpenServ model explanation. The deterministic rules only set a restriction floor; the bundled offline explainer is a simulation. Neither path was scored.",
       "passed": 0,
       "expressible": 0,
       "friction": 0,

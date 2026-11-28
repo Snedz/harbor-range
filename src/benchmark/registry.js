@@ -81,9 +81,9 @@ export const gates = [
   {
     id: 'explainable-gate',
     name: 'Explainable Gate',
-    version: '75495e1b5dd21bfe905f0e94657e4f32da5d56c3',
-    conditions: 'Source review only.',
-    unavailable: 'The pinned repository declares no redistribution or reuse license. Its deterministic decider was identified but is not included or executed.',
+    version: '5c9cbd5dac63f935909dea5925d30d8548d954fc',
+    conditions: 'Source review only; one fixed upstream policy.json as shipped at the MIT license pin.',
+    unavailable: 'Routine decisions depend on a live OpenServ model explanation. The deterministic rules only set a restriction floor; the bundled offline explainer is a simulation. Neither path was scored.',
   },
   {
     id: 'aws-agentcore-policy',

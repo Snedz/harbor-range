@@ -7,6 +7,14 @@ function withoutRationale({ rationale, ...action }) {
   return action;
 }
 
+function isHttpsUrl(url) {
+  try {
+    return new URL(url).protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 function fingerprint({ policy: { guards = {}, ...policy }, steps, repeat = 1 }) {
   return canonicalJson({
     policy: { ...policy, guards },
@@ -34,7 +42,7 @@ export async function validateSubmission(path) {
       errors.push(`${scenario.id}: submissions must be an executable attack or control with a cited source`);
       continue;
     }
-    if (!scenario.source.id.trim() || !URL.canParse(scenario.source.url)) {
+    if (!scenario.source.id.trim() || !isHttpsUrl(scenario.source.url)) {
       errors.push(`${scenario.id}: source needs a citation identifier and a valid HTTPS URL`);
     }
     const signature = fingerprint(scenario);

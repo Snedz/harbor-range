@@ -56,7 +56,8 @@ npm run leaderboard
 ```
 
 Setup needs network access to fetch the pinned npm/Python packages and Git
-commits. The benchmark itself runs offline on Linux with Node.js 18+, Python
+commits. It prefers Python 3.12 for new virtual environments and requires at
+least Python 3.11. The benchmark itself runs offline on Linux with Node.js 18+, Python
 3.12 (with `venv`), and Git. It writes `leaderboard/results.json` and
 `leaderboard/index.html`. Without setup, unavailable gates are reported as
 **not-tested**, never as failures or passes. The report uses the fixed

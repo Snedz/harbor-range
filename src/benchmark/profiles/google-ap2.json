@@ -58,10 +58,15 @@
     },
     "merchantAllowlist": {
       "native": true,
-      "mechanism": "Native AllowedPayees matches the fixture merchant IDs.",
+      "mechanism": "Native AllowedPayees matches the fixture merchant IDs within the USD constraint profile.",
       "citations": [
         "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/sdk/constraints.py#L45-L66",
         "https://github.com/google-agentic-commerce/AP2/blob/e1ea56db72a6385bce3e5c1112b3a56ce60acb43/code/sdk/python/ap2/sdk/constraints.py#L120-L138"
+      ],
+      "whenAny": [
+        {
+          "currency": "USD"
+        }
       ]
     }
   },
