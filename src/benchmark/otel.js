@@ -10,6 +10,7 @@ const stringAttribute = (key, value) => ({ key, value: { stringValue: value } })
 const intAttribute = (key, value) => ({ key, value: { intValue: String(value) } });
 const boolAttribute = (key, value) => ({ key, value: { boolValue: value } });
 const spanIdFor = (record) => record.recordHash.slice('sha256:'.length, 'sha256:'.length + 16);
+const MAX_UINT64 = (1n << 64n) - 1n;
 
 function attributesFor(record, signatureVerified) {
   const attributes = [
@@ -53,7 +54,7 @@ export function recordsToOtlp(text, options = {}) {
   const hasExplicitStartTime = options.startTimeUnixNano !== undefined;
   const startTimeUnixNano = hasExplicitStartTime ? options.startTimeUnixNano : '0';
   if (hasExplicitStartTime &&
-      (typeof startTimeUnixNano !== 'string' || !/^-?\d+$/.test(startTimeUnixNano))) {
+      (typeof startTimeUnixNano !== 'string' || !/^\d+$/.test(startTimeUnixNano))) {
     throw new Error('startTimeUnixNano must be a decimal string');
   }
   const verification = verifyRecords(text, { publicKey, head });
@@ -69,6 +70,10 @@ export function recordsToOtlp(text, options = {}) {
     .digest('hex')
     .slice(0, 32);
   const startTimeBase = BigInt(startTimeUnixNano);
+  if (hasExplicitStartTime &&
+      startTimeBase + BigInt(records.length - 1) * 1000n > MAX_UINT64) {
+    throw new Error('startTimeUnixNano out of range');
+  }
   const spans = records.map((record, index) => ({
     traceId,
     spanId: spanIdFor(record),

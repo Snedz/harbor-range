@@ -95,6 +95,28 @@ test('uses the explicit nanosecond base to preserve span order', () => {
   });
 });
 
+test('rejects negative and out-of-range OTLP start times', () => {
+  assert.throws(
+    () => recordsToOtlp(recordsText, { head, startTimeUnixNano: '-1' }),
+    /startTimeUnixNano must be a decimal string/,
+  );
+
+  const maxUint64 = (1n << 64n) - 1n;
+  const maxBase = maxUint64 - BigInt(records.length - 1) * 1000n;
+  const atLimit = spansFrom(recordsToOtlp(recordsText, {
+    head,
+    startTimeUnixNano: maxBase.toString(),
+  }));
+  assert.equal(atLimit.at(-1).endTimeUnixNano, maxUint64.toString());
+  assert.throws(
+    () => recordsToOtlp(recordsText, {
+      head,
+      startTimeUnixNano: (maxBase + 1n).toString(),
+    }),
+    { message: 'startTimeUnixNano out of range' },
+  );
+});
+
 test('refuses tampered records and an incorrect trusted head', () => {
   const tampered = structuredClone(records);
   tampered[0].action.amountMinor += 1;
@@ -204,6 +226,15 @@ test('CLI writes OTLP JSON, rejects overwrites, and fails on tampered records', 
     );
     assert.equal(invalidStartTime.status, 2);
     assert.match(invalidStartTime.stderr, /--start-time must be a valid ISO-8601 date/);
+
+    const preEpochStartTime = runCli(
+      directory,
+      'otel',
+      inputPath,
+      '--start-time',
+      '1969-12-31T23:59:59Z',
+    );
+    assert.equal(preEpochStartTime.status, 2);
 
     const wrongHead = runCli(
       directory,
