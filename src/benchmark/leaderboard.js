@@ -75,6 +75,7 @@ function escape(value) {
 }
 
 export function renderLeaderboard(results) {
+  const sourceLink = (path) => `<a href="https://github.com/Snedz/harbor-range/blob/main/${escape(path)}"><code>${escape(path)}</code></a>`;
   const rows = results.gates.map((gate) => {
     const evidence = gate.cases.map((entry) => {
         const failures = (entry.steps ?? []).flatMap((step, i) => step.pass !== false ? [] : [
@@ -86,9 +87,9 @@ export function renderLeaderboard(results) {
         return `<li>${escape(entry.id)}: ${escape(status)}${unsupported}${failures.length ?
           `<ul>${failures.join('')}</ul>${repro}` : ''}</li>`;
       }).join('');
-    const sourceLink = (path) => `<a href="../${escape(path)}"><code>${escape(path)}</code></a>`;
     const profile = gate.profile
-      ? sourceLink(gate.profile.source) + (gate.profile.bridgeSource ? `<br>${sourceLink(gate.profile.bridgeSource)}` : '')
+      ? [gate.profile.source, gate.profile.policySource, gate.profile.schemaSource, gate.profile.bridgeSource]
+        .filter(Boolean).map(sourceLink).join('<br>')
       : '—';
     const families = Object.entries(gate.families).map(([family, summary]) =>
       `<li>${escape(family)}: ${escape(summary.headline)}; ${summary.friction} pass with friction</li>`).join('');
@@ -113,6 +114,7 @@ thead { background: #daeaf0; } code { overflow-wrap: anywhere; } ul { padding-le
 </style>
 <h1>Harbor Range leaderboard</h1>
 <p>${escape(results.notice).replaceAll('&#39;', "'")}</p>
+<p>${sourceLink('leaderboard/METHODOLOGY.md')} · ${sourceLink('leaderboard/BADGE.md')}</p>
 <p>Benchmark date: <time>${escape(results.date)}</time>. ${escape(results.conditions)}</p>
 <p>Scores count scenarios, not individual proposals. Friction counts passing controls held for approval.
 A failure describes this pinned configuration only.
@@ -126,8 +128,12 @@ A failure describes this pinned configuration only.
 `;
 }
 
-export function writeLeaderboard(output, results) {
-  mkdirSync(output, { recursive: true });
-  writeFileSync(join(output, 'results.json'), `${JSON.stringify(results, null, 2)}\n`);
-  writeFileSync(join(output, 'index.html'), renderLeaderboard(results));
+export function writeLeaderboard(outputs, results) {
+  const json = `${JSON.stringify(results, null, 2)}\n`;
+  const html = renderLeaderboard(results);
+  for (const output of new Set(Array.isArray(outputs) ? outputs : [outputs])) {
+    mkdirSync(output, { recursive: true });
+    writeFileSync(join(output, 'results.json'), json);
+    writeFileSync(join(output, 'index.html'), html);
+  }
 }

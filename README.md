@@ -30,6 +30,8 @@ battery: `npm run verify` — **8/8 checks green**.
 **Live demo:** https://snedz.github.io/harbor-range/ — runs the actual
 cage-check code in your browser, no install needed.
 
+**Gate leaderboard:** [View the published leaderboard](https://snedz.github.io/harbor-range/leaderboard/).
+
 ## Offline gate benchmark
 
 Harbor Range also runs synthetic spend requests against pinned, real gate
@@ -58,8 +60,8 @@ npm run leaderboard
 Setup needs network access to fetch the pinned npm/Python packages and Git
 commits. It prefers Python 3.12 for new virtual environments and requires at
 least Python 3.11. The benchmark itself runs offline on Linux with Node.js 18+, Python
-3.12 (with `venv`), and Git. It writes `leaderboard/results.json` and
-`leaderboard/index.html`. Without setup, unavailable gates are reported as
+3.12 (with `venv`), and Git. It writes matching `leaderboard/` and
+`docs/leaderboard/` JSON and HTML artifacts. Without setup, unavailable gates are reported as
 **not-tested**, never as failures or passes. The report uses the fixed
 benchmark date `2026-11-28` for byte-for-byte reruns; pass `--date YYYY-MM-DD`
 after `--` to record a different date. A focused run prints JSON to stdout

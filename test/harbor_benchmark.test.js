@@ -563,6 +563,16 @@ test('leaderboard writes deterministic JSON and escaped static HTML, with explic
   }
 });
 
+test('published GitHub Pages artifacts stay byte-identical to the canonical leaderboard', () => {
+  for (const filename of ['results.json', 'index.html']) {
+    assert.equal(
+      readFileSync(new URL(`../leaderboard/${filename}`, import.meta.url), 'utf8'),
+      readFileSync(new URL(`../docs/leaderboard/${filename}`, import.meta.url), 'utf8'),
+      `${filename} differs between the canonical and published leaderboard`,
+    );
+  }
+});
+
 test('Harbor-tested CLI exits zero only for an adapter passing the entire suite', () => {
   const dir = mkdtempSync(join(tmpdir(), 'harbor-badge-'));
   try {
