@@ -128,6 +128,7 @@ function validatePosition(count, head) {
 function rejectFloats(value) {
   if (typeof value === 'number') {
     if (!Number.isInteger(value)) throw new TypeError('floating-point numbers are not allowed');
+    if (!Number.isSafeInteger(value)) throw new TypeError('integers must be safe');
     return;
   }
   if (Array.isArray(value)) {
@@ -143,6 +144,7 @@ function keyIdFor(publicKey) {
 }
 
 export function policyDigest(profile) {
+  rejectFloats(profile);
   return digest(profile);
 }
 
@@ -197,6 +199,24 @@ export function createRecorder({
         throw new TypeError('at.unixMs must be a non-negative safe integer');
       }
       validatePosition(count, head);
+      rejectFloats({
+        sequence: count,
+        gate: { id, version },
+        policy,
+        scenario,
+        action: emittedAction,
+        approval: emittedApprovalInput === null ? null : {
+          id: emittedApprovalInput.id,
+          proposer: emittedApprovalInput.proposer,
+          approver: emittedApprovalInput.approver,
+          expiresAt: emittedApprovalInput.expiresAt,
+          action: emittedApprovalInput.action,
+        },
+        decision,
+        reason,
+        at: { second: null, clock: 'wall', unixMs },
+        prev: head,
+      });
       const emittedApproval = emittedApprovalInput === null ? null : {
         id: emittedApprovalInput.id,
         proposer: emittedApprovalInput.proposer,

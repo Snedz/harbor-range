@@ -134,6 +134,8 @@ def _normalize_string(value):
 def _normalize_json(value):
     if isinstance(value, float):
         raise ValueError("floats are not allowed")
+    if isinstance(value, int) and not isinstance(value, bool) and abs(value) > _MAX_SAFE_INTEGER:
+        raise ValueError("integers must be safe")
     if isinstance(value, str):
         return _normalize_string(value)
     if isinstance(value, list):
@@ -312,6 +314,24 @@ class Recorder:
         ):
             raise ValueError("at.unixMs must be a non-negative safe integer")
         _validate_position(self._count, self._head)
+        _normalize_json({
+            "sequence": self._count,
+            "gate": {"id": self._gate_id, "version": self._gate_version},
+            "policy": self._policy,
+            "scenario": scenario,
+            "action": emitted_action,
+            "approval": None if emitted_approval_input is None else {
+                "id": emitted_approval_input["id"],
+                "proposer": emitted_approval_input["proposer"],
+                "approver": emitted_approval_input["approver"],
+                "expiresAt": emitted_approval_input["expiresAt"],
+                "action": emitted_approval_input["action"],
+            },
+            "decision": decision,
+            "reason": reason,
+            "at": {"second": None, "clock": "wall", "unixMs": unix_ms},
+            "prev": self._head,
+        })
         emitted_approval = None
         if emitted_approval_input is not None:
             emitted_approval = {

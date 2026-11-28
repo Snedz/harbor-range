@@ -297,6 +297,67 @@ sys.stdout.write(recorder.record(action, "allow", "approved"))
   assert.equal(verifyRecords(python.stdout).ok, true);
 });
 
+test('both emitters reject nanosecond approval expiries before advancing chains', () => {
+  const expiresAt = fixedNow * 1_000_000;
+  const approval = {
+    id: 'approval-1',
+    proposer: 'agent',
+    approver: 'operator',
+    expiresAt,
+    action: action(),
+  };
+  const jsRecorder = createRecorder({ gate, now: () => fixedNow });
+  assert.throws(
+    () => jsRecorder.record(recordInput({ approval })),
+    TypeError,
+  );
+  assert.equal(jsRecorder.count, 0);
+  assert.equal(jsRecorder.head, null);
+  assert.throws(() => policyDigest({ nested: expiresAt }), TypeError);
+  assert.equal(verifyRecords(jsRecorder.record(recordInput())).ok, true);
+
+  const pythonDriver = `
+import sys
+from contract.emit.harbor_record import Recorder, policy_digest
+
+expires_at = 1700000000123000000
+approval = {
+    "id": "approval-1",
+    "proposer": "agent",
+    "approver": "operator",
+    "expiresAt": expires_at,
+    "action": {
+        "kind": "payout",
+        "amountMinor": 1200,
+        "currency": "USD",
+        "target": "payments.vendor.net",
+    },
+}
+recorder = Recorder("vendor-gate", "1", now=lambda: 1700000000123)
+try:
+    recorder.record(approval["action"], "allow", "approved", approval=approval)
+except ValueError:
+    pass
+else:
+    raise AssertionError("unsafe expiresAt was accepted")
+assert recorder.count == 0
+assert recorder.head is None
+try:
+    policy_digest({"nested": expires_at})
+except ValueError:
+    pass
+else:
+    raise AssertionError("unsafe policy integer was accepted")
+sys.stdout.write(recorder.record(approval["action"], "allow", "approved"))
+`;
+  const python = spawnSync('python3', ['-c', pythonDriver], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+  assert.equal(python.status, 0, python.stderr);
+  assert.equal(verifyRecords(python.stdout).ok, true);
+});
+
 test('JS recorder rejects RSA signing keys', () => {
   const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 1024 });
   assert.throws(() => createRecorder({ gate, privateKey }), /Ed25519 key required/);
