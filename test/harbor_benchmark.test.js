@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -221,6 +221,9 @@ test('badge preserves class getter metadata and keeps adapter logs out of result
     assert.equal(invalid.status, 2, invalid.stderr);
     assert.match(invalid.stderr, /Expected an adapter/);
     assert.equal(invalid.stdout, '');
+    const invalidWithOutput = spawnSync(process.execPath, [cli, filename, '--output', output], { encoding: 'utf8' });
+    assert.equal(invalidWithOutput.status, 2, invalidWithOutput.stderr);
+    assert.equal(existsSync(output), false);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

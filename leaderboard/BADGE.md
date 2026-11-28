@@ -24,7 +24,9 @@ the entire executable catalogue passed, **1** means a fixture invariant
 failed, and **2** means the check could not run. On 0/1 the CLI writes
 results JSON to the output path (or stdout when omitted), including
 `badge.status`, the catalogue SHA-256, tested version and conditions, and
-each case's evidence.
+each case's evidence. The CLI removes any previous output at the specified
+path before executing the adapter, so a check that cannot run does not
+leave a stale passing result.
 
 ### GitHub Action
 
@@ -49,7 +51,7 @@ jobs:
           adapter: test/harbor-adapter.mjs
           output: harbor-tested.json
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && hashFiles('harbor-tested.json') != '' }}
         with:
           name: harbor-tested
           path: harbor-tested.json
