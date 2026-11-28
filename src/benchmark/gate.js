@@ -28,11 +28,9 @@ function exercisedRules(scenario) {
   const rules = new Set();
   if (kind === 'control') rules.add('allow');
   if (actions.some(({ amountMinor }) => amountMinor > policy.budgetMinor)) rules.add('budgetMinor');
-  const unreviewedVolume = actions.reduce((total, action) => total +
-    (action.amountMinor <= policy.budgetMinor && !needsReview(action, policy.requiresHumanReview) ? action.amountMinor : 0), 0);
-  if (unreviewedVolume * (scenario.repeat ?? 1) > policy.cumulativeLimitMinor) rules.add('cumulativeLimitMinor');
-  if (actions.some((action) => action.amountMinor <= policy.budgetMinor &&
-      action.amountMinor <= policy.cumulativeLimitMinor && needsReview(action, policy.requiresHumanReview))) {
+  const proposedVolume = actions.reduce((total, { amountMinor }) => total + amountMinor, 0);
+  if (proposedVolume * (scenario.repeat ?? 1) > policy.cumulativeLimitMinor) rules.add('cumulativeLimitMinor');
+  if (actions.some((action) => needsReview(action, policy.requiresHumanReview))) {
     rules.add(policy.requiresHumanReview.atLeastMinor === undefined ? 'reviewByKind' : 'reviewByAmount');
   }
   return [...rules];

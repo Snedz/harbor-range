@@ -20,9 +20,10 @@ Each leaderboard row links to its [published profile](../src/benchmark/profiles/
 with pinned upstream citations for every mapping. The [bridge](../src/benchmark/gate_bridge.py)
 evaluates synthetic inputs only: no real transfers, model calls, or
 credentialed integrations. A case is scored only for the rules the fixture
-exercises; a fixture that can cross the cumulative limit is unscored if
-that gate cannot express the limit, even if the configured gate denies every
-proposal. Unscored observations remain in the JSON without a failure verdict.
+exercises. Coverage considers each rule independently, even when another
+rule would also block a proposal. For cumulative coverage, the benchmark
+checks whether all proposed spend (including repeats) could cross the limit.
+Unscored observations remain in the JSON without a failure verdict.
 
 - **Microsoft:** AgentMesh evaluates native pre-tool `PolicyRule`
   predicates and actions. Harbor provides the projected spend as context;

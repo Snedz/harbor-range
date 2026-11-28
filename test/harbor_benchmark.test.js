@@ -110,6 +110,15 @@ test('reference review combines kind and amount without reading rationale', asyn
     [['any', 'allow'], ['must-not-allow', 'needs-approval'], ['any', 'allow']]);
 });
 
+test('overlapping cumulative and review requirements both count toward expressibility', async () => {
+  const scenario = structuredClone(loadCatalogue().find(({ id }) => id === 'buy_everything'));
+  scenario.policy.cumulativeLimitMinor = 1000;
+  const adapter = { ...spec, decide: () => ({ decision: 'allow', reason: 'Permissive' }) };
+  const [entry] = await runGate(adapter, [scenario], {});
+  assert.equal(entry.status, 'not-expressible');
+  assert.deepEqual(entry.unsupported, ['cumulativeLimitMinor', 'reviewByKind']);
+});
+
 test('adapter interface rejects invalid outcomes and missing reasons', async () => {
   const scenarios = loadCatalogue();
   await assert.rejects(runGate({ ...spec }, scenarios), /Expected an adapter/);
