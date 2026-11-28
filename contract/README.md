@@ -105,6 +105,28 @@ harbor-range conformance --emitter "node contract/emit/conformance-emitter.js" -
 ![Harbor records](https://img.shields.io/endpoint?url=https%3A%2F%2Fexample.org%2Fbadge.json)
 ```
 
+## Records conformance in CI
+
+Use the reusable action to check an emitter against the byte-level vectors
+and optionally verify a JSONL record file:
+
+```yaml
+steps:
+  - uses: actions/checkout@v4
+  - uses: Snedz/harbor-range/conformance@<ref>
+    with:
+      emitter: node contract/emit/conformance-emitter.js
+      records: leaderboard/records/microsoft-agent-governance.jsonl
+      output: harbor-records.json
+```
+
+Set `public-key` for signed records and `head` when checking against a
+trusted final hash.
+
+![Harbor records conformance](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FSnedz%2Fharbor-range%2Fmain%2Fconformance%2Fbadge.json)
+
+This badge certifies byte-level format conformance only; it does not certify or measure gate quality.
+
 ## Emitting records from your gate
 
 Copy `contract/emit/harbor-record.js` or `contract/emit/harbor_record.py` into

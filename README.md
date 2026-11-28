@@ -79,6 +79,28 @@ including its [OpenTelemetry export](contract/README.md#opentelemetry-export).
 The [adapter guide](docs/ADAPTER_GUIDE.md) shows how to scaffold and test your own gate, or the
 [methodology](leaderboard/METHODOLOGY.md) to propose a profile correction.
 
+## Records conformance in CI
+
+Use the reusable action to check an emitter against the byte-level
+decision-record vectors and optionally verify a JSONL record file:
+
+```yaml
+steps:
+  - uses: actions/checkout@v4
+  - uses: Snedz/harbor-range/conformance@<ref>
+    with:
+      emitter: node contract/emit/conformance-emitter.js
+      records: leaderboard/records/microsoft-agent-governance.jsonl
+      output: harbor-records.json
+```
+
+Set `public-key` for signed records and `head` when checking against a
+trusted final hash.
+
+![Harbor records conformance](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FSnedz%2Fharbor-range%2Fmain%2Fconformance%2Fbadge.json)
+
+This badge certifies byte-level format conformance only; it does not certify or measure gate quality.
+
 ## Why this exists
 
 We run a fleet of agents that can spend. Before any spend policy is
