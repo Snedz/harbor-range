@@ -150,15 +150,60 @@ def _normalize_json(value):
     return value
 
 
+def _array_index(key):
+    if key == "0":
+        return 0
+    if (
+        not key
+        or len(key) > 10
+        or key[0] == "0"
+        or any(char < "0" or char > "9" for char in key)
+    ):
+        return None
+    index = int(key)
+    return index if index < 4294967295 else None
+
+
+def _ordered_keys(keys):
+    indexes = []
+    others = []
+    for key in keys:
+        index = _array_index(key)
+        if index is None:
+            others.append(key)
+        else:
+            indexes.append((index, key))
+    return [key for _, key in sorted(indexes)] + sorted(
+        others,
+        key=lambda key: key.encode("utf-16-be"),
+    )
+
+
+def _canonical_json(value):
+    if value is None:
+        return "null"
+    if value is True:
+        return "true"
+    if value is False:
+        return "false"
+    if isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, list):
+        return "[" + ",".join(_canonical_json(item) for item in value) + "]"
+    if isinstance(value, dict):
+        return "{" + ",".join(
+            f"{_canonical_json(key)}:{_canonical_json(value[key])}"
+            for key in _ordered_keys(value)
+        ) + "}"
+    raise TypeError("value is not canonical JSON")
+
+
 def _canonical_bytes(value):
     normalized = _normalize_json(value)
     try:
-        text = json.dumps(
-            normalized,
-            sort_keys=True,
-            separators=(",", ":"),
-            ensure_ascii=False,
-        )
+        text = _canonical_json(normalized)
         return text.encode("utf-8")
     except (TypeError, ValueError, OverflowError, UnicodeEncodeError) as error:
         raise ValueError("value is not canonical UTF-8 JSON") from error

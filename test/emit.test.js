@@ -173,6 +173,30 @@ test('JS canonical JSON and hashes match the benchmark canonicalizer', () => {
   assert.equal(actionHash(action()), `sha256:${canonicalDigest(actionWithoutRationale)}`);
 });
 
+test('Python policy digests match JavaScript integer-index and UTF-16 key ordering', () => {
+  const profile = {
+    10: 'ten',
+    2: 'two',
+    a: 'letter',
+    '01': 'leading zero',
+    '😀': 'astral',
+    '～': 'wide',
+  };
+  const driver = `
+import json
+import sys
+from contract.emit.harbor_record import policy_digest
+print(policy_digest(json.loads(sys.argv[1])))
+`;
+  const python = spawnSync('python3', ['-c', driver, JSON.stringify(profile)], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+
+  assert.equal(python.status, 0, python.stderr);
+  assert.equal(python.stdout.trim(), policyDigest(profile));
+});
+
 test('fixed JS recorder inputs produce byte-identical output', () => {
   const first = createRecorder({ gate, now: () => fixedNow });
   const second = createRecorder({ gate, now: () => fixedNow });
