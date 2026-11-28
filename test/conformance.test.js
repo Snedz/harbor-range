@@ -224,6 +224,31 @@ test('conformance removes a stale badge before loading expected outputs', () => 
   }
 });
 
+test('conformance rejects an empty emit case list without writing a badge', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'harbor-empty-suite-'));
+  try {
+    const vectorsPath = join(directory, 'vectors');
+    mkdirSync(join(vectorsPath, 'emit'), { recursive: true });
+    writeFileSync(join(vectorsPath, 'emit/cases.json'), '[]\n');
+    const badgePath = join(directory, 'badge.json');
+    writeFileSync(badgePath, '{"schemaVersion":1,"label":"Harbor records","message":"conformant 12/12","color":"brightgreen"}\n');
+    const result = runCli(
+      'conformance',
+      '--emitter',
+      nodeEmitterCommand,
+      '--vectors',
+      vectorsPath,
+      '--output',
+      badgePath,
+    );
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /conformance suite has no emit cases/);
+    assert.equal(existsSync(badgePath), false);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test('an emitter that drops the trailing newline fails conformance', () => {
   const directory = mkdtempSync(join(tmpdir(), 'harbor-drop-newline-'));
   try {

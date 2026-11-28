@@ -71,6 +71,9 @@ function runConformance(values) {
   }
   if (outputPath) rmSync(outputPath, { force: true });
   const cases = JSON.parse(readFileSync(join(vectorsPath, 'emit/cases.json'), 'utf8'));
+  if (!Array.isArray(cases) || cases.length === 0) {
+    throw new Error('conformance suite has no emit cases');
+  }
   let passed = 0;
   let failed = 0;
   for (const vector of cases) {
