@@ -35,9 +35,9 @@ const commands = new Map([
 const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
 function startTimeUnixNanoFromIso(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(Z|[+-](\d{2}):(\d{2}))$/i.exec(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?(Z|[+-](\d{2}):(\d{2}))$/i.exec(value);
   if (!match) throw new Error('--start-time must be a valid ISO-8601 date');
-  const [, year, month, day, hour, minute, second, fraction = '', , offsetHour, offsetMinute] = match;
+  const [, year, month, day, hour, minute, second = '00', fraction = '', , offsetHour, offsetMinute] = match;
   const yearNumber = Number(year);
   const monthNumber = Number(month);
   const dayNumber = Number(day);

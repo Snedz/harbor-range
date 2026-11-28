@@ -217,6 +217,29 @@ test('CLI writes OTLP JSON, rejects overwrites, and fails on tampered records', 
       assert.equal(span.endTimeUnixNano, expectedTime);
     });
 
+    for (const [index, [startTime, baseTime]] of [
+      ['2026-01-02T03:04Z', 1767323040000000000n],
+      ['2026-01-02T03:04+05:30', 1767303240000000000n],
+    ].entries()) {
+      const minuteOutputPath = join(directory, `minute-${index}.json`);
+      const minutePrecision = runCli(
+        directory,
+        'otel',
+        inputPath,
+        '--start-time',
+        startTime,
+        '--output',
+        minuteOutputPath,
+      );
+      assert.equal(minutePrecision.status, 0, minutePrecision.stderr);
+      const minuteSpans = spansFrom(JSON.parse(readFileSync(minuteOutputPath, 'utf8')));
+      minuteSpans.forEach((span, spanIndex) => {
+        const expectedTime = (baseTime + BigInt(spanIndex) * 1000n).toString();
+        assert.equal(span.startTimeUnixNano, expectedTime);
+        assert.equal(span.endTimeUnixNano, expectedTime);
+      });
+    }
+
     const invalidStartTime = runCli(
       directory,
       'otel',
