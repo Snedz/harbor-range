@@ -8,7 +8,12 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { canonicalDigest, canonicalJson } from '../src/benchmark/canonical.js';
 import { verifyRecords } from '../src/benchmark/decision-record.js';
-import { actionHash, createRecorder, policyDigest } from '../contract/emit/harbor-record.js';
+import {
+  actionHash,
+  createRecorder,
+  policyDigest,
+  resumeState,
+} from '../contract/emit/harbor-record.js';
 
 const gate = { id: 'vendor-gate', version: '1' };
 const fixedNow = 1700000000123;
@@ -73,6 +78,25 @@ action = {
     "rationale": "not part of the record",
 }
 sys.stdout.write(recorder.record(action, "allow", "approved café\\t交易"))
+`;
+const pythonResumeDriver = `
+import sys
+from contract.emit.harbor_record import Recorder, resume_state
+
+action = {
+    "kind": "payout",
+    "amountMinor": 4800,
+    "currency": "USD",
+    "target": "merchant.vendor.test",
+}
+first = Recorder("resume-gate", "v1", now=lambda: 1700000000123)
+text = first.record(action, "allow", "first")
+assert resume_state(text) == {"count": 1, "head": first.head}
+second = Recorder("resume-gate", "v1", now=lambda: 1700000000124, resume=text)
+assert second.count == 1
+assert second.head == first.head
+text += second.record(action, "allow", "second")
+sys.stdout.write(text)
 `;
 
 function reseal(record) {
@@ -154,6 +178,25 @@ test('fixed JS recorder inputs produce byte-identical output', () => {
   const second = createRecorder({ gate, now: () => fixedNow });
 
   assert.equal(first.record(recordInput()), second.record(recordInput()));
+});
+
+test('JS and Python recorders resume a JSONL chain without re-verifying it', () => {
+  const first = createRecorder({ gate, now: () => fixedNow });
+  let text = first.record(recordInput());
+  assert.deepEqual(resumeState(text), { count: 1, head: first.head });
+
+  const second = createRecorder({ gate, now: () => fixedNow + 1, resume: text });
+  assert.equal(second.count, 1);
+  assert.equal(second.head, first.head);
+  text += second.record(recordInput({ reason: 'resumed' }));
+  assert.equal(verifyRecords(text).ok, true);
+
+  const python = spawnSync('python3', ['-c', pythonResumeDriver], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+  });
+  assert.equal(python.status, 0, python.stderr);
+  assert.equal(verifyRecords(python.stdout).ok, true);
 });
 
 test('JS recorder rejects invalid decisions, empty reasons, unsafe amounts, and floats', () => {

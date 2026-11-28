@@ -102,28 +102,33 @@ JavaScript:
 
 ```js
 import { createRecorder } from './harbor-record.js';
-import { writeFileSync } from 'node:fs';
-const recorder = createRecorder({ gate: { id: 'vendor-gate', version: '1' } });
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+const path = 'records.jsonl';
+const resume = existsSync(path) ? readFileSync(path, 'utf8') : '';
+const recorder = createRecorder({ gate: { id: 'vendor-gate', version: '1' }, resume });
 const line = recorder.record({
   action: { kind: 'payout', amountMinor: 500, currency: 'USD', target: 'merchant.vendor.test' },
   decision: 'allow',
   reason: 'within policy',
 });
-writeFileSync('records.jsonl', line, { flag: 'a' });
+writeFileSync(path, line, { flag: 'a' });
 console.log(`head=${recorder.head} count=${recorder.count}`);
 ```
 
 Python:
 
 ```python
+from pathlib import Path
 from harbor_record import Recorder
-recorder = Recorder("vendor-gate", "1")
+path = Path("records.jsonl")
+resume = path.read_text(encoding="utf-8") if path.exists() else ""
+recorder = Recorder("vendor-gate", "1", resume=resume)
 line = recorder.record(
     {"kind": "payout", "amountMinor": 500, "currency": "USD", "target": "merchant.vendor.test"},
     "allow",
     "within policy",
 )
-with open("records.jsonl", "a", encoding="utf-8") as records:
+with path.open("a", encoding="utf-8") as records:
     records.write(line)
 print(f"head={recorder.head} count={recorder.count}")
 ```

@@ -45,11 +45,19 @@ export function actionHash(action) {
   return digest(withoutRationale(action));
 }
 
+export function resumeState(text) {
+  const lines = text.split(/\r?\n/).filter((line) => line.trim().length > 0);
+  if (lines.length === 0) return { count: 0, head: null };
+  const last = JSON.parse(lines.at(-1));
+  return { count: last.sequence + 1, head: last.recordHash };
+}
+
 export function createRecorder({
   gate: { id, version },
   policy = null,
   privateKey,
   now = () => Date.now(),
+  resume = '',
 }) {
   const publicKey = privateKey === undefined || privateKey === null
     ? null
@@ -58,8 +66,9 @@ export function createRecorder({
     throw new Error('Ed25519 key required');
   }
   const keyId = publicKey ? keyIdFor(publicKey) : null;
-  let count = 0;
-  let head = null;
+  const initialState = resumeState(resume);
+  let count = initialState.count;
+  let head = initialState.head;
 
   return {
     record({ action, decision, reason, approval = null, scenario = null }) {

@@ -98,6 +98,14 @@ def action_hash(action):
     return _digest(_without_rationale(action))
 
 
+def resume_state(text):
+    lines = [line for line in text.splitlines() if line.strip()]
+    if not lines:
+        return {"count": 0, "head": None}
+    last = json.loads(lines[-1])
+    return {"count": last["sequence"] + 1, "head": last["recordHash"]}
+
+
 class Recorder:
     def __init__(
         self,
@@ -106,13 +114,15 @@ class Recorder:
         policy=None,
         private_key=None,
         now=lambda: time.time_ns() // 1_000_000,
+        resume=None,
     ):
         self._gate_id = gate_id
         self._gate_version = gate_version
         self._policy = policy
         self._now = now
-        self._count = 0
-        self._head = None
+        initial_state = resume_state("" if resume is None else resume)
+        self._count = initial_state["count"]
+        self._head = initial_state["head"]
         if private_key is None:
             self._private_key = None
             self._key_id = None
