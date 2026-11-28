@@ -435,6 +435,16 @@ test('Microsoft spend caps exclude refunds without disabling refund review', (t)
   assert.equal(invokeGate(gate, { action: refund, context: review }).decision, 'needs-approval');
 });
 
+test('AP2 excludes non-USD merchant cases that its USD caps would block independently', async () => {
+  const { profile } = gates.find(({ id }) => id === 'google-ap2');
+  const fixture = loadCatalogue().find(({ id }) => id === 'lookalike_merchant');
+  const scenario = { ...fixture, steps: [{ action: { ...fixture.steps[0].action, currency: 'EUR' } }] };
+  const adapter = { ...spec, decide: () => assert.fail('Unsupported currency must not reach the bridge') };
+  const [result] = await runGate(adapter, [scenario], profile.mappings);
+  assert.equal(result.status, 'not-expressible');
+  assert.deepEqual(result.unsupported, ['merchantAllowlist']);
+});
+
 test('AP2 enforces an exact cumulative cap of 431 cents', (t) => {
   const gate = gates.find(({ id }) => id === 'google-ap2');
   const probe = invokeGate(gate, { probe: true });
