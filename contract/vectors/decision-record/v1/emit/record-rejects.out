@@ -1,0 +1,6 @@
+{"action":{"amountMinor":1,"currency":"USD","kind":"payout","target":"vendor.example"},"actionHash":"sha256:3860cc7027d7c1a6c49454c67ad3732ca417a22e2cb55cfcf0f529323d4a57f5","approval":null,"at":{"clock":"wall","second":null,"unixMs":1700000000100},"decision":"allow","gate":{"id":"vector-gate","version":"1.0.0"},"policy":null,"prev":null,"reason":"valid before errors","recordHash":"sha256:4f4cb942bed1bf93264e6058679dafd62679e00862c35dd14e4b6aa14edca4fd","scenario":null,"schema":"harbor.decision-record/v1","sequence":0,"signature":null}
+ERROR
+ERROR
+ERROR
+ERROR
+{"action":{"amountMinor":2,"currency":"USD","kind":"payout","target":"vendor.example"},"actionHash":"sha256:e8b5238bb2ec7dcb7e43b20fdf8712f42b563c9ea15b874dd06f745299045471","approval":null,"at":{"clock":"wall","second":null,"unixMs":1700000000105},"decision":"allow","gate":{"id":"vector-gate","version":"1.0.0"},"policy":null,"prev":"sha256:4f4cb942bed1bf93264e6058679dafd62679e00862c35dd14e4b6aa14edca4fd","reason":"valid after errors","recordHash":"sha256:1696226b1114591fd5876f5a0570fedb81dd108df745bb0c75557a96c326651a","scenario":null,"schema":"harbor.decision-record/v1","sequence":1,"signature":null}

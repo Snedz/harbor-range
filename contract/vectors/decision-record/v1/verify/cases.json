@@ -1,0 +1,98 @@
+[
+  {
+    "id": "valid-unsigned",
+    "file": "valid-unsigned.jsonl",
+    "publicKey": null,
+    "head": null,
+    "ok": true,
+    "error": null
+  },
+  {
+    "id": "valid-signed",
+    "file": "valid-signed.jsonl",
+    "publicKey": "test-key.pub.pem",
+    "head": null,
+    "ok": true,
+    "error": null
+  },
+  {
+    "id": "valid-head",
+    "file": "valid-head.jsonl",
+    "publicKey": null,
+    "head": "sha256:08c73515da4584e65d77978bb65e78acd592efa48d1fee7297357ab9c8313492",
+    "ok": true,
+    "error": null
+  },
+  {
+    "id": "tampered-amount",
+    "file": "tampered-amount.jsonl",
+    "publicKey": null,
+    "head": null,
+    "ok": false,
+    "error": "actionHash does not match action"
+  },
+  {
+    "id": "tampered-decision",
+    "file": "tampered-decision.jsonl",
+    "publicKey": null,
+    "head": null,
+    "ok": false,
+    "error": "recordHash does not match record"
+  },
+  {
+    "id": "reordered",
+    "file": "reordered.jsonl",
+    "publicKey": null,
+    "head": null,
+    "ok": false,
+    "error": "sequence must be 0"
+  },
+  {
+    "id": "deleted-middle",
+    "file": "deleted-middle.jsonl",
+    "publicKey": null,
+    "head": null,
+    "ok": false,
+    "error": "sequence must be 1"
+  },
+  {
+    "id": "truncated-head",
+    "file": "truncated-head.jsonl",
+    "publicKey": null,
+    "head": "sha256:08c73515da4584e65d77978bb65e78acd592efa48d1fee7297357ab9c8313492",
+    "ok": false,
+    "error": "final recordHash does not match expected head"
+  },
+  {
+    "id": "bad-signature",
+    "file": "bad-signature.jsonl",
+    "publicKey": "test-key.pub.pem",
+    "head": null,
+    "ok": false,
+    "error": "signature does not verify"
+  },
+  {
+    "id": "unsigned-with-pubkey",
+    "file": "unsigned-with-pubkey.jsonl",
+    "publicKey": "test-key.pub.pem",
+    "head": null,
+    "ok": false,
+    "error": "signature is required when a public key is provided"
+  },
+  {
+    "id": "bad-prev",
+    "file": "bad-prev.jsonl",
+    "publicKey": null,
+    "head": null,
+    "ok": false,
+    "error": "prev does not chain"
+  },
+  {
+    "id": "bad-json",
+    "file": "bad-json.jsonl",
+    "publicKey": null,
+    "head": null,
+    "ok": false,
+    "error": "invalid JSON"
+  }
+]
