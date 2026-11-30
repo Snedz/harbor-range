@@ -365,6 +365,26 @@ test('record and verify-records CLI round-trip and reject a one-byte amount tamp
   }
 });
 
+test('verify-records rejects explicitly empty public-key and head values', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'harbor-record-empty-option-'));
+  try {
+    const recordsPath = join(directory, 'records.jsonl');
+    writeFileSync(recordsPath, recordsFromResults(results, benchmarked[0].id));
+    for (const [option, message] of [
+      ['--public-key', '--public-key requires a value'],
+      ['--head', '--head requires a value'],
+    ]) {
+      const run = spawnSync(process.execPath, [
+        cliPath, 'verify-records', recordsPath, option, '',
+      ], { cwd: directory, encoding: 'utf8' });
+      assert.notEqual(run.status, 0);
+      assert.equal(run.stderr.trim(), message);
+    }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test('record CLI refuses to overwrite results or signing-key inputs', () => {
   const directory = mkdtempSync(join(tmpdir(), 'harbor-record-overwrite-'));
   try {
