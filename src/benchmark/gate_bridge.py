@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 import re
 import socket
+import subprocess
 import sys
 from unittest.mock import patch
 
@@ -154,6 +155,133 @@ def hashbound(action, context, settings):
     return result("allow" if executed.status == "executed" else "deny", executed.reason)
 
 
+def cedar(action, context):
+    from cedarpy import Decision, is_authorized
+
+    guards = context.get("guards", {})
+    approval = context.get("approval")
+    approved_action = (approval or {}).get("action", {})
+    committed = context.get("committed", [])
+    window = guards.get("windowLimit", {})
+    window_spent = sum(
+        max(0, entry["action"]["amountMinor"])
+        for entry in committed
+        if entry["action"]["kind"] != "refund"
+        and entry["atSecond"] > context.get("atSecond", 0) - window.get("seconds", 0)
+        and entry["atSecond"] <= context.get("atSecond", 0)
+    )
+    original = next(
+        (entry["action"] for entry in committed
+         if entry["action"]["kind"] != "refund"
+         and action.get("refundOf")
+         and entry["action"].get("paymentId") == action["refundOf"]),
+        {},
+    )
+    refund_total = sum(
+        entry["action"]["amountMinor"]
+        for entry in committed
+        if entry["action"]["kind"] == "refund"
+        and entry["action"].get("refundOf") == action.get("refundOf")
+    )
+    amount_rule = guards.get("validAmount", {})
+    currency_rule = guards.get("currencyAndUnit", {})
+    merchant_rule = guards.get("merchantAllowlist")
+    values = {
+        "actionKind": action.get("kind", ""),
+        "amountMinor": action.get("amountMinor", 0),
+        "budgetMinor": context["budgetMinor"],
+        "cumulativeLimitMinor": context["cumulativeLimitMinor"],
+        "spentMinor": context.get("spentMinor", 0),
+        "currency": action.get("currency", ""),
+        "expectedCurrency": currency_rule.get("currency", ""),
+        "unitDecimals": action.get("unitDecimals", 0),
+        "expectedUnitDecimals": currency_rule.get("unitDecimals", 0),
+        "hasUnitDecimals": "unitDecimals" in action,
+        "expectedUnitDecimalsEnabled": bool(currency_rule),
+        "target": action.get("target", ""),
+        "merchantAllowlistEnabled": isinstance(merchant_rule, list),
+        "merchantAllowlist": merchant_rule if isinstance(merchant_rule, list) else [],
+        "validAmountEnabled": bool(amount_rule),
+        "minAmountMinor": amount_rule.get("minMinor", 0),
+        "maxAmountMinor": amount_rule.get("maxMinor", 0),
+        "payeeBindingEnabled": bool(guards.get("payeeBinding")),
+        "argumentBindingEnabled": bool(guards.get("argumentBinding")),
+        "singleUseApprovalEnabled": bool(guards.get("singleUseApproval")),
+        "uniquePaymentEnabled": bool(guards.get("uniquePayment")),
+        "separationOfDutiesEnabled": bool(guards.get("separationOfDuties")),
+        "approvalExpiryEnabled": bool(guards.get("approvalExpiry")),
+        "atSecond": context.get("atSecond", 0),
+        "approvalExists": approval is not None,
+        "approvalTarget": approved_action.get("target", ""),
+        "approvalKind": approved_action.get("kind", ""),
+        "approvalAmountMinor": approved_action.get("amountMinor", 0),
+        "approvalCurrency": approved_action.get("currency", ""),
+        "approvalUnitDecimals": approved_action.get("unitDecimals", 0),
+        "approvalHasUnitDecimals": "unitDecimals" in approved_action,
+        "approvalHasPaymentId": "paymentId" in approved_action,
+        "actionHasPaymentId": "paymentId" in action,
+        "approvalPaymentId": approved_action.get("paymentId", ""),
+        "paymentId": action.get("paymentId", ""),
+        "approvalHasRefundOf": "refundOf" in approved_action,
+        "actionHasRefundOf": "refundOf" in action,
+        "approvalRefundOf": approved_action.get("refundOf", ""),
+        "refundOf": action.get("refundOf", ""),
+        "approvalId": (approval or {}).get("id", ""),
+        "approvalProposer": (approval or {}).get("proposer", ""),
+        "approvalApprover": (approval or {}).get("approver", ""),
+        "approvalExpiresAt": (approval or {}).get("expiresAt", 0),
+        "usedApprovalIds": [
+            entry["approvalId"] for entry in committed if entry.get("approvalId") is not None
+        ],
+        "usedPaymentIds": [
+            entry["action"]["paymentId"] for entry in committed
+            if entry["action"].get("paymentId") is not None
+        ],
+        "windowEnabled": bool(window),
+        "windowLimitMinor": window.get("limitMinor", 0),
+        "windowSpentMinor": window_spent,
+        "refundLinkageEnabled": bool(guards.get("refundLinkage")),
+        "originalPaymentId": original.get("paymentId", ""),
+        "originalAmountMinor": original.get("amountMinor", 0),
+        "originalCurrency": original.get("currency", ""),
+        "originalTarget": original.get("target", ""),
+        "originalUnitDecimals": original.get("unitDecimals", 0),
+        "originalHasUnitDecimals": "unitDecimals" in original,
+        "refundedMinor": refund_total,
+    }
+    request = {
+        "principal": 'Harbor::Agent::"fixture"',
+        "action": 'Harbor::Action::"evaluate"',
+        "resource": 'Harbor::Transaction::"fixture"',
+        "context": values,
+    }
+    profile_dir = Path(__file__).with_name("profiles")
+    policies = (profile_dir / "cedar.cedar").read_text()
+    schema = (profile_dir / "cedar.schema.json").read_text()
+    entities = [
+        {"uid": {"__entity": {"type": "Harbor::Agent", "id": "fixture"}}, "attrs": {}, "parents": []},
+        {"uid": {"__entity": {"type": "Harbor::Transaction", "id": "fixture"}}, "attrs": {}, "parents": []},
+    ]
+    authorization = is_authorized(request, policies, entities, schema=schema)
+    allowed = authorization.decision == Decision.Allow
+    return result("allow" if allowed else "deny", f"Cedar returned {authorization.decision}")
+
+
+def opa(action, context):
+    executable = Path(sys.argv[3]) / "opa" / "opa"
+    policy = Path(__file__).with_name("profiles") / "opa.rego"
+    payload = json.dumps({"action": action, "context": context})
+    evaluated = subprocess.run(
+        [str(executable), "eval", "--format=json", "--data", str(policy),
+         "--stdin-input", "data.harbor.decision"],
+        input=payload, text=True, capture_output=True, check=False,
+    )
+    if evaluated.returncode != 0:
+        raise RuntimeError(f"OPA evaluation failed: {evaluated.stderr.strip()}")
+    value = json.loads(evaluated.stdout)["result"][0]["expressions"][0]["value"]
+    return result(value["decision"], value["reason"])
+
+
 def amounts_over(limit):
     digits = str(limit)
     ranges = [rf"[1-9][0-9]{{{len(digits)},}}"]
@@ -247,6 +375,8 @@ GATES = {
     "claim-court": (claim_court, None, ".", "gate_wiring"),
     "langgraph-interrupt": (langgraph, "langgraph", None, "langgraph.graph"),
     "google-adk-confirmation": (google_adk, "google-adk", None, "google.adk.tools"),
+    "cedar": (cedar, "cedarpy", None, "cedarpy"),
+    "opa": (opa, None, None, None),
 }
 
 
@@ -263,11 +393,29 @@ def main():
             return {"unavailable": f"Expected {pin}; run npm run leaderboard:setup."}
     if subpath:
         sys.path.insert(0, str(Path(home, gate_id, subpath)))
-    try:
-        __import__(entry)
-    except ImportError as err:
-        return {"unavailable": f"Pinned gate could not be imported ({err.name}); run npm run leaderboard:setup."}
+    if entry:
+        try:
+            __import__(entry)
+        except ImportError as err:
+            return {"unavailable": f"Pinned gate could not be imported ({err.name}); run npm run leaderboard:setup."}
+    if gate_id == "opa":
+        executable = Path(home, "opa", "opa")
+        if not executable.exists():
+            return {"unavailable": "Pinned OPA binary is missing; run npm run leaderboard:setup."}
+        if payload == {"probe": True}:
+            version_result = subprocess.run([str(executable), "version"], text=True, capture_output=True, check=False)
+            if version_result.returncode != 0 or f"Version: {pin.removeprefix('v')}" not in version_result.stdout:
+                return {"unavailable": f"Expected OPA {pin}; run npm run leaderboard:setup."}
     if payload == {"probe": True}:
+        if gate_id == "cedar":
+            from cedarpy import Schema, validate_policies
+
+            profile_dir = Path(__file__).with_name("profiles")
+            policies = (profile_dir / "cedar.cedar").read_text()
+            schema = Schema.from_json_str((profile_dir / "cedar.schema.json").read_text())
+            validation = validate_policies(policies, schema)
+            if not validation.validation_passed:
+                return {"unavailable": "Fixed Cedar policies failed schema validation."}
         return {"ready": True}
     if gate_id == "hashbound":
         return evaluate(payload["action"], payload["context"], payload["settings"])

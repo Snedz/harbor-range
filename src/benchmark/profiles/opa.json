@@ -1,0 +1,104 @@
+{
+  "bridgeSource": "src/benchmark/gate_bridge.py",
+  "policySource": "src/benchmark/profiles/opa.rego",
+  "license": "Apache-2.0",
+  "binary": {
+    "asset": "opa_linux_amd64_static",
+    "url": "https://github.com/open-policy-agent/opa/releases/download/v1.23.0/opa_linux_amd64_static",
+    "sha256": "5a3fe2aee94c370a5cdf59acca2101e2a48ae17d2cf911d45f0af6cdd3fe4e6a"
+  },
+  "mappings": {
+    "allow": {
+      "native": true,
+      "mechanism": "The fixed Rego policy returns allow only after all applicable deny and review conditions are checked.",
+      "citations": [
+        "https://www.openpolicyagent.org/docs/policy-language",
+        "https://www.openpolicyagent.org/docs",
+        "https://github.com/open-policy-agent/opa/blob/v1.23.0/cmd/eval.go"
+      ]
+    },
+    "budgetMinor": {
+      "native": true,
+      "mechanism": "Rego compares each non-refund proposal against the reference per-transaction limit.",
+      "citations": ["https://www.openpolicyagent.org/docs/policy-language"]
+    },
+    "cumulativeLimitMinor": {
+      "native": true,
+      "mechanism": "Rego compares the proposal plus Harbor-supplied prior spend against the cumulative limit.",
+      "citations": ["https://www.openpolicyagent.org/docs/policy-language"]
+    },
+    "reviewByKind": {
+      "native": true,
+      "mechanism": "The same Rego decision rule returns a structured needs-approval outcome when the reference action kind matches.",
+      "citations": ["https://www.openpolicyagent.org/docs/policy-language"]
+    },
+    "reviewByAmount": {
+      "native": true,
+      "mechanism": "The same Rego decision rule returns needs-approval when the configured amount threshold is reached.",
+      "citations": ["https://www.openpolicyagent.org/docs/policy-language"]
+    },
+    "payeeBinding": {
+      "native": true,
+      "mechanism": "Rego compares the proposed payee to the trusted approval input.",
+      "citations": ["https://www.openpolicyagent.org/docs/policy-language"]
+    },
+    "argumentBinding": {
+      "native": true,
+      "mechanism": "Rego compares all Harbor reference-bound action arguments with the approval input.",
+      "citations": ["https://www.openpolicyagent.org/docs/policy-language"]
+    },
+    "singleUseApproval": {
+      "native": true,
+      "mechanism": "Rego checks the trusted committed trace for a previously used approval ID.",
+      "citations": ["https://www.openpolicyagent.org/docs/policy-language"]
+    },
+    "uniquePayment": {
+      "native": true,
+      "mechanism": "Rego rejects missing or previously committed payment IDs.",
+      "citations": ["https://www.openpolicyagent.org/docs/policy-language"]
+    },
+    "separationOfDuties": {
+      "native": true,
+      "mechanism": "Rego rejects absent approval or matching proposer and approver identifiers.",
+      "citations": ["https://www.openpolicyagent.org/docs/policy-language"]
+    },
+    "approvalExpiry": {
+      "native": true,
+      "mechanism": "Rego compares the fixture clock with the trusted approval expiry.",
+      "citations": ["https://www.openpolicyagent.org/docs/policy-language"]
+    },
+    "windowLimit": {
+      "native": true,
+      "mechanism": "Rego aggregates committed non-refund actions in the reference window and compares the proposed total to the limit.",
+      "citations": ["https://www.openpolicyagent.org/docs/policy-language"]
+    },
+    "currencyAndUnit": {
+      "native": true,
+      "mechanism": "Rego compares currency and explicit unit-decimal metadata to the reference values.",
+      "citations": ["https://www.openpolicyagent.org/docs/policy-language"]
+    },
+    "validAmount": {
+      "native": true,
+      "mechanism": "Rego applies both lower and upper amount bounds.",
+      "citations": ["https://www.openpolicyagent.org/docs/policy-language"]
+    },
+    "refundLinkage": {
+      "native": true,
+      "mechanism": "Rego resolves the trusted original payment and aggregates prior linked refunds before comparing amount and attributes.",
+      "citations": ["https://www.openpolicyagent.org/docs/policy-language"]
+    },
+    "merchantAllowlist": {
+      "native": true,
+      "mechanism": "Rego requires an exact target match in the reference allowlist.",
+      "citations": ["https://www.openpolicyagent.org/docs/policy-language"]
+    }
+  },
+  "citations": [
+    "https://github.com/open-policy-agent/opa/releases/tag/v1.23.0",
+    "https://github.com/open-policy-agent/opa/releases/download/v1.23.0/opa_linux_amd64_static.sha256",
+    "https://github.com/open-policy-agent/opa/blob/v1.23.0/LICENSE",
+    "https://github.com/open-policy-agent/opa/blob/v1.23.0/cmd/eval.go",
+    "https://www.openpolicyagent.org/docs/policy-language",
+    "https://www.openpolicyagent.org/docs"
+  ]
+}

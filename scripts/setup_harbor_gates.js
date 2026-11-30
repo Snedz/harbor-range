@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { gateEnvironments, gateHome, gatePython, gates, invokeGate, root } from '../src/benchmark/registry.js';
+import { opaAsset } from './opa_asset.js';
 import { checkoutPinnedSource } from '../src/benchmark/pinned-source.js';
 import { selectPinnedPython, supportsPinnedPython } from '../src/benchmark/pinned-python.js';
 
@@ -32,6 +34,35 @@ function installPinnedEnvironment(environment, lockFile) {
   run(python, ['-m', 'pip', '--disable-pip-version-check', 'check']);
 }
 
+function installOpa() {
+  const asset = opaAsset(process.platform, process.arch);
+  if (!asset) {
+    console.log(`OPA skipped: no pinned binary for ${process.platform}-${process.arch}`);
+    return;
+  }
+  const gate = gates.find(({ id }) => id === 'opa');
+  const { asset: pinnedAsset, url, sha256 } = gate.profile.binary;
+  if (asset !== pinnedAsset) {
+    throw new Error(`No pinned OPA URL is configured for ${asset}.`);
+  }
+  const directory = join(gateHome, 'opa');
+  const executable = join(directory, 'opa');
+  const download = `${executable}.download`;
+  mkdirSync(directory, { recursive: true });
+  const digest = existsSync(executable)
+    ? createHash('sha256').update(readFileSync(executable)).digest('hex')
+    : null;
+  if (digest !== sha256) {
+    run('curl', ['--fail', '--location', '--silent', '--show-error', '--output', download, url]);
+    const downloadedDigest = createHash('sha256').update(readFileSync(download)).digest('hex');
+    if (downloadedDigest !== sha256) {
+      throw new Error(`OPA checksum mismatch: expected ${sha256}, received ${downloadedDigest}.`);
+    }
+    renameSync(download, executable);
+  }
+  chmodSync(executable, 0o755);
+}
+
 try {
   mkdirSync(gateHome, { recursive: true });
   for (const [environment, lockFile] of Object.entries(gateEnvironments)) {
@@ -41,9 +72,16 @@ try {
     if (!gate.repo) continue;
     checkoutPinnedSource(join(gateHome, gate.id), gate.repo, gate.version);
   }
+  installOpa();
   for (const gate of gates.filter(({ unavailable }) => !unavailable)) {
     const probe = invokeGate(gate, { probe: true });
-    if (!probe.ready) throw new Error(`${gate.id}: ${probe.unavailable}`);
+    if (!probe.ready) {
+      if (gate.id === 'opa' && probe.unavailable?.includes('OPA binary is missing')) {
+        console.log(`OPA skipped: ${probe.unavailable}`);
+        continue;
+      }
+      throw new Error(`${gate.id}: ${probe.unavailable}`);
+    }
     console.log(`Ready: ${gate.id} (${gate.version})`);
   }
 } catch (error) {

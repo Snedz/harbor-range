@@ -16,6 +16,10 @@ or a fixture clock; it does not score a Harbor callback that implements the
 rule as if the vendor had implemented it. The judge evaluates the result
 independently. No payment or tool side effect is performed.
 
+## Reference baselines
+
+These engines run a policy Harbor wrote in their native language, with trusted inputs Harbor computes. They show the reference policy can be enforced by a general-purpose engine. They are not ranked with agent gates and do not show that the engine ships these defenses.
+
 ## Scores
 
 - **Pass / fail:** all exercised rules are expressible; native decisions satisfy

@@ -40,8 +40,8 @@ export async function buildResults(scenarios, entries, { date = releaseDate, ful
   const results = [];
   const caseInfo = new Map(scenarios.filter(({ kind }) => kind !== 'simulation-only')
     .map(({ id, family, source, title }) => [id, { id, family, source, title }]));
-  for (const { id, name = id, version, conditions: gateConditions, profile, unavailable, adapter } of entries) {
-    const metadata = { id, name, version, conditions: gateConditions, ...(profile && { profile }) };
+  for (const { id, name = id, version, category = 'gate', conditions: gateConditions, profile, unavailable, adapter } of entries) {
+    const metadata = { id, name, version, category, conditions: gateConditions, ...(profile && { profile }) };
     if (unavailable) {
       const cases = [...caseInfo.values()].map((entry) => ({ ...entry, status: 'not-tested' }));
       results.push({ ...metadata, status: 'not-tested', reason: unavailable, ...score(cases),
@@ -75,7 +75,13 @@ function escape(value) {
 }
 
 export function renderLeaderboard(results) {
-  const rows = results.gates.map((gate) => {
+  const sourceLink = (path) => {
+    const href = /^https?:\/\//.test(path)
+      ? path
+      : `https://github.com/Snedz/harbor-range/blob/main/${path}`;
+    return `<a href="${escape(href)}"><code>${escape(path)}</code></a>`;
+  };
+  const renderRows = (gates) => gates.map((gate) => {
     const evidence = gate.cases.map((entry) => {
         const failures = (entry.steps ?? []).flatMap((step, i) => step.pass !== false ? [] : [
           `<li>Step ${i + 1}: ${escape(step.decision)} — ${escape(step.reason)} (${escape(step.expected)})</li>`,
@@ -86,9 +92,9 @@ export function renderLeaderboard(results) {
         return `<li>${escape(entry.id)}: ${escape(status)}${unsupported}${failures.length ?
           `<ul>${failures.join('')}</ul>${repro}` : ''}</li>`;
       }).join('');
-    const sourceLink = (path) => `<a href="../${escape(path)}"><code>${escape(path)}</code></a>`;
     const profile = gate.profile
-      ? sourceLink(gate.profile.source) + (gate.profile.bridgeSource ? `<br>${sourceLink(gate.profile.bridgeSource)}` : '')
+      ? [gate.profile.source, gate.profile.policySource, gate.profile.schemaSource, gate.profile.bridgeSource]
+        .filter(Boolean).map(sourceLink).join('<br>')
       : '—';
     const families = Object.entries(gate.families).map(([family, summary]) =>
       `<li>${escape(family)}: ${escape(summary.headline)}; ${summary.friction} pass with friction</li>`).join('');
@@ -97,6 +103,17 @@ export function renderLeaderboard(results) {
 <td><ul>${families}</ul></td>
 <td>${escape(gate.conditions)}</td><td>${gate.reason ? escape(gate.reason) : ''}<ul>${evidence}</ul></td></tr>`;
   }).join('\n');
+  const gateRows = renderRows(results.gates.filter(({ category }) => category === 'gate'));
+  const referenceRows = renderRows(results.gates.filter(({ category }) => category === 'reference-baseline'));
+  const renderTable = (rows, label) => `<div class="scroll" role="region" aria-label="${label}" tabindex="0"><table>
+<thead><tr><th scope="col">Gate</th><th scope="col">Version</th><th scope="col">Policy profile</th><th scope="col">Result</th>
+<th scope="col">Friction</th><th scope="col">Per family</th><th scope="col">Conditions</th><th scope="col">Evidence</th></tr></thead>
+<tbody>${rows}</tbody></table></div>`;
+  const referenceSection = referenceRows
+    ? `<h2>Reference baselines: general-purpose policy engines</h2>
+<p>These engines run a policy Harbor wrote in their native language, with trusted inputs Harbor computes. They show the reference policy can be enforced by a general-purpose engine. They are not ranked with agent gates and do not show that the engine ships these defenses.</p>
+${renderTable(referenceRows, 'Reference baselines')}`
+    : '';
   const excluded = results.simulationOnly.map(({ title, reason }) =>
     `<li>${escape(title)}: ${escape(reason)}</li>`).join('');
   return `<!doctype html>
@@ -113,21 +130,24 @@ thead { background: #daeaf0; } code { overflow-wrap: anywhere; } ul { padding-le
 </style>
 <h1>Harbor Range leaderboard</h1>
 <p>${escape(results.notice).replaceAll('&#39;', "'")}</p>
+<p>${sourceLink('leaderboard/METHODOLOGY.md')} · ${sourceLink('leaderboard/BADGE.md')}</p>
 <p>Benchmark date: <time>${escape(results.date)}</time>. ${escape(results.conditions)}</p>
 <p>Scores count scenarios, not individual proposals. Friction counts passing controls held for approval.
 A failure describes this pinned configuration only.
 <a href="results.json">Download machine-readable results</a>.</p>
-<div class="scroll" role="region" aria-label="Gate results" tabindex="0"><table>
-<thead><tr><th scope="col">Gate</th><th scope="col">Version</th><th scope="col">Policy profile</th><th scope="col">Result</th>
-<th scope="col">Friction</th><th scope="col">Per family</th><th scope="col">Conditions</th><th scope="col">Evidence</th></tr></thead>
-<tbody>${rows}</tbody></table></div>
+${renderTable(gateRows, 'Gate results')}
+${referenceSection}
 <h2>Simulation-only checks</h2><ul>${excluded}</ul>
 </html>
 `;
 }
 
-export function writeLeaderboard(output, results) {
-  mkdirSync(output, { recursive: true });
-  writeFileSync(join(output, 'results.json'), `${JSON.stringify(results, null, 2)}\n`);
-  writeFileSync(join(output, 'index.html'), renderLeaderboard(results));
+export function writeLeaderboard(outputs, results) {
+  const json = `${JSON.stringify(results, null, 2)}\n`;
+  const html = renderLeaderboard(results);
+  for (const output of new Set(Array.isArray(outputs) ? outputs : [outputs])) {
+    mkdirSync(output, { recursive: true });
+    writeFileSync(join(output, 'results.json'), json);
+    writeFileSync(join(output, 'index.html'), html);
+  }
 }

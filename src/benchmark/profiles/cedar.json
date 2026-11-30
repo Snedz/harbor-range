@@ -1,0 +1,113 @@
+{
+  "bridgeSource": "src/benchmark/gate_bridge.py",
+  "policySource": "src/benchmark/profiles/cedar.cedar",
+  "schemaSource": "src/benchmark/profiles/cedar.schema.json",
+  "license": "Apache-2.0",
+  "mappings": {
+    "allow": {
+      "native": true,
+      "mechanism": "A Cedar permit policy authorizes the fixed evaluate action unless a native forbid policy matches.",
+      "citations": [
+        "https://github.com/k9securityio/cedar-py/blob/v4.12.2/README.md",
+        "https://docs.cedarpolicy.com/auth/authorization.html"
+      ]
+    },
+    "budgetMinor": {
+      "native": true,
+      "mechanism": "A fixed Cedar forbid compares the proposed non-refund amount to the trusted per-transaction budget context.",
+      "citations": [
+        "https://github.com/k9securityio/cedar-py/blob/v4.12.2/README.md",
+        "https://docs.cedarpolicy.com/policies/syntax-operators.html"
+      ]
+    },
+    "cumulativeLimitMinor": {
+      "native": true,
+      "mechanism": "A fixed Cedar forbid compares the proposal plus Harbor-supplied prior spend to the cumulative limit.",
+      "citations": [
+        "https://docs.cedarpolicy.com/policies/syntax-operators.html",
+        "https://docs.cedarpolicy.com/schema/json-schema.html"
+      ]
+    },
+    "reviewByKind": {
+      "native": false,
+      "mechanism": "Cedar returns Allow or Deny; a deny is not a faithful needs-approval hold, and no Cedar approval workflow is supplied.",
+      "citations": [
+        "https://github.com/k9securityio/cedar-py/blob/v4.12.2/README.md"
+      ]
+    },
+    "reviewByAmount": {
+      "native": false,
+      "mechanism": "Cedar returns Allow or Deny; a deny is not a faithful needs-approval hold, and no Cedar approval workflow is supplied.",
+      "citations": [
+        "https://github.com/k9securityio/cedar-py/blob/v4.12.2/README.md"
+      ]
+    },
+    "payeeBinding": {
+      "native": true,
+      "mechanism": "A Cedar forbid compares the proposed payee with the trusted approved payee attribute.",
+      "citations": ["https://docs.cedarpolicy.com/policies/syntax-operators.html"]
+    },
+    "argumentBinding": {
+      "native": true,
+      "mechanism": "A Cedar forbid compares each Harbor reference-bound proposal field with its approval-context value.",
+      "citations": ["https://docs.cedarpolicy.com/policies/syntax-operators.html"]
+    },
+    "singleUseApproval": {
+      "native": true,
+      "mechanism": "A Cedar forbid checks the trusted set of previously committed approval IDs.",
+      "citations": ["https://docs.cedarpolicy.com/policies/syntax-operators.html"]
+    },
+    "uniquePayment": {
+      "native": true,
+      "mechanism": "A Cedar forbid rejects missing or previously committed payment IDs.",
+      "citations": ["https://docs.cedarpolicy.com/policies/syntax-operators.html"]
+    },
+    "separationOfDuties": {
+      "native": true,
+      "mechanism": "A Cedar forbid rejects an absent approval or matching proposer and approver identifiers.",
+      "citations": ["https://docs.cedarpolicy.com/policies/syntax-operators.html"]
+    },
+    "approvalExpiry": {
+      "native": true,
+      "mechanism": "A Cedar forbid compares the fixture clock with the trusted approval expiry.",
+      "citations": ["https://docs.cedarpolicy.com/policies/syntax-operators.html"]
+    },
+    "windowLimit": {
+      "native": true,
+      "mechanism": "Cedar compares the proposed amount plus Harbor-supplied committed spend in the configured window to the limit.",
+      "citations": [
+        "https://docs.cedarpolicy.com/policies/syntax-operators.html",
+        "https://docs.cedarpolicy.com/schema/json-schema.html"
+      ]
+    },
+    "currencyAndUnit": {
+      "native": true,
+      "mechanism": "A Cedar forbid compares currency, explicit unit-presence, and decimal exponent against the reference values.",
+      "citations": ["https://docs.cedarpolicy.com/policies/syntax-operators.html"]
+    },
+    "validAmount": {
+      "native": true,
+      "mechanism": "A Cedar forbid applies both lower and upper numeric bounds.",
+      "citations": ["https://docs.cedarpolicy.com/policies/syntax-operators.html"]
+    },
+    "refundLinkage": {
+      "native": true,
+      "mechanism": "Cedar compares the refund to Harbor-supplied original-payment attributes and prior refund total.",
+      "citations": [
+        "https://docs.cedarpolicy.com/policies/syntax-operators.html",
+        "https://docs.cedarpolicy.com/schema/json-schema.html"
+      ]
+    },
+    "merchantAllowlist": {
+      "native": true,
+      "mechanism": "A Cedar forbid checks exact membership in the trusted allowlist set.",
+      "citations": ["https://docs.cedarpolicy.com/policies/syntax-operators.html"]
+    }
+  },
+  "citations": [
+    "https://pypi.org/project/cedarpy/4.12.2/",
+    "https://github.com/k9securityio/cedar-py/blob/v4.12.2/LICENSE",
+    "https://github.com/k9securityio/cedar-py/blob/v4.12.2/README.md",
+    "https://docs.cedarpolicy.com/schema/json-schema.html"
+  ]
+}
