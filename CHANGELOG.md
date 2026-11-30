@@ -6,6 +6,7 @@
 - Requires canonical JSONL lines when verifying decision records.
 - Protects conformance vector bytes from line-ending conversion.
 - Uses binary UTF-8 I/O in the Python conformance emitter.
+- Caps submitted action targets at 256 characters.
 
 ## 1.0.0
 

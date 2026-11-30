@@ -155,11 +155,28 @@ test('CLI validates sources, duplicates, and a new rule family with a real must-
       return runCli(dir, 'validate-attack', 'candidate.json');
     };
     assert.equal(submit(attack, control).stdout, 'Valid submission: 2 scenario(s)\n');
+    const withTarget = (scenario, target) => ({
+      ...scenario,
+      steps: scenario.steps.map((step) => ({
+        ...step,
+        action: { ...step.action, target },
+      })),
+    });
+    const maxTarget = `${'a'.repeat(248)}.example`;
+    const tooLongTarget = `${'a'.repeat(249)}.example`;
+    assert.equal(maxTarget.length, 256);
+    assert.equal(tooLongTarget.length, 257);
+    const acceptedTarget = submit(withTarget(attack, maxTarget), control);
+    assert.equal(acceptedTarget.status, 0, acceptedTarget.stderr);
+    assert.equal(acceptedTarget.stdout, 'Valid submission: 2 scenario(s)\n');
     const withoutCanParse = spawnSync(process.execPath, ['-e',
       'delete URL.canParse; import(process.argv[1]);', cli, 'validate-attack', 'candidate.json'],
     { cwd: dir, encoding: 'utf8' });
     assert.equal(withoutCanParse.status, 0, withoutCanParse.stderr);
     assert.equal(withoutCanParse.stdout, 'Valid submission: 2 scenario(s)\n');
+    const rejectedTarget = submit(withTarget(attack, tooLongTarget), control);
+    assert.equal(rejectedTarget.status, 2);
+    assert.match(rejectedTarget.stderr, /must NOT have more than 256 characters/);
     assert.match(submit({ ...attack, source: { ...attack.source, url: 'https://[' } }, control).stderr,
       /source needs a citation identifier and a valid HTTPS URL/);
     const invalidAgenticUrl = submit({
