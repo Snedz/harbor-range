@@ -101,8 +101,11 @@ export function verifyRecords(text, { publicKey, head } = {}) {
   if (typeof text !== 'string') {
     return { ok: false, errors: [recordError(0, 'input must be JSONL text')], warnings };
   }
-  const lines = text.split(/\r?\n/).filter((line) => line.trim().length > 0);
-  if (!lines.length) errors.push(recordError(0, 'no records'));
+  const lines = text.split(/\r?\n/);
+  if (text.endsWith('\n')) lines.pop();
+  if (!lines.length || lines.every((line) => line.trim().length === 0)) {
+    errors.push(recordError(0, 'no records'));
+  }
   const records = [];
   let previousWallUnixMs;
   for (let index = 0; index < lines.length; index += 1) {
@@ -111,11 +114,14 @@ export function verifyRecords(text, { publicKey, head } = {}) {
       record = JSON.parse(lines[index]);
     } catch (error) {
       records.push(null);
-      errors.push(recordError(index, `invalid JSON: ${error.message}`));
+      errors.push(recordError(index, `line ${index + 1} invalid JSON: ${error.message}`));
       continue;
     }
     records.push(record);
     const sequence = Number.isInteger(record?.sequence) ? record.sequence : index;
+    if (canonicalJson(record) !== lines[index]) {
+      errors.push(recordError(sequence, `line ${index + 1} is not canonical JSON`));
+    }
     if (!validate(record)) {
       errors.push(recordError(sequence, `schema invalid: ${validator.errorsText(validate.errors)}`));
     }
