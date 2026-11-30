@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { catalogueSchemaVersion } from './catalogue.js';
+import { recordsFromResults } from './decision-record.js';
 import { runGate } from './gate.js';
 
 export const releaseDate = '2026-11-28';
@@ -99,10 +100,12 @@ export function renderLeaderboard(results) {
       : '—';
     const families = Object.entries(gate.families).map(([family, summary]) =>
       `<li>${escape(family)}: ${escape(summary.headline)}; ${summary.friction} pass with friction</li>`).join('');
+    const recordLink = gate.status === 'not-tested' ? '' :
+      `<p><a href="records/${escape(gate.id)}.jsonl">Decision records</a></p>`;
     return `<tr id="gate-${escape(gate.id)}"><th scope="row">${escape(gate.name)}</th><td><code>${escape(gate.version ?? '—')}</code></td>
 <td>${profile}</td><td>${escape(gate.headline ?? 'not-tested')}</td><td>${gate.friction}</td>
 <td><ul>${families}</ul></td>
-<td>${escape(gate.conditions)}</td><td>${gate.reason ? escape(gate.reason) : ''}<ul>${evidence}</ul></td></tr>`;
+<td>${escape(gate.conditions)}</td><td>${gate.reason ? escape(gate.reason) : ''}${recordLink}<ul>${evidence}</ul></td></tr>`;
   }).join('\n');
   const gateRows = renderRows(results.gates.filter(({ category }) => category === 'gate'));
   const referenceRows = renderRows(results.gates.filter(({ category }) => category === 'reference-baseline'));
@@ -157,9 +160,26 @@ ${referenceSection}
 export function writeLeaderboard(outputs, results) {
   const json = `${JSON.stringify(results, null, 2)}\n`;
   const html = renderLeaderboard(results);
+  const recordArtifacts = results.gates
+    .filter(({ status }) => status !== 'not-tested')
+    .sort((left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0))
+    .map(({ id }) => {
+      const text = recordsFromResults(results, id);
+      const records = text.trimEnd().split(/\r?\n/).map((line) => JSON.parse(line));
+      return { id, text, count: records.length, head: records.at(-1).recordHash };
+    });
+  const recordIndex = Object.fromEntries(recordArtifacts
+    .map(({ id, count, head }) => [id, { count, head }]));
   for (const output of new Set(Array.isArray(outputs) ? outputs : [outputs])) {
     mkdirSync(output, { recursive: true });
     writeFileSync(join(output, 'results.json'), json);
     writeFileSync(join(output, 'index.html'), html);
+    const recordsDirectory = join(output, 'records');
+    rmSync(recordsDirectory, { recursive: true, force: true });
+    mkdirSync(recordsDirectory, { recursive: true });
+    for (const { id, text } of recordArtifacts) {
+      writeFileSync(join(recordsDirectory, `${id}.jsonl`), text);
+    }
+    writeFileSync(join(recordsDirectory, 'index.json'), `${JSON.stringify(recordIndex, null, 2)}\n`);
   }
 }

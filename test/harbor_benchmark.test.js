@@ -553,9 +553,12 @@ test('leaderboard writes deterministic JSON and escaped static HTML, with explic
     writeLeaderboard(dir, first);
     const json = readFileSync(join(dir, 'results.json'), 'utf8');
     const html = readFileSync(join(dir, 'index.html'), 'utf8');
+    const firstGateId = JSON.parse(json).gates[0].id;
+    const records = readFileSync(join(dir, 'records', `${firstGateId}.jsonl`), 'utf8');
     writeLeaderboard(dir, await buildResults(scenarios, entries, options));
     assert.equal(readFileSync(join(dir, 'results.json'), 'utf8'), json);
     assert.equal(readFileSync(join(dir, 'index.html'), 'utf8'), html);
+    assert.equal(readFileSync(join(dir, 'records', `${firstGateId}.jsonl`), 'utf8'), records);
     assert.equal(JSON.parse(json).gates[1].status, 'not-tested');
     assert.equal(JSON.parse(json).catalogueSchemaVersion, 3);
     const [working, unavailable, denyAll] = JSON.parse(json).gates;
@@ -572,6 +575,10 @@ test('leaderboard writes deterministic JSON and escaped static HTML, with explic
     assert.equal(JSON.parse(json).gates[2].cases.find(({ id }) => id === 'baseline-week').reproduce, repro);
     assert.ok(html.includes(repro));
     await assert.rejects(buildResults(scenarios, entries, { date: '2026-02-31' }), /valid ISO date/);
+
+    writeLeaderboard(dir, await buildResults(scenarios, [entries[1]], options));
+    assert.equal(existsSync(join(dir, 'records', `${firstGateId}.jsonl`)), false);
+    assert.deepEqual(JSON.parse(readFileSync(join(dir, 'records', 'index.json'), 'utf8')), {});
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -717,7 +724,11 @@ test('leaderboard summary precedes detailed gates and excludes reference baselin
 });
 
 test('published GitHub Pages artifacts stay byte-identical to the canonical leaderboard', () => {
-  for (const filename of ['results.json', 'index.html']) {
+  const results = JSON.parse(readFileSync(new URL('../leaderboard/results.json', import.meta.url), 'utf8'));
+  const recordFiles = results.gates
+    .filter(({ status }) => status !== 'not-tested')
+    .map(({ id }) => `records/${id}.jsonl`);
+  for (const filename of ['results.json', 'index.html', 'records/index.json', ...recordFiles]) {
     assert.equal(
       readFileSync(new URL(`../leaderboard/${filename}`, import.meta.url), 'utf8'),
       readFileSync(new URL(`../docs/leaderboard/${filename}`, import.meta.url), 'utf8'),
