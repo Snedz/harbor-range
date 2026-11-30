@@ -20,8 +20,10 @@ function attributesFor(record, signatureVerified) {
     intAttribute('harbor.sequence', record.sequence),
     stringAttribute('harbor.gate.id', record.gate.id),
     stringAttribute('harbor.gate.version', record.gate.version),
-    stringAttribute('harbor.scenario.id', record.scenario.id),
-    intAttribute('harbor.scenario.step', record.scenario.step),
+    ...(record.scenario === null ? [] : [
+      stringAttribute('harbor.scenario.id', record.scenario.id),
+      intAttribute('harbor.scenario.step', record.scenario.step),
+    ]),
     stringAttribute('harbor.decision', record.decision),
     stringAttribute('harbor.reason', record.reason),
     stringAttribute('harbor.action_hash', record.actionHash),
@@ -42,6 +44,7 @@ function attributesFor(record, signatureVerified) {
     attributes.push(boolAttribute('harbor.signature.verified', signatureVerified));
   }
   if (record.at.second !== null) attributes.push(intAttribute('harbor.at.second', record.at.second));
+  if (record.at.unixMs !== undefined) attributes.push(intAttribute('harbor.at.unix_ms', record.at.unixMs));
   return attributes;
 }
 
@@ -65,6 +68,7 @@ export function recordsToOtlp(text, options = {}) {
   const records = text.split(/\r?\n/)
     .filter((line) => line.trim().length > 0)
     .map((line) => JSON.parse(line));
+  const allWallClock = records.every((record) => record.at.clock === 'wall');
   const traceId = createHash('sha256')
     .update(`${records[0].gate.id}\n${records.at(-1).recordHash}`)
     .digest('hex')
@@ -82,10 +86,10 @@ export function recordsToOtlp(text, options = {}) {
     kind: 1,
     startTimeUnixNano: hasExplicitStartTime
       ? (startTimeBase + BigInt(index) * 1000n).toString()
-      : '0',
+      : allWallClock ? (BigInt(record.at.unixMs) * 1000000n).toString() : '0',
     endTimeUnixNano: hasExplicitStartTime
       ? (startTimeBase + BigInt(index) * 1000n).toString()
-      : '0',
+      : allWallClock ? (BigInt(record.at.unixMs) * 1000000n).toString() : '0',
     attributes: attributesFor(record, publicKey !== undefined && publicKey !== null),
     status: { code: 0 },
   }));

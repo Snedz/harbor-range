@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
+import { canonicalDigest } from '../src/benchmark/canonical.js';
 import { recordsFromResults } from '../src/benchmark/decision-record.js';
 import { recordsToOtlp } from '../src/benchmark/otel.js';
 
@@ -38,6 +39,26 @@ const spansFrom = (exported) => exported.resourceSpans[0].scopeSpans[0].spans;
 const attributesFrom = (span) => Object.fromEntries(
   span.attributes.map(({ key, value }) => [key, value]),
 );
+
+function rechain(rows) {
+  let previous = null;
+  for (const row of rows) {
+    row.prev = previous;
+    const { recordHash, signature, ...body } = row;
+    row.recordHash = `sha256:${canonicalDigest(body)}`;
+    previous = row.recordHash;
+  }
+  return toJsonl(rows);
+}
+
+function wallClockRecordsText() {
+  const rows = structuredClone(records);
+  for (const [index, row] of rows.entries()) {
+    row.scenario = null;
+    row.at = { second: null, clock: 'wall', unixMs: 1704164645123 + index };
+  }
+  return rechain(rows);
+}
 
 test('converts published records to a deterministic, linked OTLP trace', () => {
   const first = recordsToOtlp(recordsText, { head });
@@ -69,6 +90,20 @@ test('converts published records to a deterministic, linked OTLP trace', () => {
     }
     assert.equal(span.name, `execute_tool ${record.action.kind}`);
     assert.equal(span.kind, 1);
+    assert.deepEqual(span.attributes.slice(0, 12).map(({ key }) => key), [
+      'gen_ai.operation.name',
+      'gen_ai.tool.name',
+      'harbor.schema',
+      'harbor.sequence',
+      'harbor.gate.id',
+      'harbor.gate.version',
+      'harbor.scenario.id',
+      'harbor.scenario.step',
+      'harbor.decision',
+      'harbor.reason',
+      'harbor.action_hash',
+      'harbor.record_hash',
+    ]);
     assert.equal(span.startTimeUnixNano, '0');
     assert.equal(span.endTimeUnixNano, '0');
     assert.deepEqual(span.status, { code: 0 });
@@ -82,6 +117,56 @@ test('converts published records to a deterministic, linked OTLP trace', () => {
       assert.equal(attributes['harbor.at.second'].intValue, String(record.at.second));
     }
   }
+});
+
+test('uses wall-clock unixMs for all-wall traces and omits null scenario attributes', () => {
+  const wallText = wallClockRecordsText();
+  const wallRows = wallText.trimEnd().split('\n').map((line) => JSON.parse(line));
+  const spans = spansFrom(recordsToOtlp(wallText));
+
+  spans.forEach((span, index) => {
+    const attributes = attributesFrom(span);
+    const expectedTime = (BigInt(wallRows[index].at.unixMs) * 1000000n).toString();
+    assert.equal(span.startTimeUnixNano, expectedTime);
+    assert.equal(span.endTimeUnixNano, expectedTime);
+    assert.equal(attributes['harbor.at.unix_ms'].intValue, String(wallRows[index].at.unixMs));
+    assert.equal(Object.hasOwn(attributes, 'harbor.at.second'), false);
+    assert.equal(Object.hasOwn(attributes, 'harbor.scenario.id'), false);
+    assert.equal(Object.hasOwn(attributes, 'harbor.scenario.step'), false);
+  });
+});
+
+test('keeps zero timestamps for mixed clocks while exposing wall unixMs', () => {
+  const rows = structuredClone(records);
+  rows[0].scenario = null;
+  rows[0].at = { second: null, clock: 'wall', unixMs: 1704164645123 };
+  const spans = spansFrom(recordsToOtlp(rechain(rows)));
+
+  spans.forEach((span) => {
+    assert.equal(span.startTimeUnixNano, '0');
+    assert.equal(span.endTimeUnixNano, '0');
+  });
+  const firstAttributes = attributesFrom(spans[0]);
+  assert.equal(firstAttributes['harbor.at.unix_ms'].intValue, '1704164645123');
+  assert.equal(Object.hasOwn(firstAttributes, 'harbor.scenario.id'), false);
+  assert.equal(Object.hasOwn(attributesFrom(spans[1]), 'harbor.at.unix_ms'), false);
+});
+
+test('explicit start-time overrides wall-clock timestamps with ordered offsets', () => {
+  const wallText = wallClockRecordsText();
+  const wallRows = wallText.trimEnd().split('\n').map((line) => JSON.parse(line));
+  const base = '123456';
+  const spans = spansFrom(recordsToOtlp(wallText, { startTimeUnixNano: base }));
+
+  spans.forEach((span, index) => {
+    const expectedTime = (BigInt(base) + BigInt(index) * 1000n).toString();
+    assert.equal(span.startTimeUnixNano, expectedTime);
+    assert.equal(span.endTimeUnixNano, expectedTime);
+    assert.equal(
+      attributesFrom(span)['harbor.at.unix_ms'].intValue,
+      String(wallRows[index].at.unixMs),
+    );
+  });
 });
 
 test('uses the explicit nanosecond base to preserve span order', () => {

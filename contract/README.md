@@ -36,8 +36,8 @@ decision about one proposed action. Records are JSONL: one canonical JSON
 object per line, in order, with a trailing newline. The schema rejects
 additional properties at every record-object level.
 
-Each record identifies its sequence, gate and version, scenario and step,
-action, decision, reason, and fixture time. `action` omits `rationale`;
+Each record identifies its sequence, gate and version, optional scenario and
+step, action, decision, reason, and clock. `action` omits `rationale`;
 `actionHash` is `sha256:` plus the existing canonical SHA-256 digest of that
 action. A profile produces `policy: { source, digest }`, where `digest` hashes
 the complete profile; a source-less profile has `source: null`. No profile
@@ -45,8 +45,9 @@ produces `policy: null`.
 
 An approval is either null or its ID, proposer, approver, expiry, and the
 canonical digest of its approved action without rationale. The approved action
-itself is not included. `at.clock` is always `fixture`, and `at.second` is the
-step's fixture offset or null. `prev` links to the previous record's
+itself is not included. Harbor-run records stay `clock: "fixture"`; `at.second`
+is the step's fixture offset or null. Live gate records use `clock: "wall"`,
+`second: null`, and `unixMs`. `prev` links to the previous record's
 `recordHash`; the first record has `prev: null`. `recordHash` is the canonical
 digest of the record without `recordHash` or `signature`.
 
@@ -90,6 +91,51 @@ harbor-range record leaderboard/results.json --gate microsoft-agent-governance \
   --sign-key private.pem --output signed-records.jsonl
 ```
 
+## Emitting records from your gate
+
+Copy `contract/emit/harbor-record.js` or `contract/emit/harbor_record.py` into
+your gate; neither helper needs to be published as a package. The JavaScript
+helper uses only Node's built-in crypto module. The Python helper uses the
+standard library and imports `cryptography` only when signing.
+
+JavaScript:
+
+```js
+import { createRecorder } from './harbor-record.js';
+import * as fs from 'node:fs';
+const path = 'records.jsonl';
+const recorder = createRecorder({ gate: { id: 'vendor-gate', version: '1' }, resume: fs.existsSync(path) ? fs.readFileSync(path, 'utf8') : '' });
+const line = recorder.record({
+  action: { kind: 'payout', amountMinor: 500, currency: 'USD', target: 'merchant.vendor.test' },
+  decision: 'allow', reason: 'within policy',
+});
+fs.appendFileSync(path, line, { mode: 0o600 });
+console.log(`head=${recorder.head} count=${recorder.count}`);
+```
+
+Python:
+
+```python
+import os
+from pathlib import Path
+from harbor_record import Recorder
+path = Path("records.jsonl")
+resume = path.read_text(encoding="utf-8") if path.exists() else ""
+recorder = Recorder("vendor-gate", "1", resume=resume)
+line = recorder.record({"kind": "payout", "amountMinor": 500, "currency": "USD", "target": "merchant.vendor.test"}, "allow", "within policy")
+fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+with os.fdopen(fd, "a", encoding="utf-8") as records:
+    records.write(line)
+print(f"head={recorder.head} count={recorder.count}")
+```
+
+These logs contain amounts and targets; protect them as sensitive data.
+
+Live emitters use a wall clock and `scenario: null`. `action.target` is a
+1–256 character string with no ASCII control characters; vendor-specific
+identifiers are allowed. Harbor-run records produced by `harbor-range record`
+remain fixture-clocked.
+
 ## OpenTelemetry export
 
 `harbor-range otel` verifies a decision-record JSONL file before converting it
@@ -120,20 +166,23 @@ in sequence order. The mapping is:
 | `gen_ai.operation.name` | `execute_tool` |
 | `schema`, `sequence`, `gate.id`, `gate.version` | `harbor.schema`, `harbor.sequence`, `harbor.gate.id`, `harbor.gate.version` |
 | `policy.digest`, non-null `policy.source` | `harbor.policy.digest`, `harbor.policy.source` |
-| `scenario.id`, `scenario.step` | `harbor.scenario.id`, `harbor.scenario.step` |
+| Non-null `scenario.id`, `scenario.step` | `harbor.scenario.id`, `harbor.scenario.step` |
 | `decision`, `reason` | `harbor.decision`, `harbor.reason` |
 | `actionHash`, `recordHash`, non-null `prev` | `harbor.action_hash`, `harbor.record_hash`, `harbor.prev` |
 | Non-null `approval.actionHash` | `harbor.approval.action_hash` |
 | Non-null `signature.keyId` | `harbor.signature.key_id` |
 | Signed record | Boolean `harbor.signature.verified` |
 | Non-null `at.second` | Integer attribute `harbor.at.second` |
+| Non-null `at.unixMs` | Integer attribute `harbor.at.unix_ms` |
 
 Span IDs are the first 16 hex characters of each record hash. Each span after
 sequence zero uses the previous span ID as its parent. The trace ID is the
 first 32 hex characters of SHA-256 over `<gate.id>\n<last recordHash>`, so
 identical records produce an identical trace. Record fixture times contain no
 wall-clock time; the fixture offset is emitted only as `harbor.at.second`. A
-deny is a decision, not an error, so the OTLP status is unset.
+deny is a decision, not an error, so the OTLP status is unset. Fixture records
+emit their fixture offset as `harbor.at.second`; wall-clock records include
+`harbor.at.unix_ms`.
 
 Action amount, currency, and target are deliberately omitted from telemetry,
 which may be less protected than the record file; the action hash binds those

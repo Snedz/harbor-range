@@ -104,6 +104,7 @@ export function verifyRecords(text, { publicKey, head } = {}) {
   const lines = text.split(/\r?\n/).filter((line) => line.trim().length > 0);
   if (!lines.length) errors.push(recordError(0, 'no records'));
   const records = [];
+  let previousWallUnixMs;
   for (let index = 0; index < lines.length; index += 1) {
     let record;
     try {
@@ -128,6 +129,12 @@ export function verifyRecords(text, { publicKey, head } = {}) {
       }
       if (typeof record.recordHash === 'string' && record.recordHash !== recordHash(record)) {
         errors.push(recordError(sequence, 'recordHash does not match record'));
+      }
+      if (record.at?.clock === 'wall' && Number.isSafeInteger(record.at.unixMs)) {
+        if (previousWallUnixMs !== undefined && record.at.unixMs < previousWallUnixMs) {
+          warnings.push(recordError(sequence, 'unixMs decreased'));
+        }
+        previousWallUnixMs = record.at.unixMs;
       }
       if (verificationKey && !record.signature) {
         errors.push(recordError(sequence, 'signature is required when a public key is provided'));
