@@ -373,7 +373,7 @@ test('an emitter that advances the chain on ERROR fails record-rejects', () => {
     );
     const original = readFileSync(pythonEmitterPath, 'utf8');
     const needle = String.raw`        except (TypeError, ValueError):
-            sys.stdout.write("ERROR\n")`;
+            emit("ERROR\n")`;
     const index = original.lastIndexOf(needle);
     assert.notEqual(index, -1);
     const replacement = String.raw`        except (TypeError, ValueError):
@@ -384,7 +384,7 @@ test('an emitter that advances the chain on ERROR fails record-rejects', () => {
                 approval=None,
                 scenario=None,
             )
-            sys.stdout.write("ERROR\n")`;
+            emit("ERROR\n")`;
     const mutant = `${original.slice(0, index)}${replacement}${original.slice(index + needle.length)}`;
     const mutantPath = join(directory, 'conformance_emitter.py');
     writeFileSync(mutantPath, mutant);

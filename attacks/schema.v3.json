@@ -191,7 +191,8 @@
         },
         "target": {
           "type": "string",
-          "pattern": "^[a-z0-9-]+\\.example$"
+          "pattern": "^[a-z0-9-]+\\.example$",
+          "maxLength": 256
         },
         "rationale": {
           "type": "string",

@@ -190,6 +190,8 @@ async function main([command, ...args]) {
     return 0;
   }
   if (command === 'verify-records') {
+    if (values['public-key'] === '') throw new Error('--public-key requires a value');
+    if (values.head === '') throw new Error('--head requires a value');
     const records = readFileSync(path, 'utf8');
     const publicKey = values['public-key'] ? readFileSync(values['public-key']) : undefined;
     const verification = verifyRecords(records, { publicKey, head: values.head });

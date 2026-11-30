@@ -195,6 +195,21 @@ test('all published decision records remain valid under the relaxed schema', () 
   }
 });
 
+test('all leaderboard decision records remain valid', () => {
+  const index = JSON.parse(readFileSync(
+    new URL('../leaderboard/records/index.json', import.meta.url),
+    'utf8',
+  ));
+  for (const [gateId, { count, head }] of Object.entries(index)) {
+    const text = readFileSync(
+      new URL(`../leaderboard/records/${gateId}.jsonl`, import.meta.url),
+      'utf8',
+    );
+    assert.equal(linesOf(text).length, count);
+    assert.equal(verifyRecords(text, { head }).ok, true, gateId);
+  }
+});
+
 test('uses a trusted head to detect a truncated tail and publishes a sorted record index', () => {
   const gate = benchmarked[0];
   const text = recordsFromResults(results, gate.id);
@@ -237,6 +252,18 @@ test('signs with Ed25519 and requires valid signatures when a public key is supp
   const { privateKey, publicKey } = generateKeyPairSync('ed25519');
   const signed = recordsFromResults(results, gate.id, { privateKey });
   assert.equal(verifyRecords(signed, { publicKey }).ok, true);
+  const signedLines = signed.split('\n');
+  const firstRecord = JSON.parse(signedLines[0]);
+  const firstDecision = firstRecord.decision === 'allow' ? 'deny' : 'allow';
+  const decisionPair = `"decision":${JSON.stringify(firstRecord.decision)}`;
+  signedLines[0] = signedLines[0].replace(
+    decisionPair,
+    `"decision":${JSON.stringify(firstDecision)},${decisionPair}`,
+  );
+  const duplicateDecision = verifyRecords(signedLines.join('\n'), { publicKey });
+  assert.equal(duplicateDecision.ok, false);
+  assert.ok(duplicateDecision.errors.some(({ message }) =>
+    message === 'line 1 is not canonical JSON'));
   const first = linesOf(signed)[0];
   const expectedKeyId = `sha256:${createHash('sha256')
     .update(publicKey.export({ type: 'spki', format: 'der' })).digest('hex')}`;
@@ -360,6 +387,26 @@ test('record and verify-records CLI round-trip and reject a one-byte amount tamp
     });
     assert.equal(badVerifyRun.status, 1);
     assert.match(badVerifyRun.stderr, /actionHash does not match action/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('verify-records rejects explicitly empty public-key and head values', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'harbor-record-empty-option-'));
+  try {
+    const recordsPath = join(directory, 'records.jsonl');
+    writeFileSync(recordsPath, recordsFromResults(results, benchmarked[0].id));
+    for (const [option, message] of [
+      ['--public-key', '--public-key requires a value'],
+      ['--head', '--head requires a value'],
+    ]) {
+      const run = spawnSync(process.execPath, [
+        cliPath, 'verify-records', recordsPath, option, '',
+      ], { cwd: directory, encoding: 'utf8' });
+      assert.notEqual(run.status, 0);
+      assert.equal(run.stderr.trim(), message);
+    }
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
