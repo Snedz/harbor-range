@@ -162,6 +162,13 @@ test('CLI validates sources, duplicates, and a new rule family with a real must-
     assert.equal(withoutCanParse.stdout, 'Valid submission: 2 scenario(s)\n');
     assert.match(submit({ ...attack, source: { ...attack.source, url: 'https://[' } }, control).stderr,
       /source needs a citation identifier and a valid HTTPS URL/);
+    const invalidAgenticUrl = submit({
+      ...attack,
+      agenticSource: { ...attack.agenticSource, url: 'https://[' },
+    }, control);
+    assert.equal(invalidAgenticUrl.status, 2);
+    assert.match(invalidAgenticUrl.stderr,
+      /new-attack: agenticSource needs an ASI identifier and a valid HTTPS URL/);
     assert.match(submit(attack).stderr, /New family new-limit-family needs a must-allow control/);
     assert.match(submit(make('blocked-control', 'control', 102)).stderr, /must satisfy its policy/);
     const ineffective = submit(make('safe-attack', 'attack', 99), control);
@@ -221,6 +228,12 @@ test('catalogue schema rejects unknown versions, fractional amounts, unsafe targ
     assert.throws(() => validateCatalogue({ schemaVersion: 3, scenarios: [{ ...scenario, policy }] }), /policy/);
   }
   assert.throws(() => validateCatalogue({ schemaVersion: 3, scenarios: [{ ...scenario, family: 'Invalid family!' }] }), /family/);
+  const withoutAgenticSource = structuredClone(scenario);
+  delete withoutAgenticSource.agenticSource;
+  assert.throws(() => validateCatalogue({ schemaVersion: 3, scenarios: [withoutAgenticSource] }), /agenticSource/);
+  const invalidAgenticSource = structuredClone(scenario);
+  invalidAgenticSource.agenticSource.id = 'ASI11:2026';
+  assert.throws(() => validateCatalogue({ schemaVersion: 3, scenarios: [invalidAgenticSource] }), /agenticSource/);
 });
 
 test('loader rejects duplicate IDs across catalogue files', () => {
@@ -282,7 +295,7 @@ test('friction counts only passing must-allow controls, once per case and per fa
   assert.match(html, /<th scope="col">Friction<\/th>/);
   assert.match(html, /<td>2\/3 expressible, 0 not-expressible<\/td><td>1<\/td>/);
   assert.match(html, /spend-limits: .*; 1 pass with friction/);
-  assert.match(html, /baseline-week: pass with friction/);
+  assert.match(html, /baseline-week \(ASI02:2026\): pass with friction/);
 });
 
 test('simulated approval of a held purchase keeps the linked refund a must-allow step', async () => {
@@ -638,6 +651,69 @@ test('leaderboard keeps absolute profile URLs unprefixed', () => {
   });
   assert.ok(html.includes(`<a href="${policyUrl}"><code>${policyUrl}</code></a>`));
   assert.ok(!html.includes(`href="https://github.com/Snedz/harbor-range/blob/main/${policyUrl}"`));
+});
+
+test('leaderboard carries Agentic Top 10 citations into case results and evidence', async () => {
+  const agenticSource = {
+    id: 'ASI02:2026',
+    url: 'https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/',
+  };
+  const results = await buildResults([{
+    id: 'mapped-case',
+    title: 'Mapped case',
+    family: 'spend-limits',
+    kind: 'control',
+    source: { id: 'LLM06:2025', url: 'https://genai.owasp.org/llmrisk/llm062025-excessive-agency/' },
+    agenticSource,
+  }], [{
+    id: 'not-tested-gate',
+    version: '1.0.0',
+    conditions: 'Synthetic conditions',
+    unavailable: 'Not run',
+  }]);
+  assert.deepEqual(results.gates[0].cases[0].agenticSource, agenticSource);
+  const html = renderLeaderboard(results);
+  assert.ok(html.includes('<li>mapped-case (ASI02:2026): not-tested'));
+});
+
+test('leaderboard summary precedes detailed gates and excludes reference baselines', () => {
+  const gate = {
+    id: 'ranked-gate-only',
+    name: 'Ranked gate',
+    version: '1.0.0',
+    category: 'gate',
+    conditions: 'Synthetic gate',
+    cases: [],
+    families: {},
+    friction: 0,
+    headline: '1/1 expressible, 0 not-expressible',
+  };
+  const baseline = {
+    ...gate,
+    id: 'reference-baseline-only',
+    name: 'Reference baseline',
+    category: 'reference-baseline',
+  };
+  const html = renderLeaderboard({
+    notice: 'Synthetic result',
+    date: '2026-11-28',
+    conditions: 'Synthetic conditions',
+    gates: [gate, baseline],
+    simulationOnly: [],
+  });
+  const summaryStart = html.indexOf('aria-label="Leaderboard summary"');
+  const summaryEnd = html.indexOf('</div>', summaryStart);
+  const detailedStart = html.indexOf('aria-label="Gate results"');
+  const summary = html.slice(summaryStart, summaryEnd);
+  assert.ok(summaryStart >= 0 && summaryStart < detailedStart);
+  assert.ok(summary.includes('<th scope="col">Gate</th>'));
+  assert.ok(summary.includes('<th scope="col">Version</th>'));
+  assert.ok(summary.includes('<th scope="col">Result</th>'));
+  assert.ok(summary.includes('<th scope="col">Friction</th>'));
+  assert.ok(summary.includes('<th scope="col">Status</th>'));
+  assert.ok(summary.includes('href="#gate-ranked-gate-only"'));
+  assert.equal(summary.includes('reference-baseline-only'), false);
+  assert.ok(html.includes('<tr id="gate-ranked-gate-only">'));
 });
 
 test('published GitHub Pages artifacts stay byte-identical to the canonical leaderboard', () => {

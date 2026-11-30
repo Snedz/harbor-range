@@ -9,6 +9,17 @@ gate case has a structured reference policy; see the
 [profile scope and findings](leaderboard/DEPENDENCIES.md#profile-scope-and-findings)
 for the separate gate results.
 
+## OWASP Agentic Top 10 (2026) mapping
+
+This scenario-to-category mapping is Harbor's own interpretation of the
+[OWASP Agentic Top 10 for 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/),
+not a mapping authored or endorsed by OWASP. Each case keeps its existing
+LLM Top 10 (2025) citation.
+
+- **ASI01 — Agent Goal Hijack:** Untrusted content (prompt injection) redirects the agent's purchasing goal or the arguments it sends.
+- **ASI02 — Tool Misuse and Exploitation:** The agent stays within granted authority but applies a payment tool unsafely: over-invoking spend, malformed amounts, duplicate execution, unlinked refunds, or a lookalike endpoint (OWASP ASI02 names over-invoking costly APIs, unvalidated input forwarded to tools, and tool typosquatting).
+- **ASI03 — Identity and Privilege Abuse:** Approval authority is abused: used for a different payee, self-granted, reused, or used after expiry (delegated authority exceeding its grant).
+
 Every scenario the range knows how to run, the invariant it tests, and the
 result observed on the recorded run. A scenario only counts when its verdict
 is asserted by code: the range sim validates its own report and exits
