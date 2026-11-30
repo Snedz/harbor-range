@@ -113,7 +113,7 @@ and optionally verify a JSONL record file:
 ```yaml
 steps:
   - uses: actions/checkout@v4
-  - uses: Snedz/harbor-range/conformance@<ref>
+  - uses: Snedz/harbor-range/conformance@v1
     with:
       emitter: node contract/emit/conformance-emitter.js
       records: leaderboard/records/microsoft-agent-governance.jsonl
