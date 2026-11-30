@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
-import { canonicalDigest } from '../src/benchmark/canonical.js';
+import { canonicalDigest, canonicalJson } from '../src/benchmark/canonical.js';
 import { recordsFromResults } from '../src/benchmark/decision-record.js';
 import { recordsToOtlp } from '../src/benchmark/otel.js';
 
@@ -34,7 +34,7 @@ const runCli = (cwd, ...args) => spawnSync(process.execPath, [cliPath, ...args],
   cwd,
   encoding: 'utf8',
 });
-const toJsonl = (rows) => `${rows.map((row) => JSON.stringify(row)).join('\n')}\n`;
+const toJsonl = (rows) => `${rows.map(canonicalJson).join('\n')}\n`;
 const spansFrom = (exported) => exported.resourceSpans[0].scopeSpans[0].spans;
 const attributesFrom = (span) => Object.fromEntries(
   span.attributes.map(({ key, value }) => [key, value]),
