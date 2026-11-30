@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.1
+
+- Rejects empty `--public-key` and `--head` values in `verify-records`.
+- Requires canonical JSONL lines when verifying decision records.
+- Protects conformance vector bytes from line-ending conversion.
+- Uses binary UTF-8 I/O in the Python conformance emitter.
+
 ## 1.0.0
 
 - Publishes the nine-gate leaderboard on GitHub Pages, including Cedar and OPA reference baselines.
