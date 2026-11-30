@@ -17,6 +17,44 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run verify
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check JavaScript emitter and published records
+        uses: ./conformance
+        with:
+          emitter: node contract/emit/conformance-emitter.js
+          output: harbor-records-js.json
+          records: leaderboard/records/microsoft-agent-governance.jsonl
+      - name: Assert JavaScript conformance badge
+        run: |
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const badge = JSON.parse(readFileSync("harbor-records-js.json", "utf8"));
+            if (!badge.message.startsWith("conformant")) {
+              throw new Error("JavaScript emitter did not produce a conformant badge");
+            }
+          '
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install cryptography
+      - name: Check Python emitter and published records
+        uses: ./conformance
+        with:
+          emitter: python3 contract/emit/conformance_emitter.py
+          output: harbor-records-python.json
+          records: leaderboard/records/microsoft-agent-governance.jsonl
+      - name: Assert Python conformance badge
+        run: |
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const badge = JSON.parse(readFileSync("harbor-records-python.json", "utf8"));
+            if (!badge.message.startsWith("conformant")) {
+              throw new Error("Python emitter did not produce a conformant badge");
+            }
+          '
   leaderboard:
     runs-on: ubuntu-latest
     steps:

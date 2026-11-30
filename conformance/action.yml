@@ -1,0 +1,53 @@
+name: Harbor records conformance
+description: Check a decision-record emitter and optionally verify a records log
+
+inputs:
+  emitter:
+    description: Shell command to run from the caller's workspace
+    required: true
+  output:
+    description: Badge endpoint JSON path relative to the caller's workspace
+    required: false
+    default: harbor-records.json
+  records:
+    description: Optional decision-record JSONL path to verify
+    required: false
+  public-key:
+    description: Optional public key for verifying signed records
+    required: false
+  head:
+    description: Optional trusted final record hash
+    required: false
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - run: npm ci
+      shell: bash
+      working-directory: ${{ github.action_path }}/..
+    - run: node "$GITHUB_ACTION_PATH/../bin/harbor-range.js" conformance --emitter "$HARBOR_EMITTER" --output "$HARBOR_OUTPUT"
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        HARBOR_EMITTER: ${{ inputs.emitter }}
+        HARBOR_OUTPUT: ${{ inputs.output }}
+    - run: |
+        if [[ -n "$HARBOR_RECORDS" ]]; then
+          args=("$HARBOR_RECORDS")
+          if [[ -n "$HARBOR_PUBLIC_KEY" ]]; then
+            args+=(--public-key "$HARBOR_PUBLIC_KEY")
+          fi
+          if [[ -n "$HARBOR_HEAD" ]]; then
+            args+=(--head "$HARBOR_HEAD")
+          fi
+          node "$GITHUB_ACTION_PATH/../bin/harbor-range.js" verify-records "${args[@]}"
+        fi
+      shell: bash
+      working-directory: ${{ github.workspace }}
+      env:
+        HARBOR_RECORDS: ${{ inputs.records }}
+        HARBOR_PUBLIC_KEY: ${{ inputs.public-key }}
+        HARBOR_HEAD: ${{ inputs.head }}

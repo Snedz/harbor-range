@@ -20,6 +20,7 @@ import { verifyRecords } from '../src/benchmark/decision-record.js';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const vectorRoot = join(repoRoot, 'contract/vectors/decision-record/v1');
+const conformanceActionPath = join(repoRoot, 'conformance/action.yml');
 const emitCases = JSON.parse(readFileSync(join(vectorRoot, 'emit/cases.json'), 'utf8'));
 const verifyCases = JSON.parse(readFileSync(join(vectorRoot, 'verify/cases.json'), 'utf8'));
 const cliPath = join(repoRoot, 'bin/harbor-range.js');
@@ -76,6 +77,43 @@ function checkVerifyVectors(directory = vectorRoot) {
     }
   }
 }
+
+test('composite conformance action passes inputs through env variables', () => {
+  const action = readFileSync(conformanceActionPath, 'utf8');
+  for (const [name, input] of [
+    ['HARBOR_EMITTER', 'emitter'],
+    ['HARBOR_OUTPUT', 'output'],
+    ['HARBOR_RECORDS', 'records'],
+    ['HARBOR_PUBLIC_KEY', 'public-key'],
+    ['HARBOR_HEAD', 'head'],
+  ]) {
+    assert.ok(
+      action.includes(`${name}: \${{ inputs.${input} }}`),
+      `missing env binding for ${input}`,
+    );
+  }
+
+  let runCount = 0;
+  let runBlockIndent = null;
+  for (const line of action.split(/\r?\n/)) {
+    const match = line.match(/^(\s*)-\s+run:\s*(.*)$/);
+    if (match) {
+      runCount += 1;
+      assert.doesNotMatch(match[2], /\$\{\{\s*inputs\./);
+      runBlockIndent = match[2].trim() === '|' ? match[1].length + 2 : null;
+      continue;
+    }
+    if (runBlockIndent !== null && line.trim()) {
+      const indent = line.match(/^\s*/)[0].length;
+      if (indent <= runBlockIndent) {
+        runBlockIndent = null;
+      } else {
+        assert.doesNotMatch(line, /\$\{\{\s*inputs\./);
+      }
+    }
+  }
+  assert.equal(runCount, 3);
+});
 
 test('record vector generator is deterministic and only writes expected fixtures', () => {
   const directory = mkdtempSync(join(tmpdir(), 'harbor-vector-generation-'));
